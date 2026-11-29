@@ -1,4 +1,4 @@
-mx401	Edgar's Dream: Summit	1	4
+mx401	Edgar's Dream: Summit	1	4	-60.0
 mx402	Preview Stage	1	4
 mx331	Sky Ring Highway	3	6	200.0
 mx332	Highway to the Alley	3	6	100.0
