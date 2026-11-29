@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.86
+# BFR mod pack 1.50.87
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -226,6 +226,9 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.87**: FIX - the launcher: on some Windows 11 builds the launcher could not find the game's window (Windows did not list
+  it), so the game could stay in the background; it now finds the window and brings it to the front. Stage round 5 (props):
+  Edgar's Dream: Summit gets the rubble and fallen stone of its collapse, lamp poles and pillar stumps (76 objects, was 16).
 - **1.50.86**: FIX - stage round 1 (starts and capsules): Edgar's Dream: Summit - four starts on the ring faced the wall with
   the camera pressed into it; they now face open ground, and the Summit has the same fall-out line as the MODS edition (-60).
   Highway to the Alley and Grand Panorama (Sunset) - capsules that lay 2-3 m from their start are moved out to about 4 m.

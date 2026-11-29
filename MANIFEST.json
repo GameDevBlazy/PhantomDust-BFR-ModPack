@@ -1,9 +1,9 @@
 {
  "name": "BFR mod pack",
- "version": "1.50.86",
+ "version": "1.50.87",
  "game": "Phantom Dust (Microsoft Store) 1.40",
  "files": {
-  "launcher/CwoLaunch.exe": "8e3c4882a7cd40f039340c8faefc29bd7827ae67447f899628b2836fc39abda2",
+  "launcher/CwoLaunch.exe": "cf67e281426023d03dfb5cdc46e85de6b331c6a9ee78e041e4bad510eff90bbb",
   "launcher/CwoLoader.dll": "5a14a52d7b03ae270bcc1317e3f3a8780817ba9e4842cb461c366925dd3bb84b",
   "data/CwoBFR.txt": "234510c13cb2e6ba0028caab1acf8376c7b37e3f9580156aa241e157db4ee3b0",
   "data/CwoNewSkills.txt": "269a0c4265a5271ef279e9e94d236ae7a4954ea90eb03c18bf5487a54af1f758",
@@ -20,7 +20,7 @@
   "data/patches/Assets/Data/Menu/arsenaledit_en.ssb.cwopatch": "57088f26b651df4c97afbd11f23c99ff8f73a1f6d70138f3ae656e395a368b5c",
   "data/patches/Assets/Data/Menu/livearsel_en.ssb.cwopatch": "a40cc11860f9683cc340327fa046d29afb6eb637874065248283027ab3e4e5a8",
   "data/patches/Assets/Data/Menu/option_en.ssb.cwopatch": "9a5040833cbac6c2ec8094cf122d2215681ae3df3f43f60a064962fd223df64b",
-  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "b4384ae29f079008db9935646d128871ad232fa049bda9c4fd03c97e88de9260",
+  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "ba1ae8fade9e830adc39720026050a98c07d92b01eb57a6305a677db72c0e092",
   "data/patches/Assets/Data/Menu/pausemenu_en.ssb.cwopatch": "88bb8364cf4ead2916a9a7ad59fc4b2c7572ec4b579487a31613000f69289bf5",
   "data/patches/Assets/Data/Menu/vsmenu_en.ssb.cwopatch": "ed22d0c22b62d69ec5ccaf2f97765630d94170688120660fd787f2de1cc84f4d",
   "data/patches/Assets/Data/com/single2.csv.cwopatch": "c0f96437ac2bd304651184211670ed9b631a06fb3848d02aa21eb4b2f97720e3",
@@ -31,10 +31,6 @@
   "data/patches/Assets/Data/Menu/Mission.alr.cwopatch": "4710eda5d2dae41deef5c37fcdcab1d39938390a7f76d285fd8dfb6e912d92ad",
   "data/patches/Assets/Data/Menu/livestagesel_en.ssb.cwopatch": "914a3be220906a718cc454574839c11599b9c4daa001a5bac292a126dbace263",
   "data/patches/Assets/Data/Menu/BtMenuEn.alr.cwopatch": "2b17875e40610c9fd21d2cc016e55d32ed6bc822f99b1b440beafc3fb08995be",
-  "data/patches/Assets/Data/Map/mx401.dat.cwopatch": "169e85b16a85eaedebf9fd5ed8d434226ca4d6161b8cf14db240b1c4bb5981ad",
-  "data/patches/Assets/Data/Map/mx401.dat.cwofrom": "1e42613a1bd8bab30f5ebe3c21ff3ee24e0a17a277073d019e3adc77714e5ebd",
-  "data/patches/Assets/Data/Map/mx401.alr.cwopatch": "55b5f798a32380ec420195e89a4de70f3dbe8c8fa06eb2f38328f755565dfe09",
-  "data/patches/Assets/Data/Map/mx401.alr.cwofrom": "3f0a977c19f5699df2985541b36a40c5baa53e03b8239718b52c9711b835853b",
   "data/patches/Assets/Data/Player/pc09a/pc09a3.alr.cwopatch": "7ef492863ff022d3865e4ddf16409de7c8bde7554251cac16bbac1dd8c12b419",
   "data/patches/Assets/Data/Player/pc09a/pc09a3.alr.cwofrom": "c005eebf5e1e1449d183ffff2da42ec46ab9a07b2694b992eb5fe24eabb2c837",
   "data/patches/Assets/Data/Map/st00cam.alr.cwopatch": "baaf11f3b78647390f683cafa854d380005393721edb899c02a917e056584e01",
@@ -687,6 +683,10 @@
   "data/patches/Assets/Data/com/mx332/comdata0.cad.cwofrom": "cd1956c08c9a9c5fd93dac6df42fbcac26e47a67cab4bbe0ff4620dd9b77cc08",
   "data/patches/Assets/Data/com/mx332/comdata1.cad.cwopatch": "62625a9681f39f15f9ccd7cf689edd5e631393f86ee4df6570abbdeb06be84e5",
   "data/patches/Assets/Data/com/mx332/comdata1.cad.cwofrom": "e78e312eec17ed9b1545978d1ea1fddb63cb13308833adf874def274753653bf",
+  "data/patches/Assets/Data/Map/mx401.alr.cwopatch": "fa5b63b012f8096ef86bf8f8d4ba67417261f731ca08ef5bd6b3d4f361ebad7c",
+  "data/patches/Assets/Data/Map/mx401.alr.cwofrom": "d657ca35bb69e57462072f3971c932cc0d8b9ccca1ec63cafdfe11a690989a5e",
+  "data/patches/Assets/Data/Map/mx401.dat.cwopatch": "96a297a7a441ec0b817103a5aec0b66f040ba1526aa170374837c5aa9a334382",
+  "data/patches/Assets/Data/Map/mx401.dat.cwofrom": "495e9e71d0de660bbd5fd5215a2bd692080a4fd3044ab74321263f06a043b093",
   "data/patches/_data/themes/cel/Assets/Data/Map/st02.alr.cwopatch": "d3dc40b23dde52b23daedbaab3df56cbb4e8fe2f661c4fc8a1c1b430f7948742",
   "data/patches/_data/themes/cel/Assets/Data/Map/st02.alr.cwofrom": "a15594877d7c9154b8f3087e0c8503110e38da206e31157ada2f3c07aef51134",
   "data/patches/_data/themes/cel/Assets/Data/Map/st03.alr.cwopatch": "21e4bc87ae60bbdd75b1ff2520e7eb691b42a76662705723e64e8d9128376288",
@@ -1341,7 +1341,7 @@
   "uninstall_bfr.ps1": "fcfea6d1fb477435651b81046354341a33d08ce5e5817ec39fbcabeb6f06e094",
   "INSTALL BFR.bat": "0f85160b0393ab4e30b4f94c4fe67491c3e5cbda4654772a75dc48f4832981ab",
   "UNINSTALL BFR.bat": "b1846c559aafe8fda0c961354cec7dbf21e16d7698ed407c156d22cac3b1c45d",
-  "README.md": "a5a13b1016a20429cf62cc949528dba75a832283e4e281b2b1f7468ce6038597"
+  "README.md": "ad9ae05ba195385e38350bfdb003d7a4bdef10ec923259f892b2723e541ebfb8"
  },
  "patches": [
   {
@@ -1387,7 +1387,7 @@
   {
    "file": "Assets/Data/Menu/mainmenu_en.ssb",
    "clean_sha256": "b9509b5d80a8a7205146c14d08d7532de005c25dbd2b13f3993d7438e660c297",
-   "result_sha256": "df69416811c029fec2d24d09b5a450e003d34d3210edf28fbd701c61fa2860b2",
+   "result_sha256": "daf019935b082e2d8c177d03bbd46a07bfb181d8b1e5ea02687199010069329d",
    "our_bytes": 6120,
    "copied_from_your_file": 3346,
    "carries": "main menu: EDGAR'S DREAM, MOD LIST (1.43, build_modlist_menu.py) and the BFR MOD PACK line; 1.50.13 EDGAR'S DREAM is CREATE, MULTIPLAYER > Single Play, FEEDBACK and TO-DO LIST"
@@ -1471,24 +1471,6 @@
    "our_bytes": 418,
    "copied_from_your_file": 536330,
    "carries": "battle HUD: face spots for each fighter's face beside its name - 1.50.15: 6 (fighters 5 and 6 of a 3 vs 3 too; MODS build_hud_faces v3)"
-  },
-  {
-   "file": "Assets/Data/Map/mx401.dat",
-   "made_from": "Assets/Data/Map/st01.dat",
-   "clean_sha256": "25625bfce6d1a300899d087c604fda58c8b357f9bb8183d0d609a05e19b9a82c",
-   "result_sha256": "b0c64f6313653a929eab581237f3e70e7cf2389461aa37a1dba1333a26fad588",
-   "our_bytes": 488,
-   "copied_from_your_file": 774,
-   "carries": "Edgar's Dream: Summit - the top of the stairs (ruin pieces out, 8 starts on the summit ring, each with its own 3 capsule spots)"
-  },
-  {
-   "file": "Assets/Data/Map/mx401.alr",
-   "made_from": "Assets/Data/Map/st01.alr",
-   "clean_sha256": "91f6e31d15e6859e7676d503fc8906948e92c6942e2f33736d590a8c01278885",
-   "result_sha256": "91f6e31d15e6859e7676d503fc8906948e92c6942e2f33736d590a8c01278885",
-   "our_bytes": 0,
-   "copied_from_your_file": 0,
-   "carries": "Edgar's Dream: Summit - Edgar's Dream's own model"
   },
   {
    "file": "Assets/Data/Player/pc09a/pc09a3.alr",
@@ -4697,6 +4679,40 @@
    "result_sha256": "84f36efb39675dd9213ae1325688347f98c3e874405ad5873924675096732f0f",
    "our_bytes": 198104,
    "copied_from_your_file": 476208,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx401.alr",
+   "made_from": [
+    "Assets/Data/Map/st01.alr",
+    "Assets/Data/Map/st04.alr",
+    "Assets/Data/Map/st13.alr",
+    "Assets/Data/Map/st25.alr",
+    "Assets/Data/Map/st23.alr",
+    "Assets/Data/Map/st03.alr",
+    "Assets/Data/Map/st14.alr",
+    "Assets/Data/Map/st15.alr"
+   ],
+   "result_sha256": "f3a118554dc2954a21fc96fbd864ee31796ceb9287ca60ba71614773dad06e40",
+   "our_bytes": 2133,
+   "copied_from_your_file": 9756011,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx401.dat",
+   "made_from": [
+    "Assets/Data/Map/st01.dat",
+    "Assets/Data/Map/st04.dat",
+    "Assets/Data/Map/st03.dat",
+    "Assets/Data/Map/st05.dat",
+    "Assets/Data/Map/st09.dat",
+    "Assets/Data/Map/st06.dat",
+    "Assets/Data/Map/st12.dat",
+    "Assets/Data/Map/st23.dat"
+   ],
+   "result_sha256": "c545ef2e3f00b512afc64477f767bd01d308286dbffebbd84d97abb997056d56",
+   "our_bytes": 21596,
+   "copied_from_your_file": 1030108,
    "carries": "new stage (1.48, patch format 2)"
   },
   {

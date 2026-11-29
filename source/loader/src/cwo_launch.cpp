@@ -21,6 +21,7 @@
 #include <string.h>
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "gdi32.lib")
+#pragma comment(lib, "user32.lib")
 
 static const wchar_t *FAMILY = L"Microsoft.MSEsper_8wekyb3d8bbwe";
 static const wchar_t *APP_ID = L"Microsoft.MSEsper_8wekyb3d8bbwe!App";
@@ -65,6 +66,93 @@ static bool data_dir(wchar_t *out) {             // the game's temp folder + Cwo
 // v5.188.14 (owner 2026-11-16: a player's launcher window closed at once - the game was already running, suspended): when
 // the game did not start, the window waits (a key, or 60 s) so the reason can be read
 #include <conio.h>
+// v5.212.1: after a first install the game could stay suspended in the background with no window, so it looked as if it
+// did not open. Windows lets a program bring an app to the front only for a short time after the
+// player's own click (SetForegroundWindow / AllowSetForegroundWindow, "foreground lock"). The save backup and the update
+// check before the start can use that time up, and a launcher started by the updater never had it; the Store app then
+// starts with no window and Windows suspends it. So, right before the start, this launcher hands its right on to the next process (ASFW_ANY).
+// v5.212.3: the key event is gone - Microsoft Defender's machine-learning check took a launcher that sends itself keys for a
+// trojan (Wacatac.B!ml, 2026-11-28) and removed it; the launcher only hands its own right on, and finds and re-activates
+// the game's window after the start (make_sure_shown).
+static void take_foreground() {
+    AllowSetForegroundWindow(ASFW_ANY);
+}
+
+// The game's window. A Store app is drawn in a frame window of Windows' ApplicationFrameHost; the game's own core window is
+// a child of that frame and belongs to the game's process. Returns the frame (or a top-level window of the game itself).
+struct FindGame { DWORD pid; HWND frame; bool child_found; };
+static BOOL CALLBACK find_child(HWND w, LPARAM lp) {
+    FindGame *f = (FindGame *)lp;
+    DWORD owner = 0;
+    GetWindowThreadProcessId(w, &owner);
+    if (owner == f->pid) { f->child_found = true; return FALSE; }
+    return TRUE;
+}
+static BOOL CALLBACK find_frame(HWND w, LPARAM lp) {
+    FindGame *f = (FindGame *)lp;
+    if (!IsWindowVisible(w)) return TRUE;
+    DWORD owner = 0;
+    GetWindowThreadProcessId(w, &owner);
+    f->child_found = false;
+    if (owner != f->pid) EnumChildWindows(w, find_child, lp);   // its return value says nothing; the flag does
+    if (owner == f->pid || f->child_found) { f->frame = w; return FALSE; }
+    return TRUE;
+}
+// v5.212.2 (seen on Windows 11 build 26300): the game's frame ("Phantom Dust", class ApplicationFrameWindow) was
+// up and even in front, but EnumWindows, FindWindowEx and the GetWindow chain all skipped it (Windows documents that
+// EnumWindows lists only desktop apps' windows from Windows 8 on), and its core window was not listed as its child. So the
+// launcher said "no game window" for a game that was there. Fallbacks: the window in front, then every child of the desktop.
+static bool is_game_frame(HWND w, DWORD pid) {
+    if (!w || !IsWindowVisible(w)) return false;
+    DWORD owner = 0;
+    GetWindowThreadProcessId(w, &owner);
+    if (owner == pid) return true;
+    FindGame f = {pid, NULL, false};
+    EnumChildWindows(w, find_child, (LPARAM)&f);
+    if (f.child_found) return true;
+    wchar_t cls[64] = {}, title[64] = {};
+    GetClassNameW(w, cls, 64);
+    GetWindowTextW(w, title, 64);
+    return wcscmp(cls, L"ApplicationFrameWindow") == 0 && wcscmp(title, L"Phantom Dust") == 0;
+}
+struct FindTop { DWORD pid; HWND desk; HWND hit; };
+static BOOL CALLBACK find_top_child(HWND w, LPARAM lp) {
+    FindTop *f = (FindTop *)lp;
+    if (GetAncestor(w, GA_PARENT) == f->desk && is_game_frame(w, f->pid)) { f->hit = w; return FALSE; }
+    return TRUE;
+}
+static HWND game_window(DWORD pid) {
+    FindGame f = {pid, NULL, false};
+    EnumWindows(find_frame, (LPARAM)&f);
+    if (f.frame) return f.frame;
+    HWND fg = GetAncestor(GetForegroundWindow(), GA_ROOT);
+    if (is_game_frame(fg, pid)) return fg;
+    FindTop t = {pid, GetDesktopWindow(), NULL};
+    EnumChildWindows(t.desk, find_top_child, (LPARAM)&t);
+    return t.hit;
+}
+
+// After the start: the game's window must come up and be in front. If none came up within a few seconds, activate the
+// running app once more (Windows then shows it instead of keeping it suspended); then bring the window to the front.
+static void make_sure_shown(IApplicationActivationManager *am, DWORD pid) {
+    HWND w = NULL;
+    for (int i = 0; i < 100 && !(w = game_window(pid)); i++) Sleep(100);
+    if (!w) {
+        say(L"no game window after 10 s - activating Phantom Dust again");
+        take_foreground();
+        DWORD again = 0;
+        am->ActivateApplication(APP_ID, NULL, AO_NONE, &again);
+        for (int i = 0; i < 40 && !(w = game_window(pid)); i++) Sleep(100);
+    }
+    if (!w) { say(L"still no game window - click Phantom Dust on the taskbar"); return; }
+    if (GetForegroundWindow() != w) {
+        take_foreground();
+        if (IsIconic(w)) ShowWindow(w, SW_RESTORE);
+        SetForegroundWindow(w);
+    }
+    say(GetForegroundWindow() == w ? L"the game's window is up and in front" : L"the game's window is up (another window kept the front)");
+}
+
 static void hold_window() {
     say(L"");
     say(L"Phantom Dust did not start - the lines above say why. Press any key to close this window (it closes by itself in 60 s).");
@@ -225,7 +313,7 @@ static int launch_late() {
             }
             if (!pid) { say(L"wait mode: no PDUWP.exe appeared in 30 s"); hr = E_FAIL; }
             else say(L"wait mode: PDUWP.exe appeared (pid %lu)", pid);
-        } else hr = am->ActivateApplication(APP_ID, NULL, AO_NONE, &pid);
+        } else { take_foreground(); hr = am->ActivateApplication(APP_ID, NULL, AO_NONE, &pid); }
         if (FAILED(hr)) { if (!g_wait_mode) say(L"could not start Phantom Dust (0x%08lx)", hr); }
         else {
             ULONGLONG t0 = GetTickCount64();
@@ -239,6 +327,7 @@ static int launch_late() {
                     DWORD pc = 0;
                     bool alive = GetExitCodeProcess(p, &pc) && pc == STILL_ACTIVE;
                     say(alive ? L"done: the game is running with the loader (3 s check)" : L"the game ended within 3 s of the load - see the Windows event log");
+                    if (alive && !g_wait_mode) make_sure_shown(am, pid);
                     rc = alive ? 0 : 1;
                 } else rc = 1;
                 CloseHandle(p);
@@ -295,6 +384,7 @@ static int launch() {
         if (FAILED(hr)) say(L"could not set the paused start (0x%08lx)", hr);
         else {
             DWORD pid = 0;
+            take_foreground();
             hr = am->ActivateApplication(APP_ID, NULL, AO_NONE, &pid);
             if (FAILED(hr)) say(L"could not start Phantom Dust (0x%08lx)", hr);
             else {
