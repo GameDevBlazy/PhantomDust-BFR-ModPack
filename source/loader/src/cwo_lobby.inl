@@ -73,6 +73,10 @@ static void lob_build_chars() {                                // the 15 players
                 char *r = b + 16 + rs * row;
                 short n = *(short *)(r + 0x3A);
                 if (n >= 1 && n <= 32) c.outfits = n;
+                // v5.227.1 (owner 2026-11-30): every fighter row
+                // (the 15 players and the enemies, rows 0-26) has 15 outfits - the loader builds 5-15 when one is asked for
+                // (cwo_outfits15.inl); the table could still hold the file's 4-6 when this list was made
+                if (row < 27 && c.outfits < 15) c.outfits = 15;
                 const char *nm = b + pool + *(int *)(r + 4);
                 if (!fallback[0] && nm[0]) strncpy_s(c.name, nm, _TRUNCATE);
             }
@@ -120,15 +124,34 @@ static int lob_stage_rows() { __try { int n = *(int *)(g_base + 0x50a5d0); retur
 static const int LOB_NLABS = 3;
 static const char *LOB_LABS[LOB_NLABS] = {"mx321", "mx322", "mx323"};
 static const char *LOB_LAB_NAMES[LOB_NLABS] = {"Feature Lab", "Skill Lab", "Campaign Lab"};
+// v5.227.1 (owner 2026-11-30): after the labs, the
+// Map Slot 7 row's versions are every pack of the stage lists (the same packs as the split-screen STAGE LIST, cwo_stagelist.inl),
+// each put into Map Slot 7 at the start as the labs are
+static int sl_pack_count(); static int sl_pack_at(int i);       // cwo_stagelist.inl
+static int lob_nlabs() { return g_bfr_edition ? 2 : LOB_NLABS; }
+static bool lob_is_lab(int k) { for (int i = 0; i < LOB_NLABS; i++) if (k >= 0 && k < g_mx_count && !_stricmp(g_mx[k].file, LOB_LABS[i])) return true; return false; }
+static int lob_sp_pack(int v) {                                 // version v (>= the labs) of the Map Slot 7 row -> its g_mx pack, -1 none
+    int want = v - lob_nlabs(), n = sl_pack_count();
+    for (int i = 0; i < n && want >= 0; i++) { int k = sl_pack_at(i); if (k < 0 || lob_is_lab(k)) continue; if (want-- == 0) return k; }
+    return -1;
+}
+static int lob_sp_npacks() { int c = 0, n = sl_pack_count(); for (int i = 0; i < n; i++) { int k = sl_pack_at(i); if (k >= 0 && !lob_is_lab(k)) c++; } return c; }
 static bool lob_row_is_slot7(int r) { __try { return *(int *)(g_base + 0x509ba0 + 0x28 * r + 0x18) == LIST_STAGE; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
 static void lob_lab_apply() {                                   // before a Single Play start: the version's lab into Map Slot 7
-    if (!lob_row_is_slot7(g_lob_stage) || g_lob_var < 0 || g_lob_var >= LOB_NLABS) return;
+    if (!lob_row_is_slot7(g_lob_stage) || g_lob_var < 0) return;
+    if (g_lob_var >= lob_nlabs()) {                              // v5.227.1 a stage pack
+        int k = lob_sp_pack(g_lob_var);
+        if (k >= 0) { if (g_mx_cur != k) mx_apply(k); logf("SINGLE PLAY: %s (%s) in Map Slot 7", g_mx[k].name, g_mx[k].file); }
+        return;
+    }
+    if (g_lob_var >= LOB_NLABS) return;
     for (int k = 0; k < g_mx_count; k++)
         if (!_stricmp(g_mx[k].file, LOB_LABS[g_lob_var])) { if (g_mx_cur != k) mx_apply(k); logf("SINGLE PLAY: %s (%s) in Map Slot 7", LOB_LAB_NAMES[g_lob_var], g_mx[k].file); return; }
 }
 static void lob_stage_name(int r, int v, char *out, size_t n) {
     out[0] = 0;
-    if (lob_row_is_slot7(r) && v >= 0 && v < LOB_NLABS) { strcpy_s(out, n, LOB_LAB_NAMES[v]); return; }
+    if (lob_row_is_slot7(r) && v >= 0 && v < lob_nlabs()) { strcpy_s(out, n, LOB_LAB_NAMES[v]); return; }
+    if (lob_row_is_slot7(r) && v >= lob_nlabs()) { int k = lob_sp_pack(v); if (k >= 0) { sprintf_s(out, n, "%.36s", g_mx[k].name); return; } }
     __try {
         const char *nm = *(const char **)(g_base + 0x509ba0 + 0x28 * r + 8);
         int nv = *(int *)(g_base + 0x509ba0 + 0x28 * r + 0x1c);
@@ -146,7 +169,7 @@ static bool lob_stage_dummy(int r) {                           // "00 DUMMY" and
     } __except (EXCEPTION_EXECUTE_HANDLER) { return true; }
 }
 static int lob_game_var() { return lob_row_is_slot7(g_lob_stage) && g_lob_var > 1 ? 1 : g_lob_var; }   // v5.224 the version the game is given
-static int lob_stage_vars(int r) { if (lob_row_is_slot7(r)) return g_bfr_edition ? 2 : LOB_NLABS; __try {   // v5.224.4 BFR: no Campaign Lab
+static int lob_stage_vars(int r) { if (lob_row_is_slot7(r)) return lob_nlabs() + lob_sp_npacks(); __try {   // v5.224.4 BFR: no Campaign Lab
  int v = *(int *)(g_base + 0x509ba0 + 0x28 * r + 0x1c); return v > 0 && v < 16 ? v : 1; } __except (EXCEPTION_EXECUTE_HANDLER) { return 1; } }
 
 // v5.2.1 (owner): one rating per character (CwoRatings.txt "row rating") and one for you ("you rating"), 1000 to start

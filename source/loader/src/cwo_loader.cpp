@@ -36,7 +36,7 @@ using ABI::Windows::Gaming::Input::IGamepad;
 using ABI::Windows::Gaming::Input::IGamepadStatics;
 using ABI::Windows::Gaming::Input::GamepadVibration;
 
-#define CWO_VERSION "5.226.0"
+#define CWO_VERSION "5.227.1"
 
 static const ULONG_PTR RVA_ACTORS = 0x4bc9d8;
 static const ULONG_PTR RVA_STAGE = 0x3e0304;
@@ -254,7 +254,8 @@ static volatile LONG g_fc_on;                               // v5.9 free camera 
 static volatile LONG g_ph_pause_req, g_ph_speed_req;        // v5.20 photo mode: LB pause, D-pad speed steps (cwo_freecam.inl)
 static bool ars_list_focused();                             // v5.9 an arsenal list window is focused (cwo_arsenal.inl)
 static INT64 ars_native(int op, INT64 *args);
-static INT64 as_native(INT64 *args);                         // v5.226 cwo_sorttypes.inl: the SORT window's type names
+static INT64 as_native(INT64 *args);
+static INT64 vs_native(INT64 *args);                         // v5.227.1 cwo_viewstock.inl: the View Stock box numbers                         // v5.226 cwo_sorttypes.inl: the SORT window's type names
 static INT64 ls_native(int op, INT64 *args);                // v5.16 SESSION INFO's "This Session" text (cwo_livesess.inl)
 static INT64 gt_native(int op, INT64 *args);                // v5.18 the split-screen lobby's game type (cwo_gametype.inl)
 static INT64 on_native(INT64 *args);                        // v5.19 the COLORS list's outfit names (cwo_outfitnames.inl)
@@ -1432,6 +1433,7 @@ static int cpu_level_pick();
 #include "cwo_colorbar.inl"                              // v5.88 COLORS moved into the left black bar
 #include "cwo_visions.inl"                               // v5.86 Edgar's Dream > Visions
 #include "cwo_vault.inl"                                 // v5.133 the Skill Vault (View Stock: Back + Y)
+#include "cwo_viewstock.inl"                             // v5.227.1 View Stock: the viewer box / the game's own (L3)
 #include "cwo_discord.inl"                               // v5.188.49 Join our Discord (MOD LIST: Y)
 #include "cwo_modlist.inl"                               // v5.80 MOD LIST on the main menu
 #include "cwo_realistic.inl"                             // v5.81 Realistic Mode
@@ -1486,6 +1488,7 @@ static int cpu_level_pick();
 #include "cwo_selgrid.inl"                               // v5.87 the select grid at 82 %, COLORS on the far left
 #include "cwo_arsguard.inl"                              // v5.28 arsenal guard (numbers with no skill)
 #include "cwo_sorttypes.inl"                             // v5.226 SORT by skill type (the Lab's Y sort window)
+#include "cwo_nosafe.inl"                                // v5.227 No Safe Ground (environment: hits on airborne / knocked-down fighters)
 #include "cwo_edmenu.inl"                                // v5.29 the Edgar's Dream pages in the game's menu
 #include "cwo_createstage.inl"                           // v5.32 CREATE A STAGE in the game's windows
 #include "cwo_create.inl"                                // v5.127 the CREATE editor's panels (every create mode)
@@ -1865,6 +1868,7 @@ static DWORD WINAPI worker(LPVOID) {
         // v5.9 (owner): the list's own D-pad Left / Right
         // v5.133 the Skill Vault: Back + Y on View Stock (owner)
         if (!in_match && (b & BTN_BACK) && (pressed & BTN_Y) && !g_ed_open && vt_stock_view()) { vt_open(); rumble(1); continue; }
+        if (!in_match && (pressed & BTN_LTHUMB) && !g_ed_open && vs_on_view_stock()) { vs_toggle(); rumble(1); continue; }   // v5.227.1 L3: the View Stock look
         if (!in_match && (pressed & (BTN_LEFT | BTN_RIGHT)) && !(b & BTN_BACK) && ars_list_focused()) {
             InterlockedExchange(&g_ars_req, (pressed & BTN_RIGHT) ? 1 : -1);
             rumble(1);
@@ -2164,6 +2168,11 @@ static HANDLE WINAPI h_CreateFile2(LPCWSTR f, DWORD a, DWORD s, DWORD c, LPCREAT
     { char st[8]; int ok_k;                                 // v5.63 an outfit 5-15 the game has no file for: built first
       if (g_store_mode && c == OPEN_EXISTING && of_parse(f, st, &ok_k)) { __try { of_ensure(f, st, ok_k); } __except (EXCEPTION_EXECUTE_HANDLER) {} } }
     if (g_store_mode && c == OPEN_EXISTING && g_bsh_ready) { __try { bsh_on_open(f); } __except (EXCEPTION_EXECUTE_HANDLER) {} }   // v5.180 body shape
+    if (c == OPEN_EXISTING) {                               // v5.227.1 View Stock: the follow camera or the game's own prevcam.dat
+        wchar_t vp[MAX_PATH]; bool ok = false;
+        __try { ok = vs_prevcam_path(f, vp); } __except (EXCEPTION_EXECUTE_HANDLER) { ok = false; }
+        if (ok) { HANDLE hv = o_CreateFile2(vp, a, s, c, p); if (hv != INVALID_HANDLE_VALUE) { if (g_handles) { EnterCriticalSection(&g_file_lock); (*g_handles)[hv] = f; LeaveCriticalSection(&g_file_lock); } return hv; } }
+    }
     if (c == OPEN_EXISTING && g_st_theme > 0) {            // v5.191.0 a visual theme's copy of the file wins (cwo_stagetheme.inl)
         wchar_t tp[MAX_PATH];
         bool ok = false;
@@ -2670,6 +2679,7 @@ extern "C" __declspec(dllexport) int CwoSelfTest() {
     { int er = hb_self_test(); if (er != 1) return er; }         // v5.49 the hit-radius stub
     { int er = arg_self_test(); if (er != 1) return er; }        // v5.28 arsenal guard
     { int er = as_self_test(); if (er != 1) return er; }         // v5.226 sort types
+    { int er = nsg_self_test(); if (er != 1) return er; }         // v5.227 No Safe Ground
     { int er = fx_self_test(); if (er != 1) return er; }         // v5.32 skill colours: recolour, index numbers
     { int er = ru_self_test(); if (er != 1) return er; }         // v5.53 multiplayer rules
     { int er = nm_self_test(); if (er != 1) return er; }         // v5.54 next map
@@ -2842,6 +2852,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID) {
             mu_install();                                      // v5.23 Stage Music: natives 1.16 / 1.18
             arg_install();                                     // v5.28 arsenal guard: the arsenal check calls the loader first
             as_install();                                      // v5.226 the Lab's skill sort: types after the game's keys
+            nsg_install();                                     // v5.227 No Safe Ground: the hit conditions through the loader
             dk_install();                                      // v5.112 downed fighters keep their own aura
             sixf_install();                                    // v5.0 six fighters step 1: the tables move (when turned on)
             sixf2_install();                                   // v5.1 step 2: room for 6 fighters (after step 1)

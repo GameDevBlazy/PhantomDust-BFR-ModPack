@@ -95,11 +95,21 @@ static bool spx_heard(float x, float y, float z) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     return false;
 }
-static void spx_sound(const FxGame &g, int skill, int off, float x, float y, float z) {
+// v5.227.1 (owner 2026-11-30): a sound can be played at a lower volume. Game facts (capstone on the clean 9ba7411b): FUN_14026ed60(_, id, place)
+// = FUN_140276330(bank 0 (id <= 10000) / 4 (id % 10000), id, id, volume 0x1000, 0x1000, place); FUN_140276330 with no place jumps to
+// FUN_140240870 with the 4th argument (r9w, sign-extended) as the voice volume (multiplied as a float in FUN_140240870; 0x1000 =
+// the game's full volume). The storm's ice drops (launch + landing) now play at SPX_STORM_VOL of that.
+typedef INT64(__fastcall *PFN_PLAY_SOUND)(INT64 bank, INT64 id, INT64 id2, INT64 vol, INT64 v5, void *place);
+static const ULONG_PTR RVA_PLAY_SOUND = 0x276330;
+static const int SPX_STORM_VOL = 0x1000 * 20 / 100;               // 20 % (80 % quieter)
+static void spx_sound(const FxGame &g, int skill, int off, float x, float y, float z, int vol = 0x1000) {
     if (g_fx_test || !g.skills || skill <= 0 || !spx_heard(x, y, z)) return;
     __try {
         int id = *(short *)(g.skills + off + (ULONG_PTR)skill * 0x90);
-        if (id > 0) ((PFN_SKILL_SOUND)(g_base + RVA_SKILL_SOUND))(NULL, (ULONG_PTR)id, NULL);
+        if (id <= 0) return;
+        if (vol >= 0x1000) { ((PFN_SKILL_SOUND)(g_base + RVA_SKILL_SOUND))(NULL, (ULONG_PTR)id, NULL); return; }
+        int bank = id > 10000 ? 4 : 0, sid = id > 10000 ? id % 10000 : id;
+        ((PFN_PLAY_SOUND)(g_base + RVA_PLAY_SOUND))(bank, sid, sid, vol, 0x1000, NULL);
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 static const float SPX_FALL_SCALE = 1.0f, SPX_BURST_SCALE = 0.35f;
@@ -331,7 +341,7 @@ static void spx_damage(FxGame &g, LONG k) {                       // v5.141 stri
             float m[16] = {sc, 0, 0, 0,   0, sc, 0, 0,   0, 0, sc, 0,   dr.x, dr.y + fall, dr.z, 1};   // v5.179.6 upright, as the game's drop
             memcpy(dr.m, m, 64);                                  // v5.179.4 the drop's own matrix
             if (t < SPX_FALL_T) {
-                if (freq > 0 && (dr.h == FX_NONE || !fx_alive(g, dr.h))) { dr.h = g.start(g.mgr, spx_owner(g), freq, SPX_FALL_PART, dr.m, 0); if (t < 0.05f) spx_sound(g, SPX_FALL_SKILL, 0x22, dr.x, dr.y, dr.z); }   // v5.179.6 plays once (track 5 does not loop)
+                if (freq > 0 && (dr.h == FX_NONE || !fx_alive(g, dr.h))) { dr.h = g.start(g.mgr, spx_owner(g), freq, SPX_FALL_PART, dr.m, 0); if (t < 0.05f) spx_sound(g, SPX_FALL_SKILL, 0x22, dr.x, dr.y, dr.z, SPX_STORM_VOL); }   // v5.179.6 plays once (track 5 does not loop)
                 if (dr.h != FX_NONE) { g.move(dr.h, dr.m); sfx_pin(g, dr.h, dr.m); }
                 continue;
             }
@@ -339,7 +349,7 @@ static void spx_damage(FxGame &g, LONG k) {                       // v5.141 stri
             dr.h = FX_NONE; dr.on = false;
             float mb[16] = {SPX_BURST_SCALE, 0, 0, 0,   0, SPX_BURST_SCALE, 0, 0,   0, 0, SPX_BURST_SCALE, 0,   dr.x, dr.y, dr.z, 1};
             if (req > 0) { float *pb = spx_keep(mb); unsigned hb = g.start(g.mgr, spx_owner(g), req, 0, pb, 0); if (hb != FX_NONE) sfx_pin(g, hb, pb); }   // the landing burst
-            spx_sound(g, s.skill, 0x26, dr.x, dr.y, dr.z);        // v5.215 its landing sound
+            spx_sound(g, s.skill, 0x26, dr.x, dr.y, dr.z, SPX_STORM_VOL);   // v5.215 its landing sound (v5.227.1 at 20 %)
         } __except (EXCEPTION_EXECUTE_HANDLER) { dr.on = false; continue; }
         for (int p = 0; p < nf; p++) {
             __try {

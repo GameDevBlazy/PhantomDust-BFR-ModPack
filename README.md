@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.90
+# BFR mod pack 1.50.91
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -12,7 +12,8 @@ Pictures of the features, with where to find each one: [docs/README.md](docs/REA
 2. Battle for Reality skills: MULTIPLAYER > Split Screen or Xbox Live > Lab > "Enable Battle for Reality skill pack (375+)"
    to switch them on, "Revert back to OG Phantom Dust skills (0-374)" to go back to the original skills. Everyone in a match
    needs the same choice.
-3. Your skills: Lab > View Stock List (Y sorts; on a SORT row Left / Right goes past Favorite to the skill types). Lab > View Skill Vault (or Back + Y on View Stock): swap a skill you don't
+3. Your skills: Lab > View Stock List (Y sorts; on a SORT row Left / Right goes past Favorite to the skill types; L3 switches
+   the big viewer box and the game's own small one). Lab > View Skill Vault (or Back + Y on View Stock): swap a skill you don't
    own into your stock. Skills that are not playable yet are only shown in the vault.
 4. Stages: in the STAGE LIST (split screen) and the LEVEL LIST (Xbox Live > Create Match) each stage family is one row -
    press Left / Right to pick the version (Lost / Light / Noble Palace, Sein / Edgar's Dream: Summit, RoofTop Day / Dawn /
@@ -65,6 +66,8 @@ sessions (every player in the match needs this same pack); "offline" = split scr
 - **Community skills** *(added 2026-11-14, BFR 1.50.19)*: FEEDBACK > Category "Skill to share" sends one skill you made to the pack's author. Skills the
   author adds come to every player in a pack update (numbers 600-639) and work online.
 - **Lab > View Skill Vault** *(added 2026-11-11, BFR 1.48.0)* (and Back + Y on View Stock): swap a skill you don't have into your stock (online too).
+- **View Stock viewer box** (online too, display only): the skill's 3D preview in a big box with a camera that follows the
+  shot; L3 on View Stock switches to the game's own small box and back (your choice is kept).
 - **Sort by skill type** *(added 2026-11-30, BFR 1.50.89)* (Edit Arsenal, View Stock, the Lab - online too, it only orders your own list): Y > SORT, Left / Right
   on a row goes past Favorite to Attack, Erase, Defense, Movement, Status, Environment, Penetrate, Pierce, Crawl, Mine / Trap,
   Ricochet, Rain, Fall, Air Only, Air Usable, Retain, Scramble, Laser, Parabola, Melee, Barrier, Copy - that type comes first.
@@ -88,7 +91,8 @@ sessions (every player in the match needs this same pack); "offline" = split scr
 - **3 vs 3** *(added 2026-11-02, BFR 1.42)* and six fighters: the 3 VS 3 LOBBY in split screen, the 3 vs 3 lobby layout online, HUD faces for fighters 5
   and 6.
 - **MULTIPLAYER > Single Play** *(added 2026-11-13, BFR 1.50.13)* (offline): you and CPU fighters - 1 vs 1, Tag Team, 3 vs 3, Battle Royale, Boss Raid; CPU
-  levels with Tough and Brutal rows; CPUs move, fight and revive their downed teammates.
+  levels with Tough and Brutal rows; CPUs move, fight and revive their downed teammates. Change Stage lists the game's stages,
+  the labs and every added map (the lab row: Left / Right); Change Outfit has all 15 outfits.
 - **Feature Lab** *(added 2026-11-29, BFR 1.50.88)* (offline; Single Play > Change Stage, the lab row's first version, or the split-screen STAGE LIST): one
   room for every feature the pack added to stages - GO pads round the hub map and BACK pads in every room, the minimap in the
   corner: moving platforms, elevator and train, smoke that weakens homing, gravity and lift pads, slow-time zones, sound on /
@@ -252,6 +256,10 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.91**: FIXES - Antarctic Outpost: the Ice Storm's sounds play at 20 % (they were louder than the game); Ruins: the
+  start that stood on the fallen column (and its capsule spots) is on open sand; the free camera (View + LB with the CPU
+  playing, and the Effect Lab's camera) now also moves player 1's own camera, so it works in split screen. NEW: Single Play
+  lists every added map and all 15 outfits; the View Stock viewer box (L3).
 - **1.50.90**: the community's skill ideas are credited in MOD LIST > COMMUNITY SHOUT-OUT: Gamegod1985 - the thrown body (from
   Vacuum Bullet, in Psycho Hurl: a hit fighter becomes debris that knocks down whoever it touches until they get up); Sharky -
   Psycho Hurl (throw one fighter at another and hurt both) and thrown objects that hurt by their weight; Kanye - Body Pull (bring

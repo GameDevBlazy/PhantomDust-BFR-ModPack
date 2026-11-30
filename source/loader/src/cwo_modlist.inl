@@ -55,6 +55,8 @@ static const MlMod ML_BUILTIN[] = {
     {"Skill Lab (new)", "Single Play > Change Stage (lab row, 2nd version): every skill on a dial by school with its Japanese name; GIVE, UNLIMITED, GUARD (pick Map Test for the Guard); capsule effects, auras, fighters and Visions rooms. Offline."},
     {"Map Test Guard (new)", "Split screen game type Map Test: three fighters - the players and a standing Guard (a real fighter with his own deck). GUARD tiles in the Skill Lab bring him. Offline."},
     {"Sort by skill type (new)", "Edit Arsenal, View Stock and the Lab: Y > SORT, Left / Right past Favorite - Attack, Erase, Defense, Movement, Status, Environment, Penetrate, Pierce, Crawl, Mine / Trap, Ricochet, Rain, Fall, Air Only, Air Usable, Retain, Scramble, Laser, Parabola, Melee, Barrier, Copy: that type first. Online too."},   // v5.226.0
+    {"View Stock viewer box (new)", "Lab > View Stock (split screen, Xbox Live, campaign): the skill's 3D preview in a big box with a camera that follows the shot; L3 switches to the game's own small box and back."},   // v5.227.1
+    {"No Safe Ground (new skill)", "Environment skill 482 (Ki, MODS test): while it is the field's environment every attack skill also hits fighters knocked down on the ground and in the air (Twister, then Piece of Fire). One hit per knock, as the game. Offline."},   // v5.227.0
     {"Texture Size Test (new, test)", "Stage list: three floors with the same picture at 512, 1024 and 2048 - do the bigger textures draw sharper?", 1},   // v5.188.54
 };
 static const int ML_ROWS = 11, ML_W = 470, ML_CHARS = 50;    // v5.170.4 11 rows: the legend sits above the game's own notice box ("Skill Update ... applied")

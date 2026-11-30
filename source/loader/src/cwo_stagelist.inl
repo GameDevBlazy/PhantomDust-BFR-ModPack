@@ -37,6 +37,8 @@ static void sl_build_list() {                                  // after mx_load_
     logf("stage rows: %d of %d Map Slot 7 packs listed in the stage lists (%d left out: files missing)", g_sl_n, g_mx_count, missing);
 }
 
+static int sl_pack_count() { return g_sl_n; }                  // v5.227.1 Single Play's stage list (cwo_lobby.inl)
+static int sl_pack_at(int i) { return i >= 0 && i < g_sl_n ? g_sl_list[i] : -1; }
 static int sl_pack(int value) {                                // value -> g_mx index, -1 when not a pack row
     int i = value - SL_CODE;
     return i >= 0 && i < g_sl_n ? g_sl_list[i] : -1;

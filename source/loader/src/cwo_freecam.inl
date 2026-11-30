@@ -40,6 +40,22 @@ static void fc_write() {
     float *e = fc_eye(), *t = fc_tgt();
     for (int j = 0; j < 3; j++) { e[j] = g_fc_pos[j]; t[j] = g_fc_pos[j] + d[j] * 10.0f; }
     *fc_flag() = 1;
+    // v5.227.1 (owner 2026-11-30;
+    // the BFR log: View + LB in a split-screen One-on-One, "free camera: on", then off again by the player 8 s later): in split screen
+    // every half is drawn from its fighter's own camera, not the event camera above (FUN_14012bfc0 copies fighter + 0x13f50 - the
+    // spawn view's fact, cwo_spawnview.inl v5.187.1). Player 1's own camera now gets the same eye / target and its view matrix is
+    // rebuilt with the game's look-at FUN_1402912d0(out, target, eye), so the camera shows in every kind of match.
+    if (!g_fc_test_mem) {
+        __try {
+            ULONG_PTR a = ed_player(0);
+            if (a && *(int *)(a + 0x20)) {
+                typedef void(__fastcall *PFN_FC_LOOKAT)(float *, const float *, const float *);
+                memcpy((void *)(a + 0x13f2c), e, 12);
+                memcpy((void *)(a + 0x13f38), t, 12);
+                ((PFN_FC_LOOKAT)(g_base + 0x2912d0))((float *)(a + 0x13f50), t, e);
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
 }
 static void fc_look_at(const float *p) {                        // turn toward a point
     float dx = p[0] - g_fc_pos[0], dy = p[1] - g_fc_pos[1], dz = p[2] - g_fc_pos[2];
