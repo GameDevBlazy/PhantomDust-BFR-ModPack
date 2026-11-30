@@ -49,7 +49,7 @@ static const PpPalette PP_PAL[] = {
 };
 
 static const char PP_HLSL[] =
-"cbuffer C : register(b0) { float4 c0; float4 c1; float4 c2; float4 p; float4 scr; float4 spr; float4 v1; float4 v2; float4 v3; float4 v4; };\n"
+"cbuffer C : register(b0) { float4 c0; float4 c1; float4 c2; float4 p; float4 scr; float4 spr; float4 v1; float4 v2; float4 v3; float4 v4; float4 v5; };\n"
 "Texture2D T : register(t0); SamplerState S : register(s0); Texture2D G : register(t1); SamplerState L : register(s1);\n"
 "struct V { float4 pos : SV_Position; float2 uv : TEXCOORD0; };\n"
 "V vs(uint id : SV_VertexID) { V o; float2 t = float2((id << 1) & 2, id & 2); o.uv = t; o.pos = float4(t * float2(2, -2) + float2(-1, 1), 0, 1); return o; }\n"
@@ -95,7 +95,11 @@ static const char PP_HLSL[] =
 "    float d = ell(r, float2(0.45, 0.22)); float3 col = sd < 0.5 ? float3(0.85, 0.35, 0.08) : float3(0.75, 0.55, 0.12);\n"
 "    o = over(o, col, aa(d, px)); o = over(o, col * 0.6, aa(abs(r.y) - 0.015, px) * (d < 0 ? 1 : 0)); }\n"
 "  return o; }\n"
-"float4 ps(V i) : SV_Target { float4 src = T.Sample(S, i.uv); float3 c = src.rgb; float t = p.x;\n"
+// v5.228.0 v5 = the look's own style (owner 2026-11-30): v5.x = 1 night
+// vision, 2 horror, 3 blocky, 4 manga, 5 minimal, 6 ink (sumi-e / calligraphy), 7 watercolour; v5.y = its variation
+"float4 ps(V i) : SV_Target { float2 uv0 = i.uv;\n"
+"  if (v2.w > 0.5 && abs(v5.x - 3) < 0.5 && !(scr.z > 0 && i.uv.x < scr.z)) { float bs = (v5.y > 0.5 ? 10 : 5) * scr.y / 720; uv0 = (floor(i.uv * scr.xy / bs) + 0.5) * bs / scr.xy; }\n"
+"  float4 src = T.Sample(S, uv0); float3 c = src.rgb; float t = p.x;\n"
 // Visions (v5.83; owner: graphics options like clarity, blur ... our own effects): v1 = sharpen, blur, saturation, contrast;
 // v2 = vignette, warmth, brightness, on
 // v5.130 (owner 2026-11-10): our own effects;
@@ -117,6 +121,41 @@ static const char PP_HLSL[] =
 "    float2 d = i.uv - 0.5; c *= 1 - v2.x * smoothstep(0.25, 0.75, length(d * float2(scr.x / scr.y, 1)) );\n"
 "    if (v4.y > 0) c *= 1 - v4.y * 0.35 * (0.5 + 0.5 * sin(i.uv.y * scr.y * 3.14159));\n"
 "    if (v3.w > 0) c += (h21(i.uv * scr.xy + frac(t) * 61.7) - 0.5) * v3.w * 0.16;\n"
+"    c = saturate(c); }\n"
+"  if (v2.w > 0.5 && v5.x > 0.5 && !(scr.z > 0 && i.uv.x < scr.z)) { float3 W = float3(0.299, 0.587, 0.114); float2 px = 1.0 / scr.xy;\n"
+"    float l = dot(c, W); int s = (int)(v5.x + 0.5); float asp = scr.x / scr.y; float r = length((i.uv - 0.5) * float2(asp, 1));\n"
+"    float3 m0 = T.Sample(L, i.uv + float2(px.x, 0) * 1.5).rgb, m1 = T.Sample(L, i.uv - float2(px.x, 0) * 1.5).rgb, m2 = T.Sample(L, i.uv + float2(0, px.y) * 1.5).rgb, m3 = T.Sample(L, i.uv - float2(0, px.y) * 1.5).rgb;\n"
+"    float e = abs(dot(m0 - m1, W)) + abs(dot(m2 - m3, W));\n"
+"    if (s == 1) { float a = saturate(pow(saturate(l * 2.2), 0.75)); float n = h21(i.uv * scr.xy + frac(t) * 91.3) - 0.5;\n"
+"      c = float3(0.18, 1.0, 0.3) * saturate(a + n * 0.14); c *= 0.86 + 0.14 * sin(i.uv.y * scr.y * 1.6);\n"
+"      c += float3(0.02, 0.1, 0.03) * smoothstep(0.7, 1.0, a); c *= 1 - smoothstep(0.40, 0.60, r * (v5.y > 0.5 ? 1.0 : 0.72)); }\n"
+"    else if (s == 2) { float fl = 0.86 + 0.14 * sin(t * 23) * sin(t * 7.1) * step(0.6, h21(float2(floor(t * 6), 3)));\n"
+"      float3 tint = v5.y > 0.5 ? float3(1.2, 0.5, 0.45) : float3(0.72, 0.92, 0.78);\n"
+"      c = pow(saturate(lerp(float3(l, l, l), c, 0.22) * tint * fl), 1.3); c *= 1 - 0.9 * smoothstep(0.18, 0.78, r);\n"
+"      c += (h21(i.uv * scr.xy + frac(t) * 37.1) - 0.5) * 0.13; }\n"
+"    else if (s == 3) { float lv = v5.y > 0.5 ? 4 : 7; c = floor(c * lv + 0.5) / lv; float bs = (v5.y > 0.5 ? 10 : 5) * scr.y / 720;\n"
+"      float2 f = frac(i.uv * scr.xy / bs); c *= 1 - 0.14 * saturate(step(f.x, 1.2 / bs) + step(f.y, 1.2 / bs)); }\n"
+"    else if (s == 4) { float ink = smoothstep(0.07, 0.2, e); float cs = 4.5 * scr.y / 720; float2 g = i.uv * scr.xy / cs;\n"
+"      float2 g2 = float2(g.x * 0.7071 - g.y * 0.7071, g.x * 0.7071 + g.y * 0.7071); float2 cell = frac(g2) - 0.5;\n"
+"      float rad = sqrt(saturate(1 - l)) * 0.62; float tone = l > 0.78 ? 1 : (l < 0.16 ? 0 : step(rad, length(cell)));\n"
+"      float3 paper = v5.y > 0.5 ? float3(0.93, 0.85, 0.70) : float3(0.97, 0.97, 0.95), inkc = v5.y > 0.5 ? float3(0.24, 0.14, 0.07) : float3(0.03, 0.03, 0.04);\n"
+"      c = lerp(lerp(inkc, paper, tone), inkc, ink); }\n"
+"    else if (s == 5) { float3 h0 = hsv(c); float3 q = floor(c * 3 + 0.5) / 3; float lq = dot(q, W);\n"
+"      float accent = (h0.y > 0.45 && h0.z > 0.3 && (h0.x < 0.05 || h0.x > 0.94)) ? 1 : 0;\n"
+"      c = v5.y > 0.5 ? lerp(float3(lq, lq, lq) * 0.9 + 0.08, q, accent) : lerp(float3(lq, lq, lq), q, 0.5) * 0.85 + 0.12;\n"
+"      c *= 1 - 0.25 * smoothstep(0.12, 0.3, e); }\n"
+"    else if (s == 6) { float grain = h21(floor(i.uv * scr.xy / 2)) * 0.07 + 0.03 * sin(i.uv.x * 40 + sin(i.uv.y * 23) * 2);\n"
+"      float3 paper = float3(0.95, 0.91, 0.81) - grain; float3 inkc = float3(0.05, 0.045, 0.045);\n"
+"      float wash = floor(saturate(1.05 - l) * 4 + 0.25) / 4; c = lerp(paper, inkc, wash * 0.82);\n"
+"      float bleed = h21(floor(i.uv * scr.xy / 3) + 7) * 0.3; c = lerp(c, inkc, smoothstep(0.05 - bleed * 0.05, 0.17, e));\n"
+"      float2 q = (i.uv - float2(v5.y > 0.5 ? 0.06 : 0.94, 0.86)) * float2(asp, 1); float sq = max(abs(q.x), abs(q.y));\n"
+"      float seal = step(sq, 0.034) * (1 - step(sq, 0.026) * step(0.022, sq)) * (1 - 0.35 * step(0.55, h21(floor(q * 260))));\n"
+"      c = lerp(c, float3(0.74, 0.08, 0.06), seal); }\n"
+"    else if (s == 7) { float2 j = (float2(h21(floor(i.uv * scr.xy / 3)), h21(floor(i.uv * scr.xy / 3) + 5.3)) - 0.5) * px * 5;\n"
+"      float3 b = 0; for (int k = 0; k < 8; k++) { float an = k * 0.785; b += T.Sample(L, i.uv + j + float2(cos(an), sin(an)) * px * 3.5).rgb; } b /= 8;\n"
+"      float3 w = lerp(c, b, 0.65); w = lerp(w, floor(w * 6 + 0.5) / 6, 0.5); w = lerp(dot(w, W).xxx, w, v5.y > 0.5 ? 0.75 : 1.15);\n"
+"      w *= 1 - 0.38 * smoothstep(0.03, 0.14, e); w = lerp(w, float3(1, 0.99, 0.96), 0.2);\n"
+"      w *= 1 - (h21(floor(i.uv * scr.xy / 2) + 11) - 0.5) * 0.09; c = w; }\n"
 "    c = saturate(c); }\n"
 "  if (v2.w > 0.5 && scr.z > 0 && abs(i.uv.x - scr.z) * scr.x < 2) c = float3(1, 1, 1);\n"
 "  float3 h = hsv(c);\n"
@@ -178,7 +217,7 @@ static bool pp_build(ID3D11Device *dev) {
     bool ok = SUCCEEDED(dev->CreateVertexShader(vb->GetBufferPointer(), vb->GetBufferSize(), NULL, &g_pp_vs)) &&
               SUCCEEDED(dev->CreatePixelShader(pb->GetBufferPointer(), pb->GetBufferSize(), NULL, &g_pp_ps));
     vb->Release(); pb->Release();
-    D3D11_BUFFER_DESC bd = {}; bd.ByteWidth = 160; bd.Usage = D3D11_USAGE_DYNAMIC; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER; bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    D3D11_BUFFER_DESC bd = {}; bd.ByteWidth = 176; bd.Usage = D3D11_USAGE_DYNAMIC; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER; bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
     D3D11_SAMPLER_DESC sd = {}; sd.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT; sd.AddressU = sd.AddressV = sd.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP; sd.MaxLOD = D3D11_FLOAT32_MAX;
     ok = ok && SUCCEEDED(dev->CreateBuffer(&bd, NULL, &g_pp_cb)) && SUCCEEDED(dev->CreateSamplerState(&sd, &g_pp_samp));
     sd.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
@@ -215,7 +254,7 @@ static bool pp_build(ID3D11Device *dev) {
     return ok;
 }
 
-struct PpVision { const char *name; float sharpen, blur, sat, contrast, vignette, warm, bright, poster, outline, bloom, grain, chroma, scan, tone, vib; };
+struct PpVision { const char *name; float sharpen, blur, sat, contrast, vignette, warm, bright, poster, outline, bloom, grain, chroma, scan, tone, vib, style, variant; };
 static const PpVision PP_VIS[] = {          // v5.83 Visions presets (CwoVisions.txt: a name, or "custom s b sat c v w br")
     {"off", 0, 0, 1, 1, 0, 0, 0}, {"clarity", 0.6f, 0, 1.08f, 1.06f, 0, 0, 0}, {"vivid", 0.25f, 0, 1.35f, 1.12f, 0.1f, 0, 0.01f},
     {"cinematic", 0.2f, 0, 0.9f, 1.12f, 0.45f, 0.6f, -0.02f}, {"soft", 0, 0.6f, 1.05f, 0.96f, 0.15f, 0.3f, 0.02f},
@@ -223,7 +262,25 @@ static const PpVision PP_VIS[] = {          // v5.83 Visions presets (CwoVisions
     // v5.130 owner 2026-11-10: anime-ish and realistic looks, a retro CRT one
     {"anime", 0.3f, 0, 1.3f, 1.04f, 0, 0.1f, 0.08f, 0.4f, 0.55f, 0.4f, 0, 0, 0, 0, 0.3f},
     {"realistic", 0.35f, 0, 0.92f, 1.05f, 0.25f, 0.15f, 0, 0, 0, 0.2f, 0.12f, 0.1f, 0, 0.8f, 0.1f},
-    {"retro", 0.1f, 0.2f, 1.1f, 1.06f, 0.25f, 0.2f, 0.06f, 0.3f, 0, 0.2f, 0.3f, 0.35f, 0.5f, 0, 0}};
+    {"retro", 0.1f, 0.2f, 1.1f, 1.06f, 0.25f, 0.2f, 0.06f, 0.3f, 0, 0.2f, 0.3f, 0.35f, 0.5f, 0, 0},
+    // v5.228.0 owner 2026-11-30 (night vision, horror, blocky / Minecraft-like, anime / manga / minimalistic variations, Japanese ink
+    // calligraphy, water art): the last two values = the shader's own style + its variation (cbuffer v5)
+    {"night vision", 0.2f, 0, 1, 1.1f, 0, 0, 0, 0, 0, 0.3f, 0, 0, 0, 0, 0, 1, 0},
+    {"night scope", 0.2f, 0, 1, 1.1f, 0, 0, 0, 0, 0, 0.3f, 0, 0, 0, 0, 0, 1, 1},
+    {"horror", 0.15f, 0.1f, 1, 1.15f, 0, 0, -0.03f, 0, 0, 0, 0, 0.15f, 0, 0, 0, 2, 0},
+    {"horror blood", 0.15f, 0.1f, 1, 1.15f, 0, 0, -0.03f, 0, 0, 0, 0, 0.15f, 0, 0, 0, 2, 1},
+    {"blocky", 0, 0, 1.15f, 1.05f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2f, 3, 0},
+    {"blocky 8-bit", 0, 0, 1.3f, 1.08f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3f, 3, 1},
+    {"anime bright", 0.35f, 0, 1.45f, 1.06f, 0, 0, 0.1f, 0.55f, 0.7f, 0.5f, 0, 0, 0, 0, 0.45f, 0, 0},
+    {"anime dusk", 0.3f, 0, 1.2f, 1.1f, 0.3f, 0.7f, -0.02f, 0.5f, 0.65f, 0.6f, 0, 0, 0, 0.4f, 0.2f, 0, 0},
+    {"anime pastel", 0.2f, 0.1f, 0.8f, 0.9f, 0, 0.1f, 0.14f, 0.45f, 0.4f, 0.3f, 0, 0, 0, 0, -0.1f, 0, 0},
+    {"manga", 0.3f, 0, 1, 1.1f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0},
+    {"manga sepia", 0.3f, 0, 1, 1.1f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1},
+    {"minimal", 0, 0.2f, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0},
+    {"minimal accent", 0, 0.2f, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 1},
+    {"ink calligraphy", 0.2f, 0, 1, 1.1f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0},
+    {"watercolor", 0, 0, 1.1f, 1, 0, 0.1f, 0.03f, 0, 0, 0, 0, 0, 0, 0, 0.15f, 7, 0},
+    {"watercolor soft", 0, 0, 1, 0.95f, 0, 0.2f, 0.05f, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1}};
 static PpVision g_pp_vis = {"off", 0, 0, 1, 1, 0, 0, 0};
 static volatile LONG g_pp_vis_on;
 // v5.221 the Skill Lab's Visions room (owner 2026-11-29: Visions "a place to test them with before / after, on / off"): while a lab tile
@@ -248,7 +305,7 @@ static void pp_vis_cfg() {                                        // game thread
         sscanf_s(line + 6, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f", &v.sharpen, &v.blur, &v.sat, &v.contrast, &v.vignette, &v.warm, &v.bright,
                  &v.poster, &v.outline, &v.bloom, &v.grain, &v.chroma, &v.scan, &v.tone, &v.vib);   // v5.130: 15 values (7-value lines still read)
     } else for (const PpVision &x : PP_VIS) if (!_stricmp(line, x.name)) v = x;
-    static char last[16] = "";
+    static char last[24] = "";
     if (strcmp(last, v.name)) { strcpy_s(last, v.name); logf("visions: %s", v.name); }
     g_pp_vis = v;
     InterlockedExchange(&g_pp_vis_on, strcmp(v.name, "off") != 0 && !ed_online());   // offline only (no online exception)
@@ -299,7 +356,7 @@ static void pp_pass(IDXGISwapChain *sc) {
         bool white = g_pp_white && mode;                                   // v5.134 the white menu theme
         if ((themed || g_pp_vis_on || white) && SUCCEEDED(ctx->Map(g_pp_cb, 0, D3D11_MAP_WRITE_DISCARD, 0, &ms))) {
             float *f = (float *)ms.pData;
-            memset(f, 0, 160);
+            memset(f, 0, 176);
             if (themed) for (int k = 0; k < 3; k++) { f[k * 4] = PP_PAL[hol].c[k][0]; f[k * 4 + 1] = PP_PAL[hol].c[k][1]; f[k * 4 + 2] = PP_PAL[hol].c[k][2]; f[k * 4 + 3] = 1; }
             f[12] = (float)((GetTickCount64() - g_pp_t0) % 3600000) / 1000.0f; f[13] = themed ? (float)PP_PAL[hol].decor : 0.0f; f[14] = (mode & 64) ? 1.0f : 0.0f; f[15] = themed ? 1.0f : 0.0f;
             const PpVision &vv = g_pp_vis;
@@ -307,6 +364,7 @@ static void pp_pass(IDXGISwapChain *sc) {
             f[28] = vv.vignette; f[29] = vv.warm; f[30] = vv.bright; f[31] = g_pp_vis_on ? 1.0f : 0.0f;
             f[32] = vv.poster; f[33] = vv.outline; f[34] = vv.bloom; f[35] = vv.grain;      // v5.130
             f[36] = vv.chroma; f[37] = vv.scan; f[38] = vv.tone; f[39] = vv.vib;
+            f[40] = vv.style; f[41] = vv.variant;                                        // v5.228.0
             f[16] = (float)td.Width; f[17] = (float)td.Height; f[18] = f[19] = 0;
             if (g_pp_lab_split && g_pp_lab_vis > 0 && g_in_match) f[18] = 0.5f;   // v5.221 before | after
             f[20] = (float)(g_pp_spr_cells > 0 ? g_pp_spr_cells : 1); f[21] = g_pp_spr ? 1.0f : 0.0f; f[22] = white ? 1.0f : 0.0f; f[23] = white && g_pp_white_ui ? 1.0f : 0.0f;

@@ -18,7 +18,7 @@
 // 192 = environment property 2 value -30, "Reduces everyone's homing accuracy by 30%"; Ghidra pass 065: the cast FUN_1402626d0
 // takes FUN_14024d4d0(block, 2) + 100 as the shot's homing %; cap 0x1402dcf30[2] = 90).
 struct ZnZone { char file[16]; int kind; float v; int box; float a[6]; float to[3]; bool to_y, to_spawn; };
-enum { ZN_SPEED = 1, ZN_RECOVER, ZN_INVERT, ZN_REFILL, ZN_HOMING, ZN_GRAVITY, ZN_SLOWSHOT, ZN_TIME, ZN_TOSS, ZN_SLOWTIME, ZN_TELEPORT, ZN_MUTE };
+enum { ZN_SPEED = 1, ZN_RECOVER, ZN_INVERT, ZN_REFILL, ZN_HOMING, ZN_GRAVITY, ZN_SLOWSHOT, ZN_TIME, ZN_TOSS, ZN_SLOWTIME, ZN_TELEPORT, ZN_MUTE, ZN_LADDER };
 static ZnZone g_zn[256];                                   // v5.219.1 64 -> 256 (two test labs: 75 lines)
 static int g_zn_n = -1;
 static unsigned g_zn_frame, g_zn_logs;
@@ -50,6 +50,7 @@ static void zn_load() {
         else if (!_stricmp(kind, "toss")) z.kind = ZN_TOSS;             // v5.214.6 VALUE = the tossed body's damage (cwo_debrisbody.inl)
         else if (!_stricmp(kind, "slowtime")) z.kind = ZN_SLOWTIME;     // v5.215 VALUE % slower: the fighter's whole movement (cwo_movers.inl)
         else if (!_stricmp(kind, "teleport")) z.kind = ZN_TELEPORT;
+        else if (!_stricmp(kind, "ladder")) { z.kind = ZN_LADDER; if (z.v <= 0) z.v = 1.5f; }   // v5.228.0 VALUE m/s, a box: Y1 = the top
         else if (!_stricmp(kind, "sound")) z.kind = ZN_MUTE;            // v5.217.2 VALUE 0 = sound effects off, 1 = back on     // v5.216 to=X,Z or to=X,Y,Z: stepping in sends the fighter there
         z.box = shape[0] == 'b' || shape[0] == 'B';
         bool ok = z.kind != 0 && (shape[0] == 'c' || shape[0] == 'C' || z.box);
@@ -69,6 +70,7 @@ static void zn_load() {
             else ok = false;
         }
         if (z.kind == ZN_TOSS && (z.v < 0 || z.v > 20)) ok = false;
+        if (z.kind == ZN_LADDER && (!z.box || z.v > 6)) ok = false;
         if (!z.box && (z.a[3] <= 0 || z.a[4] <= 0)) ok = false;
         if (!ok) { logf("stage zones: line refused: %s", line); continue; }
         g_zn[g_zn_n++] = z;
@@ -229,7 +231,7 @@ static void zn_step() {                                          // game thread,
         int nf = cwo_nfighters(); if (nf > 8) nf = 8;
         for (int i = 0; i < g_zn_n; i++) {
             const ZnZone &z = g_zn[i];
-            if (_stricmp(z.file, stage) || z.kind == ZN_GRAVITY || z.kind == ZN_SLOWSHOT || z.kind == ZN_TIME || z.kind == ZN_TOSS) continue;
+            if (_stricmp(z.file, stage) || z.kind == ZN_GRAVITY || z.kind == ZN_SLOWSHOT || z.kind == ZN_TIME || z.kind == ZN_TOSS || z.kind == ZN_LADDER) continue;
             for (int f = 0; f < nf; f++) {
                 ULONG_PTR a = acts[f];
                 if (!a || !*(int *)(a + 0x20)) continue;
@@ -260,6 +262,38 @@ static void zn_step() {                                          // game thread,
 }
 
 // v5.215 SLOW MOTION ZONES (owner 2026-11-29): the share of time (0.05-0.9) a fighter at p runs at in a slowtime zone of the stage being played, else 1.
+// v5.228.0 LADDERS (owner 2026-11-30). A ladder zone (box: X0 Z0 X1 Z1 Y0 Y1, Y1 = the top it leads to, VALUE = metres a second, default 1.5): a fighter inside it
+// below the top floats up at that speed; at the top it is held there (its fall speed and one gravity step made up) so it can walk off onto
+// the floor it reached; walking out of the box lets the game's gravity take it again. Applied inside the fighter update (cwo_movers.inl
+// mv_upd_w, before the motion and collision steps: a move written from the frame step is lost - recorded v5.213), fall speed +0x12E84 = 0
+// while climbing, gravity +0x12E80 (cwo_lowgrav.inl facts). Offline only.
+static ULONGLONG g_zn_lad_t[8];
+static int g_zn_lad_log;
+static bool zn_ladder(int f, ULONG_PTR a, float *m) {
+    if (g_zn_n <= 0 || !g_in_match || ed_online() || f < 0 || f >= 8) return false;
+    char buf[16];
+    const char *stage = zn_stage_name(buf, sizeof(buf));
+    if (!stage) return false;
+    const float *p = (const float *)(a + 0x12E40);
+    for (int i = 0; i < g_zn_n; i++) {
+        const ZnZone &z = g_zn[i];
+        if (z.kind != ZN_LADDER || _stricmp(z.file, stage) || !zn_in(z, p)) continue;
+        if (*(int *)(a + 0x24) == 0) return false;                   // a downed fighter does not climb
+        ULONGLONG now = GetTickCount64();
+        float dt = g_zn_lad_t[f] && now - g_zn_lad_t[f] < 200 ? (float)(now - g_zn_lad_t[f]) / 1000.0f : 1.0f / 30.0f;
+        g_zn_lad_t[f] = now;
+        float top = z.a[4] > z.a[5] ? z.a[4] : z.a[5], g = *(float *)(a + 0x12E80);
+        if (!(g >= 0 && g < 2.0f)) g = 0.12f;
+        float up = z.v * 10.0f * dt;                                  // PD units: 10 a metre
+        if (p[1] + up < top) m[1] += up + g;
+        else m[1] += (top + 0.5f - p[1]) > 0 ? (top + 0.5f - p[1]) : 0.0f;
+        *(float *)(a + 0x12E84) = 0.0f;
+        if (g_zn_lad_log < 20) { g_zn_lad_log++; logf("ladder: fighter %d climbs at (%.0f, %.0f, %.0f) to %.0f", f + 1, p[0], p[1], p[2], top); }
+        return true;
+    }
+    g_zn_lad_t[f] = 0;
+    return false;
+}
 static float zn_slowtime(const float *p) {
     if (g_zn_n <= 0 || !g_in_match || ed_online()) return 1.0f;
     char buf[16];

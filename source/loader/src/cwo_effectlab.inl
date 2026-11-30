@@ -388,20 +388,44 @@ static void el_step() {                                         // game thread (
         // stance within half a second - the fight's own standing logic takes the fighter back): while it runs the motion is
         // set again every frame at the frame it has reached (FUN_140257310's last two values = first and last frame, as
         // FUN_1402526c0 mode 4 passes them), for its own length (+0x13014 + slot * 0x10 = its frames)
+        // v5.228.0 (owner 2026-11-30). Cause (Ghidra FUN_140257310): every call makes a NEW animation track (FUN_140297d80 at motion
+        // +0x940, kept at +0xa60, its time a float at track +0x18) - the old way called it every frame, so the motion restarted 60
+        // times a second at a frame worked out from the clock: jerky, and the hips snapped back each time. Now it is set ONCE; the
+        // game plays it at its own pace. Only when the fight's standing logic takes the fighter back (motion +0xc4 no longer the
+        // chosen slot) is it set again, at the time the track had reached (its +0x18), so it carries on where it was. A slot the
+        // character has no animation for (motion +0x108 + slot * 0x10 empty) is not played.
         {
-            static int run_slot = -1; static ULONGLONG run_t0; static int run_len;
+            static int run_slot = -1; static ULONGLONG run_t0; static int run_len; static float run_at; static int run_resets;
             typedef void(__fastcall *PFN_EL_MOT)(ULONG_PTR, int, int, float, int, float, float);
+            const ULONG_PTR mo = me + 0x12f00;
             bool standing = *(int *)(me + 0x12f04) == 0 && *(int *)(me + 0x1396c) == -1 && *(int *)(me + 0x13968) == 0;
             if ((g_el_mfire || (g_el_mloop && g_el_page == 1 && run_slot < 0 && now - g_el_last_motion > 800)) && standing) {
-                run_slot = g_el_motion; run_t0 = now;
-                run_len = *(int *)(me + 0x13014 + (ULONG_PTR)run_slot * 0x10);
-                if (run_len < 1 || run_len > 3000) run_len = 60;
-                ((PFN_EL_MOT)(g_base + 0x257310))(me + 0x12f00, run_slot, 0, *(float *)(g_base + 0x2f7f18), 1, -1.0f, -1.0f);
-                if (InterlockedExchange(&g_el_mfire, 0)) logf("Effect Lab: motion %d %s played (%d frames)", run_slot, ED_ANIM[run_slot], run_len);
+                int want_slot = g_el_motion;
+                bool fired = InterlockedExchange(&g_el_mfire, 0) != 0;
+                if (want_slot < 0 || want_slot >= 130 || !*(ULONG_PTR *)(mo + 0x108 + (ULONG_PTR)want_slot * 0x10)) {
+                    sprintf_s(g_el_note, "This character has no motion %d", want_slot);
+                    g_el_last_motion = now;
+                    if (fired) logf("Effect Lab: motion %d - this character has no animation in that slot (not played)", want_slot);
+                } else {
+                    run_slot = want_slot; run_t0 = now; run_at = 0; run_resets = 0;
+                    run_len = *(int *)(me + 0x13014 + (ULONG_PTR)run_slot * 0x10);
+                    if (run_len < 1 || run_len > 3000) run_len = 60;
+                    ((PFN_EL_MOT)(g_base + 0x257310))(mo, run_slot, 0, *(float *)(g_base + 0x2f7f18), 1, -1.0f, -1.0f);
+                    if (fired) logf("Effect Lab: motion %d %s played (%d frames)", run_slot, ED_ANIM[run_slot], run_len);
+                }
             } else if (run_slot >= 0) {
                 float fr = (float)(now - run_t0) * 30.0f / 1000.0f;
-                if (!standing || fr >= (float)run_len || g_el_fire) { run_slot = -1; g_el_last_motion = now; }
-                else ((PFN_EL_MOT)(g_base + 0x257310))(me + 0x12f00, run_slot, 0, 0.0f, 1, fr, (float)run_len);
+                int cur = *(int *)(mo + 0xc4);
+                ULONG_PTR trk = *(ULONG_PTR *)(mo + 0xa60);
+                if (cur == run_slot && trk) { float t = *(float *)(trk + 0x18); if (t >= 0.0f && t < 4000.0f) run_at = t; }
+                bool done = fr >= (float)run_len + 15.0f || (run_at > 0.0f && run_at >= (float)run_len - 0.5f);
+                if (!standing || done || g_el_fire || run_resets > 40) { run_slot = -1; g_el_last_motion = now; }
+                else if (cur != run_slot) {                                // the stance took over: carry on where it was
+                    ((PFN_EL_MOT)(g_base + 0x257310))(mo, run_slot, 0, 0.0f, 1, -1.0f, -1.0f);
+                    ULONG_PTR t2 = *(ULONG_PTR *)(mo + 0xa60);
+                    if (t2 && run_at > 0.0f) *(float *)(t2 + 0x18) = run_at;
+                    run_resets++;
+                }
             }
         }
         // fire: the highlighted skill into the chosen slot (its effect loaded first), then the game's own queued use

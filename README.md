@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.91
+# BFR mod pack 1.50.92
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -105,8 +105,8 @@ sessions (every player in the match needs this same pack); "offline" = split scr
   brings the Guard (Map Test). Room 8 Capsules: a skill's effect on every capsule of a type (PLACE drops one to look at); room 9 Auras:
   aura colours and any skill worn on the body; room 10 Fighters: up to 6 fighters at the next start; room 11 Visions: each
   Vision for the match, before / after.
-- **Map Test** (split-screen game type): three fighters - the players and a standing Guard (a real fighter with his own deck);
-  no other game type or stage adds a Guard.
+- **Map Test** (split screen: OPTIONS > Change Game Type > Map Test): player 1's view on the whole screen, three fighters - the
+  players and a standing Guard (a real fighter with his own deck); no other game type or stage adds a Guard.
 - **Download Battle** *(added 2026-11-02, BFR 1.42)* (Scoreboard): your stage, character, opponent and arsenal; line-ups 1 vs 1, 1 vs 2, 1 vs 3 or 2 vs 2
   with a CPU ally; the free camera. Download Battles send no rating or win count.
 - **Create a Mode** *(added 2026-11-02, BFR 1.42)* modes in split screen's Change Rule (offline): Standard, 3 vs 3, Long fight, Quick KO, My Mode 5.
@@ -117,8 +117,9 @@ sessions (every player in the match needs this same pack); "offline" = split scr
   recovery up (CwoFaces.txt moves it).
 - **HUD presets** *(added 2026-11-02, BFR 1.42.12)* (OPTIONS > HUD Preset with a preview, or the lobby's BFR Options; display only): 0 the game's own, 1 Split
   Look, 2 Wide Bars, 3 Centre Stage, 4 Low Profile, 5 Mirror, 6 Minimal, 7 Arena Top (offline full screen: six panels along
-  the top - face, name, 20-segment HP, aura bar, capsules and deck count, a status icon - and the match timer in the centre;
-  online it shows the game's own). Everybody starts with the game's own.
+  the top in the game's own HUD colours - your side orange, the others green - face, name, 20-segment HP in the game's life
+  bar colours, aura bar, capsules and deck count, a status icon - and the match timer in the centre; online it shows the
+  game's own). Everybody starts with the game's own.
 - Split screen: every fighter's own panel (life bar, hand, deck, aura and face) under each player's panel.
 - **Downed Glow** *(added 2026-11-03, BFR 1.47.5)* on every downed fighter until revived (online too, the host's switch).
 - **Intro poses** *(added 2026-11-02, BFR 1.43.0)* at the 3-second countdown (online too); the winners' victory pose, and the losing pose for everyone
@@ -256,6 +257,10 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.92**: FIXES - 3 vs 3: fighters 5 and 6's panels no longer stay up after the match (the result screen) or in later
+  matches; HUD preset 7 Arena Top uses the game's own HUD colours and life bar colours; Effect Lab: the MOTIONS list plays a
+  motion once at the game's own pace (it was restarted every frame and looked broken); the split-screen lobby's Change Game
+  Type now lists Map Test (it was missing from this edition's menu).
 - **1.50.91**: FIXES - Antarctic Outpost: the Ice Storm's sounds play at 20 % (they were louder than the game); Ruins: the
   start that stood on the fallen column (and its capsule spots) is on open sand; the free camera (View + LB with the CPU
   playing, and the Effect Lab's camera) now also moves player 1's own camera, so it works in split screen. NEW: Single Play

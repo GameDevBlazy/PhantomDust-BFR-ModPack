@@ -17,7 +17,12 @@
 struct SlRoom { char file[16]; int n, school; float r[4]; char name[24]; int ids[1200]; int nids, sel; bool built; };
 struct SlTile { char file[16]; int room, kind, arg; float r[4]; };
 enum { SL_M10 = 1, SL_M1, SL_P1, SL_P10, SL_GIVE, SL_UNLIM, SL_NORMAL, SL_GUARD, SL_TARGET, SL_CYCLE, SL_WEAR, SL_UNWEAR, SL_ADD, SL_CLEAR,
-       SL_CTYPE, SL_APPLY, SL_REMOVE, SL_SPLIT, SL_PLACE, SL_COL, SL_VIS };
+       SL_CTYPE, SL_APPLY, SL_REMOVE, SL_SPLIT, SL_PLACE, SL_WHERE, SL_LIFE1, SL_COL, SL_VIS };
+// v5.228.0 (owner 2026-11-30): the Aura room's WHERE tile picks where the worn
+// skill sits on the target - its own place (the skill's own joints), the body's middle, the right hand, the left hand, both hands, the
+// feet or the head (cwo_outfitfx.inl: a free effect owner whose every joint is that point, so the pieces the skill hangs on a hand go there)
+static const char *SL_WHERE_NAMES[7] = {"its own place", "the body (middle)", "the right hand", "the left hand", "both hands", "the feet", "the head"};
+static int g_sl_wear_at[4];
 // v5.221 rooms by SCHOOL: 7 Auras (every skill), 8 Characters (the Single Play characters), 9 Capsules (every skill), 10 Visions (no dial)
 // v5.220 the AURA room (owner 2026-11-29): a room line with SCHOOL 7 dials every named skill; tiles
 // colN (N = SL_AURA_COL row) give the target that aura colour (col0 = its own again), cycle runs through all of them, wear puts the
@@ -33,7 +38,7 @@ static int g_sl_colidx[4];                                        // per fighter
 static bool g_sla_cycle[4], g_sl_tgt_me;
 static int g_sl_wear[4], g_sl_colsel;
 static int g_slc_type = 1, g_slc_skill[7];
-struct SlCapFx { unsigned h; int skill, track, fail; __declspec(align(16)) float m[16]; };
+struct SlCapFx { unsigned h; int skill, track, fail; __declspec(align(16)) float m[16];  int owner; };
 static SlCapFx g_slc[12];
 static SlRoom *g_sl_rooms;
 static int g_sl_nr = -1;
@@ -56,7 +61,7 @@ static void sl_load() {
     if (_wfopen_s(&fp, path, L"r") != 0 || !fp) return;
     char line[200], st[16], kind[16];
     static const char *KINDS[] = {"", "m10", "m1", "p1", "p10", "give", "unlimited", "normal", "guard", "target", "cycle", "wear", "unwear",
-                                  "add", "clear", "ctype", "apply", "remove", "split", "place"};
+                                  "add", "clear", "ctype", "apply", "remove", "split", "place", "where", "life1"};
     while (fgets(line, sizeof(line), fp)) {
         if (line[0] == '#' || sscanf_s(line, "%15s %15s", st, (unsigned)sizeof(st), kind, (unsigned)sizeof(kind)) < 2) continue;
         if (!_stricmp(kind, "room") && g_sl_nr < 16) {
@@ -70,7 +75,7 @@ static void sl_load() {
             SlTile T = {};
             char k2[16];
             if (sscanf_s(line, "%*s %*s %d %15s %f %f %f %f", &T.room, k2, (unsigned)sizeof(k2), &T.r[0], &T.r[1], &T.r[2], &T.r[3]) == 6) {
-                for (int i = 1; i <= SL_PLACE; i++) if (!_stricmp(k2, KINDS[i])) T.kind = i;
+                for (int i = 1; i <= SL_LIFE1; i++) if (!_stricmp(k2, KINDS[i])) T.kind = i;
                 if (!_strnicmp(k2, "vis", 3) && k2[3] >= '0' && k2[3] <= '9') { T.arg = atoi(k2 + 3); T.kind = SL_VIS; }
                 if (!_strnicmp(k2, "col", 3) && k2[3] >= '0' && k2[3] <= '9') { T.arg = atoi(k2 + 3); if (T.arg >= 0 && T.arg < SL_NCOL) T.kind = SL_COL; }
                 if (T.kind) { strcpy_s(T.file, st); g_sl_tiles[g_sl_nt++] = T; }
@@ -217,12 +222,26 @@ static void sl_aura_tile(const SlTile &T, const SlRoom &R, ULONG_PTR *acts, int 
     } else if (T.kind == SL_WEAR && R.nids > 0) {
         g_sl_wear[t] = R.ids[R.sel];
         sprintf_s(msg, "AURA ROOM: %s - wears %.28s", who, sc_skill_name(g_sl_wear[t]));
+    } else if (T.kind == SL_LIFE1) {                             // v5.228.0 the downed test (owner 2026-11-30: "a test stage for ... the downed
+        ULONG_PTR ta = acts[t];                                    // characters"): the target at 1 life - your next hit downs it, so its line
+        if (!ta || !*(int *)(ta + 0x20) || *(int *)(ta + 0x24) == 0) return;   // and that hit's effect (cwo_downfx.inl) can be seen
+        *(int *)(ta + 0x4c) = 1;
+        sprintf_s(msg, "AURA ROOM: %s at 1 life - hit with any skill: down, its line, the hit's effect stays", who);
+    } else if (T.kind == SL_WHERE) {
+        g_sl_wear_at[t] = (g_sl_wear_at[t] + 1) % 7;
+        sprintf_s(msg, "AURA ROOM: %s - the worn skill on %s", who, SL_WHERE_NAMES[g_sl_wear_at[t]]);
     } else if (T.kind == SL_UNWEAR) {
         g_sl_wear[t] = 0;
         sprintf_s(msg, "AURA ROOM: %s - the skill aura is off", who);
     } else return;
     if (f == 0) set_status(msg);
     if (g_sl_logs++ < 200) logf("skill lab: %s", msg);
+}
+static int sl_wear_at(ULONG_PTR a) {                              // v5.228.0 where on the body (0 its own place)
+    if (!a) return 0;
+    ULONG_PTR *acts = cwo_actors();
+    for (int f = 0; f < 4; f++) if (acts[f] == a) return g_sl_wear_at[f];
+    return 0;
 }
 static int sl_wear_skill(ULONG_PTR a) {                           // cwo_outfitfx.inl: the skill fighter a wears in the Aura room (0 none)
     if (!a || !g_in_match || ed_online()) return 0;
@@ -330,6 +349,23 @@ static void sl_caps_step() {                                      // game thread
     static const int TR[4] = {1, 3, 0, 4};
     __try {
         int nrec = *(int *)(*(char **)(g_base + 0x4bdc40) + 4);
+        // v5.228.0 (owner 2026-11-30): an effect's pieces hung on a joint took
+        // player 1's hand (the stage-effect owner); the lying capsule nearest to player 1 gets a free owner whose joints are the capsule
+        // (ofx_spare: there are only 4 owner tables, so one capsule at a time - the one you walk up to)
+        int nearc = -1; float nd = 1e12f;
+        ULONG_PTR p1 = cwo_actors()[0];
+        if (p1) {
+            const float *pp = (const float *)(p1 + ACTOR_POS);
+            for (int i = 0; i < 12; i++) {
+                char *sp = cwo_caps(0xD10 + (ULONG_PTR)i * 0x48);
+                int st = *(int *)(sp + 0xC), sk = *(int *)(sp + 0x18);
+                if (st != 2 || sk <= 0 || sk >= nrec) continue;
+                const char *r = sl_rec(sk); int ct = r ? *(const short *)(r + 0x0E) : 0;
+                if (ct < 1 || ct > 6 || !g_slc_skill[ct]) continue;
+                const float *q = (const float *)sp; float dx = q[0] - pp[0], dz = q[2] - pp[2], d = dx * dx + dz * dz;
+                if (d < nd) { nd = d; nearc = i; }
+            }
+        }
         for (int i = 0; i < 12; i++) {
             SlCapFx &c = g_slc[i];
             char *sp = cwo_caps(0xD10 + (ULONG_PTR)i * 0x48);
@@ -341,12 +377,16 @@ static void sl_caps_step() {                                      // game thread
             c.m[0] = c.m[5] = c.m[10] = 1.0f; c.m[15] = 1.0f;
             const float *pos = (const float *)sp;
             c.m[12] = pos[0]; c.m[13] = pos[1] + 10.0f; c.m[14] = pos[2];
+            int own = spx_owner(g);
+            if (i == nearc) { int sp2 = ofx_spare(5000 + i); if (sp2 >= 0) { ofx_spare_fill(g, sp2, c.m); own = sp2; } }
+            if (fx_alive(g, c.h) && c.owner != own) { g.stop(c.h); c.h = FX_NONE; }
             if (fx_alive(g, c.h)) { g.move(c.h, c.m); sfx_pin(g, c.h, c.m); continue; }
             if (c.fail > 400) continue;
             short prof = *(short *)(g.skills + 0x14 + (ULONG_PTR)want * 0x90);
             int req = prof > 0 ? g.effect_of(prof, want) : 0;
             if (req <= 0) { c.fail = 999; continue; }
-            unsigned h = g.start(g.mgr, spx_owner(g), req, TR[c.track & 3], c.m, 0);
+            unsigned h = g.start(g.mgr, own, req, own != spx_owner(g) ? (c.track == 0 ? 0 : TR[c.track & 3]) : TR[c.track & 3], c.m, 0);
+            c.owner = own;
             if (h == FX_NONE) {
                 if (++c.fail == 20) { typedef INT64 (__fastcall *PFN_FX_LOAD)(ULONG_PTR, int, int); ((PFN_FX_LOAD)(g_base + 0x189e80))(g.mgr, req, 0); }
                 if (c.fail % 60 == 0) c.track++;                      // that part does not start: the next one
@@ -367,9 +407,14 @@ static void sl_vis_tile(const SlTile &T, int f) {
         InterlockedExchange(&g_pp_lab_split, !g_pp_lab_split);
         sprintf_s(msg, "VISIONS: before | after %s", g_pp_lab_split ? "ON (left without, right with)" : "OFF");
     } else {
-        int k = T.arg >= 0 && T.arg <= 8 ? T.arg : 0;
+        const int NV = (int)(sizeof(PP_VIS) / sizeof(PP_VIS[0]));
+        int k;
+        if (T.arg == 98 || T.arg == 99) {                         // v5.228.0 BACK / NEXT: every look in turn (OFF skipped)
+            int cur = g_pp_lab_vis > 0 ? (int)g_pp_lab_vis : 0;
+            k = T.arg == 99 ? cur % (NV - 1) + 1 : (cur <= 1 ? NV - 1 : cur - 1);
+        } else k = T.arg >= 0 && T.arg < NV ? T.arg : 0;
         InterlockedExchange(&g_pp_lab_vis, k);
-        sprintf_s(msg, "VISIONS: %s%s", SL_VIS_NAMES[k], k ? " (this match only)" : " - no Vision");
+        sprintf_s(msg, "VISIONS: %s%s", k <= 8 ? SL_VIS_NAMES[k] : PP_VIS[k].name, k ? " (this match only)" : " - no Vision");
     }
     if (f == 0) set_status(msg);
     if (g_sl_logs++ < 200) logf("skill lab: %s", msg);
@@ -435,7 +480,7 @@ static void sl_step() {                                           // render path
                         if (sk) { sl_give(f, a, sk, false); if (f == 0) { char m[96]; sprintf_s(m, "CAPSULES: a %s capsule (%.24s) in front of you", SL_CTYPES[g_slc_type], sc_skill_name(sk)); set_status(m); } }
                     }
                     else if (T.kind == SL_VIS || T.kind == SL_SPLIT) sl_vis_tile(T, f);
-                    else if ((T.kind >= SL_TARGET && T.kind <= SL_UNWEAR) || T.kind == SL_COL) sl_aura_tile(T, *R, acts, nf, f);
+                    else if ((T.kind >= SL_TARGET && T.kind <= SL_UNWEAR) || T.kind == SL_COL || T.kind == SL_WHERE || T.kind == SL_LIFE1) sl_aura_tile(T, *R, acts, nf, f);
                     else if (T.kind == SL_GUARD) {
                         bool any_dummy = false;                   // no Guard (Single Play): the other fighters come instead
                         for (int g = 0; g < nf; g++) if (g_gt_guard[g] && acts[g] && *(int *)(acts[g] + 0x20)) any_dummy = true;

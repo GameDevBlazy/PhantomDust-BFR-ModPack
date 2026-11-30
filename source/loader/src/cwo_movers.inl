@@ -271,6 +271,7 @@ static void __fastcall mv_upd_w(void *p, void *b, void *c, void *d) {   // game 
             bool abs_on = g_mv_abs_on[f];
             float ab[3]; memcpy(ab, g_mv_abs[f], 12); g_mv_abs_on[f] = false;
             ReleaseSRWLockExclusive(&g_mv_lock);
+            if (!abs_on) zn_ladder(f, a, m);                              // v5.228.0 ladders (cwo_zones.inl)
             if (abs_on) {
                 const float *fp0 = (const float *)(a + 0x12E40);
                 for (int q = 0; q < 3; q++) m[q] += ab[q] - fp0[q];

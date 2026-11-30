@@ -32,6 +32,7 @@ static int g_bn_rule_host;                                      // the host's lo
 static int g_bn_vote;                                           // this player's tie-breaker vote: 0 none, 1 yes, 2 no
 static int g_lh[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
 static ULONGLONG g_lh_t[8];
+static int g_lh_sk[8];                                         // v5.228.0 the skill of the last landed hit (cwo_downfx.inl)
 // v5.95 (owner 2026-11-03 "I APPROVE ALL OF THIS": five new rules, AGENTS.md "New game rules ... online"): 4 King of the
 // Hill, 5 Shrinking Arena, 6 Aura Rush, 7 Sudden Death, 8 Realistic Collision - chosen in the lobby list or in Create Game
 // Session (liverulesel, tools/build_rule_cycle.py), sent in the player-info packet like the first three
@@ -47,7 +48,7 @@ static PFN_BN_RECV g_bn_recv_orig;
 static void bn_hit_hook(INT64 a, INT64 t, INT64 sk, INT64 dmg, INT64 p5, INT64 p6) {
     __try {
         int ai = (int)a, ti = (int)t;
-        if ((int)dmg > 0 && ai >= 0 && ai < 8 && ti >= 0 && ti < 8) { g_lh[ti] = ai; g_lh_t[ti] = GetTickCount64(); }
+        if ((int)dmg > 0 && ai >= 0 && ai < 8 && ti >= 0 && ti < 8) { g_lh[ti] = ai; g_lh_t[ti] = GetTickCount64(); g_lh_sk[ti] = (int)sk; }
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     g_bn_hit_orig(a, t, sk, dmg, p5, p6);
 }

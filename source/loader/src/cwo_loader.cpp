@@ -36,7 +36,7 @@ using ABI::Windows::Gaming::Input::IGamepad;
 using ABI::Windows::Gaming::Input::IGamepadStatics;
 using ABI::Windows::Gaming::Input::GamepadVibration;
 
-#define CWO_VERSION "5.227.1"
+#define CWO_VERSION "5.228.0"
 
 static const ULONG_PTR RVA_ACTORS = 0x4bc9d8;
 static const ULONG_PTR RVA_STAGE = 0x3e0304;
@@ -1442,6 +1442,7 @@ static int cpu_level_pick();
 #include "cwo_titlevol.inl"                              // v5.132 quieter title screen
 #include "cwo_outfitfx.inl"                              // v5.75 outfit effects
 #include "cwo_downglow.inl"                              // v5.103 a glow on downed fighters
+#include "cwo_downfx.inl"                                // v5.228.0 downed: the last hit's effect stays, the fighter's line
 #include "cwo_spawnview.inl"                             // v5.187.0 spawn view: starts + capsule spots shown
 #include "cwo_stagefx.inl"                               // v5.139 skill effects placed in a stage (CwoStageFx.txt)
 #include "cwo_redmoon.inl"                               // v5.188.23 the Red Moon skill (BFR 434)
@@ -1590,6 +1591,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         pp_vis_cfg();                                            // v5.83 Visions (CwoVisions.txt)
         ofx_step();                                              // v5.75 outfit effects
         dg_step();                                               // v5.103 a glow on downed fighters
+        df_step();                                               // v5.228.0 downed effects + lines
         sv_step();                                               // v5.187.0 spawn view (CwoSpawnView.txt)
         spx_step();                                              // v5.139 stage effects
         ol_step();                                               // v5.213 outlines
@@ -1600,7 +1602,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         dp_draw();                                               // v5.123.3 the Dream probe draws in every session (CREATE is its own full-screen session)
         if (g_forge_session && (!(g_dp_on && g_ui_state == 1) || g_fmenu)) forge_draw();   // v5.127 an open pad menu shows in the viewport   // v5.124.1 the CREATE screen replaces the old creator panel
         else if (g_cc_prev == 2 || g_co_prev == 2) cc_prev_draw();
-        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); mm_draw(); ah_draw(); sl_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
+        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); mm_draw(); ah_draw(); df_draw(); sl_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedExchange(&g_ready, 0);                      // never touch the game's text again this session
     }

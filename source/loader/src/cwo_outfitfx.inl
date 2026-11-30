@@ -39,12 +39,48 @@ static OfxPreset ofx_ps(int p) {
 }
 static int ol_zone_skill(ULONG_PTR fighter);                   // cwo_outline.inl v5.214.5
 static int sl_wear_skill(ULONG_PTR fighter);                   // cwo_skilllab.inl v5.220 the Aura room's worn skill
+static int sl_wear_at(ULONG_PTR fighter);                      // v5.228.0 where on the body it sits (0 its own place)
+// v5.228.0 free effect owners. Facts (cwo_sfx.inl header, AURA_FX_2026-10-24.md): an effect node with a joint hash takes that joint's
+// matrix from its OWNER's table (fx manager + 0xF070 + 0x800 * owner, {hash, pad, matrix pointer} entries, count at + 0x11070 + 4 * owner;
+// four tables, owners 0-3). An owner no fighter uses (actor +0x14) gets a copy of a fighter's table with every joint (entries 1..) pointed
+// at one matrix, so a skill's hand / foot pieces sit at that matrix (as the Create a School body part, sfx_step). ofx_spare(tag) hands a
+// tag the same free owner frame after frame (a tag not asked for in 3 frames lets it go); the school effect's own spare is never taken.
+static int g_osp_tag[4];
+static unsigned g_osp_seen[4], g_osp_frame;
+static bool ofx_owner_free(int o) {
+    if (o <= 0 || o > 3) return false;
+    if (o == g_sfx_owner && g_sfx_handle != FX_NONE) return false;
+    __try {
+        ULONG_PTR *acts = cwo_actors();
+        int nf = cwo_nfighters(); if (nf > 8) nf = 8;
+        for (int p = 0; p < nf; p++) if (acts[p] && *(int *)(acts[p] + 0x14) == o) return false;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    return true;
+}
+static int ofx_spare(int tag) {
+    for (int o = 1; o <= 3; o++) if (g_osp_tag[o] == tag && g_osp_seen[o] + 3 >= g_osp_frame && ofx_owner_free(o)) { g_osp_seen[o] = g_osp_frame; return o; }
+    for (int o = 3; o >= 1; o--)
+        if ((!g_osp_tag[o] || g_osp_seen[o] + 3 < g_osp_frame) && ofx_owner_free(o)) { g_osp_tag[o] = tag; g_osp_seen[o] = g_osp_frame; return o; }
+    return -1;
+}
+static void ofx_spare_fill(const FxGame &g, int sp, float *m) {   // fighter owner 0's table as the template (its joint hashes)
+    int from = -1;
+    __try { ULONG_PTR a0 = cwo_actors()[0]; if (a0) from = *(int *)(a0 + 0x14); } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    if (from < 0 || from > 3 || from == sp) return;
+    ULONG_PTR src = g.mgr + 0xF070 + 0x800 * (ULONG_PTR)from, st = g.mgr + 0xF070 + 0x800 * (ULONG_PTR)sp;
+    int n = *(int *)(g.mgr + 0x11070 + 4 * (ULONG_PTR)from);
+    if (n <= 1) return;
+    if (n > 0x7F) n = 0x7F;
+    memcpy((void *)st, (const void *)src, 0x10 * (size_t)n);
+    for (int k = 1; k < n; k++) *(ULONG_PTR *)(st + 0x10 * (ULONG_PTR)k + 8) = (ULONG_PTR)m;
+    *(int *)(g.mgr + 0x11070 + 4 * (ULONG_PTR)sp) = n;
+}
 static void sl_aura_apply(DWORD *rgb8);                        // cwo_skilllab.inl v5.220 the Aura room's colours
 struct OfxEntry { char stem[8]; int outfit, preset, mode, dx, dy, dz, size, speed, shows, aura; };   // v5.93 aura: the outfit's aura hue (-1 the school's)   // v5.82 shows: 0 always, 1 aura 10, 2 grows   // v5.79 placement, offsets, size %, speed %
 static OfxEntry g_ofx[256];
 static int g_ofx_n;
 static ULONGLONG g_ofx_cfg_t;
-struct OfxInst { unsigned h; int fail; float tlast; __declspec(align(16)) float m[16]; };
+struct OfxInst { unsigned h; int fail; float tlast; __declspec(align(16)) float m[16]; int owner; };
 static OfxInst g_ofx_inst[4][OFX_SLOTS];
 static int g_ofx_live[4] = {-1, -1, -1, -1};                     // the preset (+ 100 x placement) running on fighter p (-1 none)
 
@@ -188,6 +224,7 @@ static void ofx_step() {                                          // CwoOverlayF
     }
     ULONGLONG now = GetTickCount64();
     if (now >= g_ofx_cfg_t) { g_ofx_cfg_t = now + 2000; ofx_load(); }
+    if (!prev) g_osp_frame++;                                       // v5.228.0 free owners: one frame
     __try {
         ULONG_PTR *acts = cwo_actors();
         for (int p = 0; p < (prev ? 1 : 4); p++) {
@@ -217,7 +254,9 @@ static void ofx_step() {                                          // CwoOverlayF
             int zsk = prev ? 0 : ol_zone_skill(a);
             if (!zsk && !prev) zsk = sl_wear_skill(a);
             if (zsk > 0) { memset(&s_zone_en, 0, sizeof(s_zone_en)); s_zone_en.preset = OFX_SKILL0 + zsk; s_zone_en.size = 100; s_zone_en.speed = 100; s_zone_en.aura = -1; en = &s_zone_en; }
-            int preset = en ? en->preset : 0, key = en ? en->preset + 100 * en->mode : -1;
+            int wat = (!prev && en == &s_zone_en) ? sl_wear_at(a) : 0;   // v5.228.0 the Aura room's WHERE
+            if (wat < 0 || wat > 6) wat = 0;
+            int preset = en ? en->preset : 0, key = en ? en->preset + 100 * en->mode + 1000000 * wat : -1;
             if (key != g_ofx_live[p] && g_ofx_live[p] >= 0) ofx_stop_fighter(g, p);
             if (preset <= 0) continue;
             const OfxPreset ps = ofx_ps(preset);
@@ -272,7 +311,8 @@ static void ofx_step() {                                          // CwoOverlayF
             // nodes with a joint hash take the owner's joint) - then the held part 4, and only then the projectile / hit; one instance at the
             // chest (the joint pieces place themselves; seven copies would stack on the same hand)
             bool worn = en == &s_zone_en;
-            const char *pts = (en->mode || worn) ? "c" : ps.points;
+            static const char *WAT_PTS[7] = {"c", "c", "r", "l", "rl", "fg", "d"};
+            const char *pts = worn ? WAT_PTS[wat] : en->mode ? "c" : ps.points;
             int dup = en->size >= 200 ? 3 : en->size > 150 ? 2 : 1;
             float spread = (en->size - 100) * 0.03f;                  // PD units (a fighter is about 34 tall)
             static const float DUP_DIR[3][2] = {{0, 0}, {1, 0.6f}, {-1, 0.6f}};
@@ -288,6 +328,9 @@ static void ofx_step() {                                          // CwoOverlayF
                 memset(in.m, 0, sizeof(in.m));
                 in.m[0] = in.m[5] = in.m[10] = sc; in.m[15] = 1.0f;
                 in.m[12] = pos[0]; in.m[13] = pos[1]; in.m[14] = pos[2];
+                int own = pidx;                                       // v5.228.0 WHERE: a free owner whose joints are this point
+                if (worn && wat > 0) { int sp = ofx_spare(p * 64 + kk + 1); if (sp >= 0) { ofx_spare_fill(g, sp, in.m); own = sp; } }
+                if (fx_alive(g, in.h) && in.owner != own) { g.stop(in.h); in.h = FX_NONE; }
                 if (fx_alive(g, in.h)) {
                     g.move(in.h, in.m); sfx_pin(g, in.h, in.m);
                     // speed / pause (as sfx_step: the game's own advance since the last frame, scaled; 0 holds it)
@@ -302,7 +345,7 @@ static void ofx_step() {                                          // CwoOverlayF
                 int part = ps.track;
                 if (worn) {                                           // v5.224.3 the skill's own look on the fighter first
                     static const int WORN[5] = {0, 4, 1, 3, 2};
-                    for (int t = 0; t < 5 && h == FX_NONE; t++) { part = WORN[t]; h = g.start(g.mgr, pidx, req, part, in.m, 0); }
+                    for (int t = 0; t < 5 && h == FX_NONE; t++) { part = WORN[t]; h = g.start(g.mgr, own, req, part, in.m, 0); }
                 } else h = g.start(g.mgr, pidx, req, ps.track, in.m, 0);
                 if (h == FX_NONE && preset > OFX_SKILL0 && !worn) {    // v5.101 a deck skill: the part it has
                     static const int OTHER[3] = {3, 0, 2};
@@ -311,7 +354,7 @@ static void ofx_step() {                                          // CwoOverlayF
                 if (h == FX_NONE) { in.fail++; continue; }
                 g.loop(h);
                 sfx_pin(g, h, in.m);
-                in.h = h; in.fail = 0; in.tlast = -1;
+                in.h = h; in.fail = 0; in.tlast = -1; in.owner = own;
                 if (k == 0) logf("outfit effects: fighter %d %s (effect %d part %d)%s", p + 1, ps.name, req, part, worn ? " - worn on the body" : "");
             }
         }

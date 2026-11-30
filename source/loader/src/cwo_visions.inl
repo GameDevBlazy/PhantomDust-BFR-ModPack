@@ -1,8 +1,10 @@
 // ---- v5.86 Edgar's Dream > Visions (owner 2026-11-02 - graphics options like clarity, blur ... in Edgar's Dream;
 // our own effects only). The page sets the post pass's Visions (cwo_post.inl, CwoVisions.txt): a preset, or Custom with
 // each value on its own row. Offline only (the pass is off online).
-static const char *VI_PRE[] = {"off", "clarity", "vivid", "cinematic", "soft", "noir", "anime", "realistic", "retro", "custom"};
-static const int VI_NPRE = 10;
+static const char *VI_PRE[] = {"off", "clarity", "vivid", "cinematic", "soft", "noir", "anime", "realistic", "retro",
+    "night vision", "night scope", "horror", "horror blood", "blocky", "blocky 8-bit", "anime bright", "anime dusk", "anime pastel",   // v5.228.0
+    "manga", "manga sepia", "minimal", "minimal accent", "ink calligraphy", "watercolor", "watercolor soft", "custom"};
+static const int VI_NPRE = 26;
 static const int VI_N = 15;                                         // v5.130: 15 values
 struct ViRow { const char *label; float lo, hi, step; };
 static const ViRow VI_ROWS[15] = {{"Sharpen", 0, 2, 0.1f}, {"Blur", 0, 1, 0.1f}, {"Saturation", 0, 2, 0.05f}, {"Contrast", 0.5f, 1.5f, 0.02f},

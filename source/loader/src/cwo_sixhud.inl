@@ -159,6 +159,8 @@ static void sixf_hud_more(ULONG_PTR hud, ULONG_PTR layout) {
     if (!g_six_match || !g_in_match || !hud || layout > 2) return;
     __try {
         if (*(int *)(hud + 0x2a0) != 0) return;               // split screen: the game's 2-screen layout is not handled
+        int ph = *(int *)(g_base + 0x4bc950);                  // v5.228.0 (owner 2026-11-30: 5 and 6's life bars stayed after the
+        if (ph != 5 && ph != 6) return;                        // match): the countdown and the fight only, never the result
         ULONG_PTR *bdt = cwo_bdata(), *act = cwo_actors();
         int own = *(int *)cwo_gaddr(0x4bbe00);
         if (own < 0 || own >= SIXF_MAX || !act[own]) return;

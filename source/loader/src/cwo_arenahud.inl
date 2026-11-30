@@ -21,7 +21,15 @@ static float g_ah_L = 0, g_ah_R = 640;
 static bool ah_split() { __try { return *(int *)(g_base + 0x4bca04) == 4; } __except (EXCEPTION_EXECUTE_HANDLER) { return true; } }
 static bool ah_live() { return g_ah_live; }
 static int ah_face_size() { return AH_FACE; }
-static bool ah_on() { return g_hud_applied == AH_PRESET && g_in_match && !ed_online() && !ah_split(); }
+// v5.228.0 (owner 2026-11-30): the panels show only in the
+// countdown and the fight (match phase *0x1404bc950 5 / 6; 7 = the result, cwo_intro.inl), and only for fighters the game itself
+// still lists (battle data entry set, as FUN_140150c30 skips an empty one); fighters 5 / 6 only in a six-fighter match
+static bool ah_phase_ok() { int ph = 0; __try { ph = *(int *)(g_base + 0x4bc950); } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } return ph == 5 || ph == 6; }
+static bool ah_on() { return g_hud_applied == AH_PRESET && g_in_match && !ed_online() && !ah_split() && ah_phase_ok(); }
+static bool ah_listed(int f) {
+    if (f >= 4 && !g_six_match) return false;
+    __try { ULONG_PTR b = cwo_bdata()[f]; return b && *(int *)b != 0; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
 static float ah_panel_w() { return (g_ah_R - g_ah_L) * 0.355f; }
 static void ah_layout() {                                         // who sits where: your team left, the others right, 3 a side
     float arw = 0, arh = 0;
@@ -36,7 +44,7 @@ static void ah_layout() {                                         // who sits wh
     for (int pass = 0; pass < 2; pass++)
         for (int f = 0; f < nf; f++) {
             ULONG_PTR a = acts[f];
-            if (!a || !*(int *)(a + 0x20) || g_ah_side[f] >= 0) continue;
+            if (!a || !*(int *)(a + 0x20) || g_ah_side[f] >= 0 || !ah_listed(f)) continue;
             int s = (*(int *)(a + 0x1C) == my_team) ? 0 : 1;
             if (pass == 0 && n[s] >= 3) continue;                // a full side: the other one in the second pass
             if (pass == 1) s = n[0] < 3 ? 0 : 1;
@@ -71,12 +79,15 @@ static const char *ah_name(int p, char *buf, size_t n) {
     if (!buf[0]) sprintf_s(buf, n, "PLAYER %d", p + 1);
     return buf;
 }
-static DWORD ah_hp_col(int i) {                                   // segment i of 20: green -> yellow -> orange -> red
-    if (i < 10) return 0xFF30D040;
-    if (i < 14) return 0xFFE8E030;
-    if (i < 17) return 0xFFF09020;
-    return 0xFFE02818;
-}
+// v5.228.0 the game's own HUD colours (owner 2026-11-30: preset 7 "needs to pretty much retain the original look of the Phantom Dust HUD
+// ... retain the same colors and hopefully use the same, um, life bar colors as well"). Game facts (Ghidra FUN_140155310, the side
+// panel; colour table 0x1402f2a40, read from the clean 9ba7411b): your side (argument 5 = 0) - frame 0xfff57e27, life bar entries
+// 0x11 / 0x12 / 0x13 for life 1-20 / 21-40 / 41-60 (0xffad3a03, 0xffb06b05, 0xffcc9835); the other side - frame 0xff89bc18, entries
+// 0x1a / 0x1b / 0x1c (0xff89bc18, 0xff7fb20e, 0xff75a804); above 20 the segments not lit show the tier below; the part just lost
+// drains in 0xffc80000.
+static const DWORD AH_OWN_FRAME = 0xFFF57E27, AH_FOE_FRAME = 0xFF89BC18, AH_DRAIN = 0xFFC80000;
+static const DWORD AH_OWN_TIER[3] = {0xFFAD3A03, 0xFFB06B05, 0xFFCC9835}, AH_FOE_TIER[3] = {0xFF89BC18, 0xFF7FB20E, 0xFF75A804};
+static float g_ah_drain[8];
 typedef int(__fastcall *PFN_AH_STATUS)(INT64, int);
 static int ah_status(ULONG_PTR bd, int n) { __try { return ((PFN_AH_STATUS)(g_base + 0x24d4d0))((INT64)bd, n); } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; } }
 
@@ -94,7 +105,7 @@ static void ah_draw() {                                           // CwoOverlayF
     auto put = [&](int px, int py, const char *s, DWORD col, int h, int w) {
         *space = 0; *gap = 1; *fh = h; *fw = w; set_rgba(rgba, 0xFF000000); text(px + 1, py + 1, s); set_rgba(rgba, col); text(px, py, s); };
     auto tw = [&](const char *s, int w) { return (int)strlen(s) * (w + 1); };
-    const DWORD FRAME = 0xFFE06A1C, BACK = 0xC8140A06, DARK = 0xFF202020, ORANGE = 0xFFFFA020;
+    const DWORD BACK = 0xC8140A06, DARK = 0xFF202020, ORANGE = AH_OWN_FRAME;
     __try {
         ah_layout();
         g_ah_live = true;
@@ -106,6 +117,8 @@ static void ah_draw() {                                           // CwoOverlayF
             if (!a || g_ah_side[f] < 0) continue;
             ULONG_PTR bd = bds[f];
             bool right = g_ah_side[f] == 1;
+            const DWORD FRAME = right ? AH_FOE_FRAME : AH_OWN_FRAME;          // your side orange, the others green (the game's)
+            const DWORD *TIER = right ? AH_FOE_TIER : AH_OWN_TIER;
             int y = 1 + g_ah_slot[f] * (AH_ROW_H + AH_ROW_GAP);
             int px = right ? (int)g_ah_R - PW : (int)g_ah_L;
             // the frame: a dark body with an orange rim; the face square stays open (the face sprite is drawn under the overlay)
@@ -120,25 +133,34 @@ static void ah_draw() {                                           // CwoOverlayF
             if (strlen(nm) > 18) nm[18] = 0;
             int cx0 = right ? px + 24 : px + AH_FACE + 8;          // the content area (between the face / status icon and the far edge)
             int cx1 = right ? fx - 6 : px + PW - 6;
-            if (right) put(cx1 - tw(nm, 5), y + 1, nm, ORANGE, 8, 5); else put(cx0, y + 1, nm, ORANGE, 8, 5);
+            if (right) put(cx1 - tw(nm, 5), y + 1, nm, FRAME, 8, 5); else put(cx0, y + 1, nm, FRAME, 8, 5);
             // HP: 20 segments
             int life = *(int *)(a + 0x4c), lcap = *(int *)(a + 0x50);
             if (lcap <= 0) lcap = life > 0 ? life : 1;
-            int lit = life <= 0 ? 0 : (int)((float)life * 20.0f / (float)lcap + 0.999f);
-            if (lit > 20) lit = 20;
+            // the game's way: one segment a life point, 20 a row; above 20 the row shows the tier (21-40, 41-60) over the one below
+            if (life < 0) life = 0;
+            int tier = life > 0 ? (life - 1) / 20 : 0; if (tier > 2) tier = 2;
+            int lit = life - tier * 20; if (lit > 20) lit = 20;
+            float &dr = g_ah_drain[f];
+            if (dr < (float)life || dr > 200.0f) dr = (float)life;
+            else if (dr > (float)life) { dr -= 0.25f; if (dr < (float)life) dr = (float)life; }   // the lost part drains away
+            int drl = (int)(dr + 0.999f) - tier * 20; if (drl > 20) drl = 20;
             const int SEG = 4, SEGW = 3;                            // a segment every 4 units, 3 wide
             int barx = cx0 + 13;
             put(cx0, y + 11, "HP", 0xFFE8E8E8, 7, 4);
-            for (int i = 0; i < 20; i++) game_box(barx + i * SEG, y + 11, SEGW, 6, i < lit ? ah_hp_col(i) : DARK);
+            for (int i = 0; i < 20; i++) {
+                DWORD c = i < lit ? TIER[tier] : i < drl ? AH_DRAIN : tier > 0 ? TIER[tier - 1] : DARK;
+                game_box(barx + i * SEG, y + 11, SEGW, 6, c);
+            }
             // AU: one segment a point of the aura level, filled up to the current aura (at most 20 shown, scaled above)
             int lvl = bd ? *(int *)(bd + 0x18) : 0;
             float cur = bd ? *(float *)(bd + 0x1c) : 0.0f;
             if (lvl < 0) lvl = 0;
             int nseg = lvl > 20 ? 20 : lvl, full = lvl > 0 ? (int)(cur * nseg / (float)lvl + 0.001f) : 0;
             put(cx0, y + 20, "AU", 0xFFE8E8E8, 7, 4);
-            for (int i = 0; i < nseg; i++) game_box(barx + i * SEG, y + 20, SEGW, 6, i < full ? 0xFF3070F0 : DARK);
-            char au[8]; sprintf_s(au, "%d", (int)cur);
-            put(barx + 20 * SEG + 2, y + 19, au, 0xFF90B8FF, 7, 4);
+            for (int i = 0; i < nseg; i++) game_box(barx + i * SEG, y + 20, SEGW, 6, i < full ? FRAME : DARK);
+            char au[8]; sprintf_s(au, "%02d", (int)cur);              // the game's "%02d"
+            put(barx + 20 * SEG + 2, y + 19, au, 0xFFF0F0F0, 7, 4);
             // capsules: the 3 spots (lit = a capsule of yours lying out) + the cards left in the 30-card deck
             int out = 0, left = -1;
             __try {
@@ -180,7 +202,7 @@ static void ah_draw() {                                           // CwoOverlayF
         char tm[16]; sprintf_s(tm, "%02d:%02d", secs / 60, secs % 60);
         const int TW = 86, TX = 320 - TW / 2;
         game_box(TX, 1, TW, 26, BACK);
-        game_box(TX, 1, TW, 1, FRAME); game_box(TX, 26, TW, 1, FRAME); game_box(TX, 1, 1, 26, FRAME); game_box(TX + TW - 1, 1, 1, 26, FRAME);
+        game_box(TX, 1, TW, 1, AH_OWN_FRAME); game_box(TX, 26, TW, 1, AH_OWN_FRAME); game_box(TX, 1, 1, 26, AH_OWN_FRAME); game_box(TX + TW - 1, 1, 1, 26, AH_OWN_FRAME);
         put(320 - tw(tm, 9) / 2, 6, tm, ORANGE, 16, 9);
     } __except (EXCEPTION_EXECUTE_HANDLER) { g_ah_live = false; }
     memcpy(rgba, s_rgba, sizeof(s_rgba));
