@@ -28,7 +28,7 @@ static const MlMod ML_BUILTIN[] = {
     {"Arsenal lists + Arsenal Data", "Three lists of 16 arsenals and win / loss counts per stage."},
     {"Battle for Reality skill pack", "Revised skills 1-374 and new skills 375-465, switched in the multiplayer Lab."},
     {"Edgar's Dream Summit", "The top-of-the-stairs arena as its own stage."},
-    {"Added maps", "Grand Panorama, Grand Panorama (Sunset), Sky Ring Highway, Highway to the Alley, Jungle Cave, Five-Story Building, Ruins, Antarctic Outpost, RoofTop Day, Edgar's Dream: Summit and the Preview Stage, in both stage lists (online too); split screen: one row per stage family, Left / Right picks the version.", 2},   // v5.185.2
+    {"Added maps", "RoofTop (Day / Dawn / Evening), Sky Ring Highway, Highway to the Alley, Jungle Cave, Five-Story Building, Ruins, Antarctic Outpost, Edgar's Dream: Summit and the Preview Stage, in both stage lists (online too); split screen: one row per stage family, Left / Right picks the version.", 2},   // v5.185.2
     {"New skills", "Mirror, Hologram, Spiritual Projection, Thunder Punch, Ice Punch, Fiery Tornado, Mega Photon Burst and Giant Meteor - every player of the pack has them, so they work online; the Mirror, Hologram and Spiritual Projection doubles fight offline only.", 2},   // v5.186.0 (5.185.2 said offline - wrong: pack skills are allowed online)
     {"Skills you make stay offline", "Skills from Create a Skill or the Skill Fuser are for story, split screen and Single Play; online they play as Aura Particles. Saved Create a Stage maps are not used online either."},   // v5.186.0
     {"Community skills", "FEEDBACK > Category: Skill to share sends a skill you made to the pack's author. Skills the author adds come to every player in a pack update and work online."},
@@ -52,8 +52,9 @@ static const MlMod ML_BUILTIN[] = {
     {"Visual themes (new, test)", "PAUSE MENU row Theme (A = next): HD Remaster, Anime / Cel, Neon Ruins, Overgrown, Frozen Earth or OFF - the stage on screen changes at once. R3 here picks it before a match. Edgar's outfit 1 from the next load. Textures only, offline.", 0},   // v5.191.0
     {"Effect Lab (new)", "Lab > Effect Lab (Split Screen, Xbox Live menu or the mission terminal): pick a stage and play any skill or any of the game's effects on a target - parts and frames, motions, wind, slow motion and frame step, camera mode. Offline.", 0},   // v5.199.0
     {"Feature Lab (new)", "Single Play > Change Stage (lab row) or the STAGE LIST: a room for every stage feature - moving platforms, smoke, gravity, slow time, reforming debris, outlines, Antarctic ice, skies, clocks, doors - GO / BACK pads and a minimap. Offline."},   // v5.224.5
-    {"Skill Lab (new)", "Single Play > Change Stage (lab row, 2nd version): every skill on a dial by school with its Japanese name; GIVE, UNLIMITED, GUARD; capsule effects, auras, fighters and Visions rooms. Offline."},
-    {"Map Test Guard (new)", "Split screen game type Map Test: a standing Guard is always the third fighter. Offline."},
+    {"Skill Lab (new)", "Single Play > Change Stage (lab row, 2nd version): every skill on a dial by school with its Japanese name; GIVE, UNLIMITED, GUARD (pick Map Test for the Guard); capsule effects, auras, fighters and Visions rooms. Offline."},
+    {"Map Test Guard (new)", "Split screen game type Map Test: three fighters - the players and a standing Guard (a real fighter with his own deck). GUARD tiles in the Skill Lab bring him. Offline."},
+    {"Sort by skill type (new)", "Edit Arsenal, View Stock and the Lab: Y > SORT, Left / Right past Favorite - Attack, Erase, Defense, Movement, Status, Environment, Penetrate, Pierce, Crawl, Mine / Trap, Ricochet, Rain, Fall, Air Only, Air Usable, Retain, Scramble, Laser, Parabola, Melee, Barrier, Copy: that type first. Online too."},   // v5.226.0
     {"Texture Size Test (new, test)", "Stage list: three floors with the same picture at 512, 1024 and 2048 - do the bigger textures draw sharper?", 1},   // v5.188.54
 };
 static const int ML_ROWS = 11, ML_W = 470, ML_CHARS = 50;    // v5.170.4 11 rows: the legend sits above the game's own notice box ("Skill Update ... applied")

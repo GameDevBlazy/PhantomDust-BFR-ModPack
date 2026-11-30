@@ -193,7 +193,7 @@ static void sl_normal(ULONG_PTR a) {
 
 static int sl_target(ULONG_PTR *acts, int nf, int f) {           // the Aura room's target: the Guard, else the one on the tile
     if (!g_sl_tgt_me) {
-        for (int g = 0; g < nf && g < 4; g++) if (g_gt_dummy_at[g] && acts[g] && *(int *)(acts[g] + 0x20)) return g;
+        for (int g = 0; g < nf && g < 4; g++) if (g_gt_guard[g] && acts[g] && *(int *)(acts[g] + 0x20)) return g;
         for (int g = 0; g < nf && g < 4; g++) if (g != f && acts[g] && *(int *)(acts[g] + 0x20)) return g;   // no Guard (Single Play): the other fighter
     }
     return f < 4 ? f : -1;
@@ -207,7 +207,7 @@ static void sl_aura_tile(const SlTile &T, const SlRoom &R, ULONG_PTR *acts, int 
     }
     int t = sl_target(acts, nf, f);
     if (t < 0) return;
-    const char *who = t == f ? "you" : g_gt_dummy_at[t] ? "the Guard" : "the other fighter";
+    const char *who = t == f ? "you" : g_gt_guard[t] ? "the Guard" : "the other fighter";
     if (T.kind == SL_COL) {
         g_sl_colidx[t] = T.arg; g_sla_cycle[t] = false; g_sl_colsel = T.arg;
         sprintf_s(msg, "AURA ROOM: %s - aura %s", who, SL_AURA_NAME[T.arg]);
@@ -375,6 +375,23 @@ static void sl_vis_tile(const SlTile &T, int f) {
     if (g_sl_logs++ < 200) logf("skill lab: %s", msg);
 }
 
+// v5.225.0 (owner 2026-11-29): the GUARD tile's place is set
+// again on every drawn frame for half a second - one place can be used up by an update that is then undone by the 60 FPS restore
+static float g_slg_to[8][3];
+static ULONGLONG g_slg_until[8];
+static void sl_guard_go(int g, ULONG_PTR a, const float *to) {
+    if (g < 0 || g >= 8) return;
+    memcpy(g_slg_to[g], to, 12); g_slg_until[g] = GetTickCount64() + 500;
+    mv_place_fighter(g, to); if (a) mv_set_home(a, to);
+}
+static void sl_guard_repeat(ULONG_PTR *acts, int nf) {
+    ULONGLONG now = GetTickCount64();
+    for (int g = 0; g < nf && g < 8; g++) {
+        if (!g_slg_until[g]) continue;
+        if (now > g_slg_until[g] || !g_in_match || !acts[g] || !*(int *)(acts[g] + 0x20)) { g_slg_until[g] = 0; continue; }
+        mv_place_fighter(g, g_slg_to[g]); mv_set_home(acts[g], g_slg_to[g]);
+    }
+}
 static void sl_step() {                                           // render path, game thread
     if (g_sl_nr < 0) sl_load();
     if (g_sl_nr <= 0) return;
@@ -402,7 +419,7 @@ static void sl_step() {                                           // render path
             if (!R) continue;
             for (int f = 0; f < nf; f++) {
                 ULONG_PTR a = acts[f];
-                if (!a || !*(int *)(a + 0x20) || g_gt_dummy_at[f]) { g_sl_in[t][f] = false; continue; }
+                if (!a || !*(int *)(a + 0x20) || g_gt_guard[f]) { g_sl_in[t][f] = false; continue; }
                 bool in = sl_in(T.r, (const float *)(a + 0x12E40));
                 if (in && !g_sl_in[t][f]) {
                     int step = T.kind == SL_M10 ? -10 : T.kind == SL_M1 ? -1 : T.kind == SL_P1 ? 1 : T.kind == SL_P10 ? 10 : 0;
@@ -421,15 +438,14 @@ static void sl_step() {                                           // render path
                     else if ((T.kind >= SL_TARGET && T.kind <= SL_UNWEAR) || T.kind == SL_COL) sl_aura_tile(T, *R, acts, nf, f);
                     else if (T.kind == SL_GUARD) {
                         bool any_dummy = false;                   // no Guard (Single Play): the other fighters come instead
-                        for (int g = 0; g < nf; g++) if (g_gt_dummy_at[g] && acts[g] && *(int *)(acts[g] + 0x20)) any_dummy = true;
+                        for (int g = 0; g < nf; g++) if (g_gt_guard[g] && acts[g] && *(int *)(acts[g] + 0x20)) any_dummy = true;
                         for (int g = 0; g < nf; g++) {
-                            if (any_dummy ? !g_gt_dummy_at[g] : g == f) continue;
+                            if (any_dummy ? !g_gt_guard[g] : g == f) continue;
                             if (!acts[g] || !*(int *)(acts[g] + 0x20)) continue;
                             const float *p = (const float *)(a + 0x12E40);
                             float hd = (float)*(int *)(a + 0x12E58) / 5215.18896f;
                             float to[3] = {p[0] + sinf(hd) * 40.0f, p[1], p[2] + cosf(hd) * 40.0f};
-                            g_gt_dummy_xz[g][0] = to[0]; g_gt_dummy_xz[g][1] = to[2];
-                            mv_place_fighter(g, to); mv_set_home(acts[g], to);
+                            sl_guard_go(g, acts[g], to);        // v5.225.0 placed again for 0.5 s (his own update can miss one)
                             if (f == 0) set_status("SKILL LAB: the Guard is here");
                         }
                     }
@@ -438,6 +454,7 @@ static void sl_step() {                                           // render path
             }
         }
         sl_unlimited(acts, nf);
+        sl_guard_repeat(acts, nf);
         sl_drops();
         sl_caps_step();
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
@@ -594,7 +611,7 @@ static void sl_draw() {                                           // the dial pa
                 ULONG_PTR *acts = cwo_actors();
                 int t = sl_target(acts, cwo_nfighters(), 0);
                 char l4[96];
-                sprintf_s(l4, "TARGET %s  aura %s%s", t == 0 ? "YOU" : t >= 0 && g_gt_dummy_at[t] ? "GUARD" : "CPU", t >= 0 && g_sla_cycle[t] ? "cycling" : SL_AURA_NAME[t >= 0 ? g_sl_colidx[t] : 0],
+                sprintf_s(l4, "TARGET %s  aura %s%s", t == 0 ? "YOU" : t >= 0 && g_gt_guard[t] ? "GUARD" : "CPU", t >= 0 && g_sla_cycle[t] ? "cycling" : SL_AURA_NAME[t >= 0 ? g_sl_colidx[t] : 0],
                           t >= 0 && g_sl_wear[t] ? "  wears a skill" : "");
                 put(204, PY + 63, l4, 0xFFFFE080, 9, 5);
             } else put(204, PY + 63, g_sl_unlim[0] ? "UNLIMITED USES ON" : "", 0xFF80FF80, 9, 5);

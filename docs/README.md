@@ -11,8 +11,8 @@ Start the game with the **Phantom Dust BFR** desktop shortcut. The title says th
 
 ## Stages
 **Where:** MULTIPLAYER > Split Screen > STAGE LIST, or Xbox Live > Create Match > LEVEL LIST. Each stage family is one row;
-press **Left / Right** to pick the version (Lost / Light / Noble Palace, Sein / Edgar's Dream: Summit, Grand Panorama /
-Sunset ...). The numbers after a name show which version you are on.
+press **Left / Right** to pick the version (Lost / Light / Noble Palace, Sein / Edgar's Dream: Summit, RoofTop Day /
+Dawn / Evening ...). The numbers after a name show which version you are on.
 
 ![Stage list](img/stage_list.jpg)
 
@@ -47,6 +47,31 @@ own), Next Map, Tiebreaker, HUD Preset, Downed Glow, HUD Faces (the host's switc
 **Where:** MULTIPLAYER > Single Play (offline). You and CPU fighters: 1 vs 1, Tag Team, 3 vs 3, Battle Royale, Boss Raid.
 
 ![Single Play match with CPUs](img/single_play.jpg)
+
+## Lab menu
+**Where:** MULTIPLAYER > Split Screen or Xbox Live > Lab (or the campaign's Lab). Edit Arsenal, View Stock List, the Battle for
+Reality skill switch, View Skill Vault and Effect Lab.
+
+![Lab menu](img/lab_menu.jpg)
+
+## Sort by skill type (Edit Arsenal / View Stock)
+**Where:** Edit Arsenal or View Stock List > **Y** > SORT. On a SORT row press **Left / Right**: after the game's own keys (School,
+Cost, Strength, Number of Uses, Range, ID, Rarity, Amount, Favorite) come the skill types - Attack, Erase, Defense, Movement,
+Status, Environment, Penetrate, Pierce, Crawl, Mine / Trap, Ricochet, Rain, Fall, Air Only, Air Usable, Retain, Scramble, Laser,
+Parabola, Melee, Barrier, Copy. The chosen type comes first in every list (the 1st SORT row wins, then the 2nd and the 3rd).
+Online too (it only orders your own list on your screen).
+
+![Edit Arsenal with the SORT button](img/arsenal_edit_sort.jpg) *(MODS edition)*
+
+## Feature Lab and Skill Lab (test stages)
+**Where:** MULTIPLAYER > Single Play > Change Stage (the lab row: Left / Right picks Feature Lab or Skill Lab), or the split-screen
+STAGE LIST. Pick the game type **Map Test** in split screen for three fighters (the third is a standing Guard). Feature Lab: a
+room for every stage feature, GO pads round the hub and BACK pads in each room. Skill Lab: every skill on a dial by school -
+step on GIVE for its capsule.
+
+![Feature Lab: floating objects](img/feature_lab_floating.jpg) *(MODS edition)*
+
+![Feature Lab: the smoke room](img/feature_lab_smoke.jpg) *(MODS edition)*
 
 ## Stock, Skill Vault
 **Where:** Lab > View Stock List (Y sorts). Lab > View Skill Vault (or Back + Y on View Stock): swap a skill you don't own into

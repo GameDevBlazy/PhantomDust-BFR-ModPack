@@ -278,7 +278,7 @@ static void sixf_before_create_main() {
             // spawns ... picking up capsules"): a parked double is parked at its own start and its CPU still moves, picks up
             // capsules and fights; parking is not real in split screen. Off until the doubles are made at the cast instead.
             static const bool MR_SPLIT_DOUBLES = true;      // v5.148.15 on again: parked doubles are inert now (brain off, 300 m up)
-            if (MR_SPLIT_DOUBLES && !n && !sixf_mode_wants_six()) {
+            if (MR_SPLIT_DOUBLES && (!n || g_gt == GT_MAP) && !sixf_mode_wants_six()) {   // v5.225.0 Map Test: after its Guard
                 int ns6 = *(int *)(*(char **)(g_base + RVA6_SKILLHDR) + 4);
                 mr_fill(rec, (ULONG_PTR *)cwo_gaddr(RVA6_CAPPTR), ns6, (float *)cwo_gaddr(RVA6_AURA));
                 ho_fill(rec, (ULONG_PTR *)cwo_gaddr(RVA6_CAPPTR), ns6, (float *)cwo_gaddr(RVA6_AURA));

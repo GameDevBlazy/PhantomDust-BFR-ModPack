@@ -36,7 +36,7 @@ using ABI::Windows::Gaming::Input::IGamepad;
 using ABI::Windows::Gaming::Input::IGamepadStatics;
 using ABI::Windows::Gaming::Input::GamepadVibration;
 
-#define CWO_VERSION "5.224.5"
+#define CWO_VERSION "5.226.0"
 
 static const ULONG_PTR RVA_ACTORS = 0x4bc9d8;
 static const ULONG_PTR RVA_STAGE = 0x3e0304;
@@ -254,6 +254,7 @@ static volatile LONG g_fc_on;                               // v5.9 free camera 
 static volatile LONG g_ph_pause_req, g_ph_speed_req;        // v5.20 photo mode: LB pause, D-pad speed steps (cwo_freecam.inl)
 static bool ars_list_focused();                             // v5.9 an arsenal list window is focused (cwo_arsenal.inl)
 static INT64 ars_native(int op, INT64 *args);
+static INT64 as_native(INT64 *args);                         // v5.226 cwo_sorttypes.inl: the SORT window's type names
 static INT64 ls_native(int op, INT64 *args);                // v5.16 SESSION INFO's "This Session" text (cwo_livesess.inl)
 static INT64 gt_native(int op, INT64 *args);                // v5.18 the split-screen lobby's game type (cwo_gametype.inl)
 static INT64 on_native(INT64 *args);                        // v5.19 the COLORS list's outfit names (cwo_outfitnames.inl)
@@ -1484,6 +1485,7 @@ static int cpu_level_pick();
 #include "cwo_widemenu.inl"                              // v5.87 (off) the character selects use the black bars
 #include "cwo_selgrid.inl"                               // v5.87 the select grid at 82 %, COLORS on the far left
 #include "cwo_arsguard.inl"                              // v5.28 arsenal guard (numbers with no skill)
+#include "cwo_sorttypes.inl"                             // v5.226 SORT by skill type (the Lab's Y sort window)
 #include "cwo_edmenu.inl"                                // v5.29 the Edgar's Dream pages in the game's menu
 #include "cwo_createstage.inl"                           // v5.32 CREATE A STAGE in the game's windows
 #include "cwo_create.inl"                                // v5.127 the CREATE editor's panels (every create mode)
@@ -2667,6 +2669,7 @@ extern "C" __declspec(dllexport) int CwoSelfTest() {
     { int er = ba_self_test(); if (er != 1) return er; }         // v5.48 the arena patch table
     { int er = hb_self_test(); if (er != 1) return er; }         // v5.49 the hit-radius stub
     { int er = arg_self_test(); if (er != 1) return er; }        // v5.28 arsenal guard
+    { int er = as_self_test(); if (er != 1) return er; }         // v5.226 sort types
     { int er = fx_self_test(); if (er != 1) return er; }         // v5.32 skill colours: recolour, index numbers
     { int er = ru_self_test(); if (er != 1) return er; }         // v5.53 multiplayer rules
     { int er = nm_self_test(); if (er != 1) return er; }         // v5.54 next map
@@ -2838,6 +2841,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID) {
             sky_install();                                     // v5.214 sky squares: the sky draw through the loader
             mu_install();                                      // v5.23 Stage Music: natives 1.16 / 1.18
             arg_install();                                     // v5.28 arsenal guard: the arsenal check calls the loader first
+            as_install();                                      // v5.226 the Lab's skill sort: types after the game's keys
             dk_install();                                      // v5.112 downed fighters keep their own aura
             sixf_install();                                    // v5.0 six fighters step 1: the tables move (when turned on)
             sixf2_install();                                   // v5.1 step 2: room for 6 fighters (after step 1)

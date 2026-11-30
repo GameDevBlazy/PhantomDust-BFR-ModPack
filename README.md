@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.88
+# BFR mod pack 1.50.89
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -12,11 +12,11 @@ Pictures of the features, with where to find each one: [docs/README.md](docs/REA
 2. Battle for Reality skills: MULTIPLAYER > Split Screen or Xbox Live > Lab > "Enable Battle for Reality skill pack (375+)"
    to switch them on, "Revert back to OG Phantom Dust skills (0-374)" to go back to the original skills. Everyone in a match
    needs the same choice.
-3. Your skills: Lab > View Stock List (Y sorts). Lab > View Skill Vault (or Back + Y on View Stock): swap a skill you don't
+3. Your skills: Lab > View Stock List (Y sorts; on a SORT row Left / Right goes past Favorite to the skill types). Lab > View Skill Vault (or Back + Y on View Stock): swap a skill you don't
    own into your stock. Skills that are not playable yet are only shown in the vault.
 4. Stages: in the STAGE LIST (split screen) and the LEVEL LIST (Xbox Live > Create Match) each stage family is one row -
-   press Left / Right to pick the version (Lost / Light / Noble Palace, Sein / Edgar's Dream: Summit, Grand Panorama /
-   Sunset ...); the stage is shown behind the list.
+   press Left / Right to pick the version (Lost / Light / Noble Palace, Sein / Edgar's Dream: Summit, RoofTop Day / Dawn /
+   Evening ...); the stage is shown behind the list.
 5. Lobbies (Xbox Live > Create Match, and Split Screen): X = OPTIONS - Edit Arsenal, Change Rule (game rules + the BFR
    rules), Change Game Type, BFR Options (Teammate Lock-on, Next Map, Tiebreaker, HUD Preset, Downed Glow, HUD Faces).
 6. Main menu: CREATE (the creators, offline), MOD LIST (every mod + What's New + the shout-outs), FEEDBACK (send a bug,
@@ -33,9 +33,11 @@ sessions (every player in the match needs this same pack); "offline" = split scr
   Palace, Light Palace, Noble Palace, Spiral Highway, Lightning Highway, Sunlight Highway, Panorama Earthquake, Panorama
   Building, Dawn City, Dusk City, Midnight City, Storm Refinery, Sunset Refinery, Acid Refinery, Twilight Lane, Silent Lane,
   Sein - and after them 11 added maps (built on your PC from your own game files at the first start):
-  - **Grand Panorama** *(added 2026-11-11, BFR 1.49.1)* and **Grand Panorama (Sunset)** *(added 2026-11-11, BFR 1.49.1)*: one designed map (office-roof plaza, refinery roof, broken highway),
-    4 lifts, 8 spawns; the Sunset one under Sunset Refinery's sky;
-  - **Sky Ring Highway** *(added 2026-11-11, BFR 1.48.0)*, **Highway to the Alley** *(added 2026-11-11, BFR 1.48.0)*, **Five-Story Building** *(added 2026-11-11, BFR 1.48.0)*, **RoofTop Day** *(added 2026-11-14, BFR 1.50.20)* (6 levels of rooftops);
+  - **RoofTop (Day)** *(added 2026-11-14, BFR 1.50.20)* (6 levels of rooftops), **RoofTop (Dawn)** *(added 2026-11-11, BFR 1.49.1)* and **RoofTop (Evening)** *(added 2026-11-11, BFR 1.49.1)* (office-roof plaza, refinery roof,
+    broken highway, 4 lifts, 8 spawns; Evening under Sunset Refinery's sky) - one family row, Left / Right picks the time of
+    day (Dawn and Evening were called Grand Panorama and Grand Panorama (Sunset)); an invisible barrier round the play area
+    (no flying into the background), every prop solid;
+  - **Sky Ring Highway** *(added 2026-11-11, BFR 1.48.0)*, **Highway to the Alley** *(added 2026-11-11, BFR 1.48.0)*, **Five-Story Building** *(added 2026-11-11, BFR 1.48.0)*;
   - **Jungle Cave** *(added 2026-11-11, BFR 1.48.0)*: tree house, bush border, solid tree limbs;
   - **Ruins** *(added 2026-11-11, BFR 1.48.0)*: ruined buildings at the edge and the desert beyond, no fog;
   - **Antarctic Outpost** *(added 2026-11-11, BFR 1.48.0)*: ice floor, frost mines, Ice Storm drops from the sky, breaking ice and bridges;
@@ -63,6 +65,9 @@ sessions (every player in the match needs this same pack); "offline" = split scr
 - **Community skills** *(added 2026-11-14, BFR 1.50.19)*: FEEDBACK > Category "Skill to share" sends one skill you made to the pack's author. Skills the
   author adds come to every player in a pack update (numbers 600-639) and work online.
 - **Lab > View Skill Vault** *(added 2026-11-11, BFR 1.48.0)* (and Back + Y on View Stock): swap a skill you don't have into your stock (online too).
+- **Sort by skill type** *(added 2026-11-30, BFR 1.50.89)* (Edit Arsenal, View Stock, the Lab - online too, it only orders your own list): Y > SORT, Left / Right
+  on a row goes past Favorite to Attack, Erase, Defense, Movement, Status, Environment, Penetrate, Pierce, Crawl, Mine / Trap,
+  Ricochet, Rain, Fall, Air Only, Air Usable, Retain, Scramble, Laser, Parabola, Melee, Barrier, Copy - that type comes first.
 - A bigger skill table and stage memory for the added skills and stages.
 
 ### Xbox Live / system link lobby (online)
@@ -89,14 +94,15 @@ sessions (every player in the match needs this same pack); "offline" = split scr
   corner: moving platforms, elevator and train, smoke that weakens homing, gravity and lift pads, slow-time zones, sound on /
   off pads, debris that rebuilds itself, skill-effect outlines on objects and fighters, floating objects, the Antarctic
   Outpost's storm, frost mines and see-through ice floor, the stage skies, clock pads, slow-shot lanes, a toss tile, doors,
-  Psycho Hurl and Body Pull capsules, and a standing Guard to practise on.
+  Psycho Hurl and Body Pull capsules; pick the split-screen game type Map Test for a standing Guard to practise on.
 - **Skill Lab** *(added 2026-11-29, BFR 1.50.88)* (offline; the lab row's second version): every skill of the game on a dial, room by school (Psycho, Optical,
   Ki, Nature, Faith, Illusion, Aura + special): the panel shows the skill ID, its English and Japanese name, capsule type,
   aura cost and uses; GIVE empties your hand and puts that skill's capsule in front of you; UNLIMITED / NORMAL uses; GUARD
-  brings the Guard. Room 8 Capsules: a skill's effect on every capsule of a type (PLACE drops one to look at); room 9 Auras:
+  brings the Guard (Map Test). Room 8 Capsules: a skill's effect on every capsule of a type (PLACE drops one to look at); room 9 Auras:
   aura colours and any skill worn on the body; room 10 Fighters: up to 6 fighters at the next start; room 11 Visions: each
   Vision for the match, before / after.
-- **Map Test** (split-screen game type): a standing Guard is always the third fighter.
+- **Map Test** (split-screen game type): three fighters - the players and a standing Guard (a real fighter with his own deck);
+  no other game type or stage adds a Guard.
 - **Download Battle** *(added 2026-11-02, BFR 1.42)* (Scoreboard): your stage, character, opponent and arsenal; line-ups 1 vs 1, 1 vs 2, 1 vs 3 or 2 vs 2
   with a CPU ally; the free camera. Download Battles send no rating or win count.
 - **Create a Mode** *(added 2026-11-02, BFR 1.42)* modes in split screen's Change Rule (offline): Standard, 3 vs 3, Long fight, Quick KO, My Mode 5.
@@ -112,7 +118,10 @@ sessions (every player in the match needs this same pack); "offline" = split scr
 - Split screen: every fighter's own panel (life bar, hand, deck, aura and face) under each player's panel.
 - **Downed Glow** *(added 2026-11-03, BFR 1.47.5)* on every downed fighter until revived (online too, the host's switch).
 - **Intro poses** *(added 2026-11-02, BFR 1.43.0)* at the 3-second countdown (online too); the winners' victory pose, and the losing pose for everyone
-  standing at a time-out draw (offline).
+  standing at a time-out draw (offline); RB + D-pad poses in the Effect Lab.
+- **Visual themes** (the pause menu's Theme row: A = the next theme, live) and **Day and Night** (the pause menu's Day and Night
+  row, or MOD LIST L3: the sky and light change through a day while you fight).
+- **Red Moon**: a red moon floats above the middle of the stage's starts.
 - **Visions** *(added 2026-11-02, BFR 1.44.0)* graphics presets (OPTIONS > Visions, CwoVisions.txt); the 60 FPS display for fighters, effects and
   projectiles (CwoFps.txt: 60 / off).
 - **Holiday themes** *(added 2026-11-02, BFR 1.43.0)* on the title screen and main menu (CwoTheme.txt); the white menu theme (CwoUiTheme.txt: white / off,
@@ -140,7 +149,9 @@ sessions (every player in the match needs this same pack); "offline" = split scr
 - **Main menu** *(added 2026-11-02, BFR 1.43.0)* (8 rows): SCENARIO MODE, MULTIPLAYER MODE (Xbox Live, Split Screen, Single Play), OPTIONS MODE, CREATE,
   MOD LIST (every mod, What's New at the top), FEEDBACK, TO-DO LIST, HOW TO PLAY; the BFR MOD PACK version line.
 - **OPTIONS** *(added 2026-11-03, BFR 1.45.1)*: HUD Preset, Records, Visions, Stage Music.
-- **Pause menu** *(added 2026-11-13, BFR 1.50.13)* (offline match / 2P VS): Teammate Lock-on row.
+- **Pause menu** *(added 2026-11-13, BFR 1.50.13)* (offline match / 2P VS): Teammate Lock-on, Theme and Day and Night rows.
+- **Effect Lab** (Lab > Effect Lab, outside a match, online menus too): pick a stage and play any skill or any of the game's
+  effects on a target - parts and frames, motions, wind, slow motion and frame step, camera mode.
 - **Arsenal lists** *(added 2026-11-02, BFR 1.42.6)*: the title shows its number; Y > ARSENAL OPTIONS: Add Arsenal (a full list of 16 sends it to the next
   list), Erase Arsenal, Reset All Arsenals, Acquire All Skills.
 - **Arsenal Data** *(added 2026-11-02, BFR 1.42.7)*: Y switches the Xbox Live results between All and each stage.
@@ -241,6 +252,15 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.89**: FIXES after the stream - the standing Guard is gone from the test stages (it was added to One-on-One matches
+  without a deck: the Feature Lab / Skill Lab crash, and the third fighter of the next Tag Team / Battle Royale match was pulled
+  to its spot); MAP TEST is now a three-fighter game type (the Guard is a real fighter with his own deck; GUARD tiles bring him).
+  RoofTop: Grand Panorama and Grand Panorama (Sunset) are RoofTop (Dawn) and RoofTop (Evening), one row with RoofTop (Day)
+  (Left / Right); on all three every drawn prop is solid, an invisible barrier stops flying into the background buildings, and
+  the start beside the water-tower lift moved 8 m away. Highway to the Alley: the highway's cones-and-signs sheet on the alley's
+  end wall is one pair of green direction signs now, with collision; two starts moved off its lift. NEW: SORT by skill type in
+  Edit Arsenal / View Stock / the Lab (22 types, online too). This README lists Effect Lab, poses, themes, Day and Night and
+  Red Moon again.
 - **1.50.88**: the Feature Lab and the Skill Lab (Single Play's lab row and the STAGE LIST), HUD preset 7 Arena Top, Map Test
   with a standing Guard, Psycho Hurl and Body Pull (Feature Lab capsules; created-skill numbers, so online they play as Aura
   Particles). FIXES: Single Play's loading screen names the game type it starts; Change Stage lists every stage; Player 2 HUD

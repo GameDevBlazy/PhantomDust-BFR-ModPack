@@ -104,7 +104,7 @@ static void tt_step(ULONG_PTR *acts, int nf) {
         int dmg = -1;
         for (int i = 0; i < g_zn_n; i++)
             if (g_zn[i].kind == ZN_TOSS && !_stricmp(g_zn[i].file, stage) && zn_in(g_zn[i], (const float *)(a + 0x12E40))) dmg = (int)g_zn[i].v;
-        bool on = dmg >= 0 && !g_gt_dummy_at[f];                 // v5.216.1 a dummy Guard never works the tile (it tossed player 1)
+        bool on = dmg >= 0 && !g_gt_dummy_at[f] && !g_gt_guard[f];                 // v5.216.1 a dummy Guard never works the tile (it tossed player 1)
         if (on && !g_tt_on[f]) {
             int t = *(int *)(a + 0x13F20);
             ULONG_PTR v = t >= 0 && t < nf && t != f ? acts[t] : 0;

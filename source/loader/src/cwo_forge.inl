@@ -177,6 +177,7 @@ static INT64 __fastcall forge_native(INT64 *args) {
         return (INT64)(ULONG_PTR)txt;
     }   // v5.200.0 the pause menu's Day and Night row (build_pause_daynight.py)
     if (op == 126 || op == 127) return el_native(op);   // v5.193.0 the Lab's Effect Lab row / 127: its page hides while it shows                          // v5.193.0 the Lab's Effect Lab row (build_lab_effectlab.py)
+    if (op == 134) return as_native(args);                         // v5.226 the SORT window's type names (build_sort_types.py)
     if (op == 124 || op == 125) return st_native(op);              // v5.192.0 the pause menu's Theme row (build_pause_theme.py)
     if (op == 119) return fb_native(args);                       // v5.154 main menu FEEDBACK / TO-DO LIST (build_mainmenu_feedback.py)
     if (op == 118) return ars_made_native(args);                 // v5.152 the Xbox Live arsenal list: skills you made stay offline (build_live_madeskills.py)   // v5.152 the pause menu's Teammate Lock-on row (build_pause_lockon.py)

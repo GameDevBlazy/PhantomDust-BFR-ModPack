@@ -1,10 +1,10 @@
 {
  "name": "BFR mod pack",
- "version": "1.50.88",
+ "version": "1.50.89",
  "game": "Phantom Dust (Microsoft Store) 1.40",
  "files": {
   "launcher/CwoLaunch.exe": "cf67e281426023d03dfb5cdc46e85de6b331c6a9ee78e041e4bad510eff90bbb",
-  "launcher/CwoLoader.dll": "63798b4c0b65122973a4d23e642d7513913376aec823cbe9c8578f1351304205",
+  "launcher/CwoLoader.dll": "44d8cc6c0961ee2d6f4483e83bd892bd6cf488e3cca381c2d1b32b20078c6699",
   "data/CwoBFR.txt": "234510c13cb2e6ba0028caab1acf8376c7b37e3f9580156aa241e157db4ee3b0",
   "data/CwoNewSkills.txt": "38ac15b7bd5ba3ecacbe5a92896e524822facf8ca65bc2412686f1091ccc51be",
   "data/CwoStageFx.txt": "8fcc735aaea3240910d3b3af4ceade8efa21939c3c9ac1c0fa9ebecf75343db0",
@@ -16,11 +16,12 @@
   "data/CwoTheme.txt": "6d1dbb9c582de44ad1dbc0d24eca4d831d8172bef0593680ecd24f6d0ce9def5",
   "data/CwoCommunitySkills.txt": "071d5db2432c3363e99b8c55afc44e67594ec84125160ae19d7d9eeb40856df4",
   "data/patches/Assets/Data/Menu/livelobby_en.ssb.cwopatch": "935516799f33275b1cd5fe2e68b6030eae24aea1f85fc59e714b1efb6cba5d54",
-  "data/patches/Assets/Data/Menu/laboratory_en.ssb.cwopatch": "5c186a49835b12b94bdb8829eab2bbf13c537a57745396e534b0f753f7635dc5",
-  "data/patches/Assets/Data/Menu/arsenaledit_en.ssb.cwopatch": "57088f26b651df4c97afbd11f23c99ff8f73a1f6d70138f3ae656e395a368b5c",
+  "data/patches/Assets/Data/Menu/laboratory_en.ssb.cwopatch": "78b45ebb23f1a84451e16e55d092a708dab4918fc186edd3b765bb4546964251",
+  "data/patches/Assets/Data/Menu/labostock_en.ssb.cwopatch": "f9e4873bde920220317690b3b1eb8f6409d380a2385c0b972f808123e4ab7778",
+  "data/patches/Assets/Data/Menu/arsenaledit_en.ssb.cwopatch": "5613fda70a10b2ff6ceda7e1e8bc46e593d500e45c6b2ef023a7c4ce53424e28",
   "data/patches/Assets/Data/Menu/livearsel_en.ssb.cwopatch": "a40cc11860f9683cc340327fa046d29afb6eb637874065248283027ab3e4e5a8",
   "data/patches/Assets/Data/Menu/option_en.ssb.cwopatch": "9a5040833cbac6c2ec8094cf122d2215681ae3df3f43f60a064962fd223df64b",
-  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "e06de06fd540ada594a62f28307cabdd939040b1e9a564f0dfb0b9ab6492de62",
+  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "0374a389a616362a52db144857ef613953256dac5ec07e1e0304aa2f78b477a8",
   "data/patches/Assets/Data/Menu/pausemenu_en.ssb.cwopatch": "88bb8364cf4ead2916a9a7ad59fc4b2c7572ec4b579487a31613000f69289bf5",
   "data/patches/Assets/Data/Menu/vsmenu_en.ssb.cwopatch": "ed22d0c22b62d69ec5ccaf2f97765630d94170688120660fd787f2de1cc84f4d",
   "data/patches/Assets/Data/com/single2.csv.cwopatch": "c0f96437ac2bd304651184211670ed9b631a06fb3848d02aa21eb4b2f97720e3",
@@ -587,10 +588,6 @@
   "data/patches/Assets/Data/Player/pc10a/pc10a13.alr.cwofrom": "325e7a807ccdef01321c1e3286097d85031ce470340b4c085ab6371ae643b7b3",
   "data/patches/Assets/Data/Player/pc10a/pc10a14.alr.cwopatch": "d4bf37a60a4f8896fa6df6aa25c19c08265d70caa7adcbe9c47aa4821f2184ed",
   "data/patches/Assets/Data/Player/pc10a/pc10a14.alr.cwofrom": "325e7a807ccdef01321c1e3286097d85031ce470340b4c085ab6371ae643b7b3",
-  "data/patches/Assets/Data/Map/mx301.alr.cwopatch": "e736e225eaa5c962aea0510856f2fba6f7ee24d294a2ec9b83283d23a7753f82",
-  "data/patches/Assets/Data/Map/mx301.alr.cwofrom": "6c68005a4db50dcf1138d572c0e8743c5d69dff35f11efa12a3fbe01d9b26b0b",
-  "data/patches/Assets/Data/Map/mx301.dat.cwopatch": "66e401595d88291e34f78393e53b3cfcac57cca052892b1c8052bbf170e084e5",
-  "data/patches/Assets/Data/Map/mx301.dat.cwofrom": "ecb4ca9167378f15425abf477ee4cbed5b0e9a823f641477dcd3b617e555efb4",
   "data/patches/Assets/Data/Map/mx331.alr.cwopatch": "14595779ae410100fc14dfc37e1b979516ca54bb705e55bede5d5912c81d507a",
   "data/patches/Assets/Data/Map/mx331.alr.cwofrom": "a659b6f1ebf5539cbcea316acac744d04138fa85052d75bbfd3e528c62996fd5",
   "data/patches/Assets/Data/Map/mx331.dat.cwopatch": "55bd8ef0b18948aab68b8bed0149074efc215ad913d947422b4c5ddf7b28e527",
@@ -607,10 +604,6 @@
   "data/patches/Assets/Data/Map/mx336.alr.cwofrom": "9812842b62e5cef950336826bbe61452d7dd36469aa577ad086b9afdf7db1377",
   "data/patches/Assets/Data/Map/mx336.dat.cwopatch": "024d0e01012c03a22f60cf361a855e45574e6d88ffbf10f7c138edde8df48abc",
   "data/patches/Assets/Data/Map/mx336.dat.cwofrom": "b1b763fb84202007584e130acef7838041c44a0aae7a42dad4e081f21e4d190e",
-  "data/patches/Assets/Data/Map/mx337.alr.cwopatch": "b538fe86aa1cf9f0fb61d573d32cf009a38e40a400528967ab3a9abaac2b3e32",
-  "data/patches/Assets/Data/Map/mx337.alr.cwofrom": "c81bbf209bac8b05e6ef79b62f3785791e347225c29bc3532db08b660b9018ef",
-  "data/patches/Assets/Data/Map/mx337.dat.cwopatch": "f5fd8fb4a56110d59ad8a24ee0c191763578bfc674b427dba35d50f07d3f29d6",
-  "data/patches/Assets/Data/Map/mx337.dat.cwofrom": "bf475fca0d788899f1017fb3c9b05fc0eced12836f7b6091706c9050cab1e24e",
   "data/patches/Assets/Data/Map/mx403.alr.cwopatch": "688d84f5c851910d1a20fb47cc616eca58f11752aa32acb80e9686b8ea4cd6ab",
   "data/patches/Assets/Data/Map/mx403.alr.cwofrom": "148683b9049eae085b9c12efa47e35067728685cb39c4cc568c078fd480375db",
   "data/patches/Assets/Data/Map/mx403.dat.cwopatch": "297aff822b79c22febe4f03dd238d8a347b1eb0bf693ba5916ca4b7f9738fb2c",
@@ -619,10 +612,6 @@
   "data/patches/Assets/Data/Map/mx329.alr.cwofrom": "1c1ae7134e6bf1c35f66dacb65fd43170be947f596c11a219d6e06812c27ff44",
   "data/patches/Assets/Data/Map/mx329.dat.cwopatch": "f4dc02e6c094674e987c6efd18ee59ce5d0314cb5484e0b48e4e1a0142eb7a63",
   "data/patches/Assets/Data/Map/mx329.dat.cwofrom": "18f03e31465a3e1a2c99159618846dda4c36603a166d87071bdae4aee911fa09",
-  "data/patches/Assets/Data/com/mx301/comdata0.cad.cwopatch": "8f65e5d9af02167a77f7c51479371c319b46b342ef15904b827fb9f1f5dc091d",
-  "data/patches/Assets/Data/com/mx301/comdata0.cad.cwofrom": "87557db507cf689c2deb3fd9d583eec656f1098656dd87c7d7f594d3e825a24f",
-  "data/patches/Assets/Data/com/mx301/comdata1.cad.cwopatch": "8f65e5d9af02167a77f7c51479371c319b46b342ef15904b827fb9f1f5dc091d",
-  "data/patches/Assets/Data/com/mx301/comdata1.cad.cwofrom": "5eeade74c7702a33535f07f430d15fa64ae1fa1abc721e293dc111fd7bb30ed1",
   "data/patches/Assets/Data/com/mx329/comdata0.cad.cwopatch": "c50a0bbe225e9468ae990188b82752178c402502644209f23c4c9c9d44354d80",
   "data/patches/Assets/Data/com/mx329/comdata0.cad.cwofrom": "54f19af6f520b8850bb7319e9a213d637907c63d68496f30b53446a8d06e0519",
   "data/patches/Assets/Data/com/mx329/comdata1.cad.cwopatch": "c50a0bbe225e9468ae990188b82752178c402502644209f23c4c9c9d44354d80",
@@ -643,10 +632,6 @@
   "data/patches/Assets/Data/com/mx336/comdata0.cad.cwofrom": "d66b1f1721e54c9d74e7b366b3b0187472b8ab8ea956911bfe314188df58d867",
   "data/patches/Assets/Data/com/mx336/comdata1.cad.cwopatch": "f5d68ed6b37f2cfbfbe3efa4cb9015251440d38dfa96335c887ca91f4b675e73",
   "data/patches/Assets/Data/com/mx336/comdata1.cad.cwofrom": "b9d1236bff980c937e203e8b853b01462104ade11d4eb4bf3806732e33aed6a4",
-  "data/patches/Assets/Data/com/mx337/comdata0.cad.cwopatch": "f30318b75564aa1b27735ba34fe355a24bb55a8fb60143002e9ab7ca620c6786",
-  "data/patches/Assets/Data/com/mx337/comdata0.cad.cwofrom": "977165a4eb638bdf8b598855ab4f345eacbb3ae58db6f2095dcc89f8716165da",
-  "data/patches/Assets/Data/com/mx337/comdata1.cad.cwopatch": "f30318b75564aa1b27735ba34fe355a24bb55a8fb60143002e9ab7ca620c6786",
-  "data/patches/Assets/Data/com/mx337/comdata1.cad.cwofrom": "7294445a21338c3e65f0ac8e952492ba4da4ef94f81296285064451e5edb558a",
   "data/patches/Assets/Data/com/mx401/comdata0.cad.cwopatch": "c79c1f3d996b641dfaeb8bafa046ff858e8ed41fc62d9088f4eb4aa894a2af12",
   "data/patches/Assets/Data/com/mx401/comdata0.cad.cwofrom": "a4b626f4e2631d1f8cfaaa27d071587891df6eb005af85ac317e8fbb29d9759e",
   "data/patches/Assets/Data/com/mx401/comdata1.cad.cwopatch": "c79c1f3d996b641dfaeb8bafa046ff858e8ed41fc62d9088f4eb4aa894a2af12",
@@ -667,22 +652,6 @@
   "data/patches/Assets/Data/com/mx334/comdata0.cad.cwofrom": "13abbac4399693a28f79c8ebf51a5d479946f2abd73f0e47a39ca57ac34df5a2",
   "data/patches/Assets/Data/com/mx334/comdata1.cad.cwopatch": "34e81f598ceb1f02f0866246ba16419672f2b3b4a12b6c397fdf3d11c7a2440b",
   "data/patches/Assets/Data/com/mx334/comdata1.cad.cwofrom": "586097feabfd891faafe023c66687b8a5a0aada653bdfcff408c07820928ff67",
-  "data/patches/Assets/Data/Map/mx332.alr.cwopatch": "1a36eba25499d778bb331b2dd9c995eb9732cfd469242ee1f02d70e5b9065644",
-  "data/patches/Assets/Data/Map/mx332.alr.cwofrom": "44e56002d2c8ff87ee06d13f457af4efd113e2c7ddf1433cfa86f815a5b80e81",
-  "data/patches/Assets/Data/Map/mx332.dat.cwopatch": "22609220b1ad6ed0075df6222494116896ff581e7b64a7e3aed7aefda97f503b",
-  "data/patches/Assets/Data/Map/mx332.dat.cwofrom": "3e60d6e00d5481e9beae743fec32720bc06b6a130fef3901ef836f288e8a227b",
-  "data/patches/Assets/Data/Map/mx302.alr.cwopatch": "f8fb812062f366a6450a086730d8e6c332f40a8c64fcbd5a8b4d48008cbf7f76",
-  "data/patches/Assets/Data/Map/mx302.alr.cwofrom": "082a586ced49fe9b8f59870c7f18b85e13ef97d19a8a1860d5b9d88b86355a66",
-  "data/patches/Assets/Data/Map/mx302.dat.cwopatch": "decf17f11ef06b472b99b477972747ca51eb3c2f91f2664a4936ba4f73167a56",
-  "data/patches/Assets/Data/Map/mx302.dat.cwofrom": "4e3def22cf1993f5b46656c7d019459107ae4ca64a7a76579910f081d49a0d96",
-  "data/patches/Assets/Data/com/mx302/comdata0.cad.cwopatch": "75b9a78ce3e7e33d43ccbc263edda075eb08742f553292a3dbb7f27e741f5148",
-  "data/patches/Assets/Data/com/mx302/comdata0.cad.cwofrom": "4a73f7011a7e83b09220cd5dca236406110041a4a96eee2579684378a18581d4",
-  "data/patches/Assets/Data/com/mx302/comdata1.cad.cwopatch": "75b9a78ce3e7e33d43ccbc263edda075eb08742f553292a3dbb7f27e741f5148",
-  "data/patches/Assets/Data/com/mx302/comdata1.cad.cwofrom": "d98de4687b204d255d4b8663efb7c6e5fa78753c7f6ce0a9cf7ae3ba82ab9c68",
-  "data/patches/Assets/Data/com/mx332/comdata0.cad.cwopatch": "62625a9681f39f15f9ccd7cf689edd5e631393f86ee4df6570abbdeb06be84e5",
-  "data/patches/Assets/Data/com/mx332/comdata0.cad.cwofrom": "cd1956c08c9a9c5fd93dac6df42fbcac26e47a67cab4bbe0ff4620dd9b77cc08",
-  "data/patches/Assets/Data/com/mx332/comdata1.cad.cwopatch": "62625a9681f39f15f9ccd7cf689edd5e631393f86ee4df6570abbdeb06be84e5",
-  "data/patches/Assets/Data/com/mx332/comdata1.cad.cwofrom": "e78e312eec17ed9b1545978d1ea1fddb63cb13308833adf874def274753653bf",
   "data/patches/Assets/Data/Map/mx401.alr.cwopatch": "fa5b63b012f8096ef86bf8f8d4ba67417261f731ca08ef5bd6b3d4f361ebad7c",
   "data/patches/Assets/Data/Map/mx401.alr.cwofrom": "d657ca35bb69e57462072f3971c932cc0d8b9ccca1ec63cafdfe11a690989a5e",
   "data/patches/Assets/Data/Map/mx401.dat.cwopatch": "96a297a7a441ec0b817103a5aec0b66f040ba1526aa170374837c5aa9a334382",
@@ -703,6 +672,38 @@
   "data/patches/Assets/Data/com/mx322/comdata0.cad.cwofrom": "590b63ff5dcbf98cd55f6be4f0707735cae859d150b299bbacc1c7074ef7dd63",
   "data/patches/Assets/Data/com/mx322/comdata1.cad.cwopatch": "bec6391440166054bbf0b38885690322cc292cfc35c3474277b78280a9e5acd1",
   "data/patches/Assets/Data/com/mx322/comdata1.cad.cwofrom": "1c81da6eacf5c957b9a4006786659594dfee2cbe7156168ede7686014f590ac5",
+  "data/patches/Assets/Data/Map/mx301.alr.cwopatch": "e736e225eaa5c962aea0510856f2fba6f7ee24d294a2ec9b83283d23a7753f82",
+  "data/patches/Assets/Data/Map/mx301.alr.cwofrom": "6c68005a4db50dcf1138d572c0e8743c5d69dff35f11efa12a3fbe01d9b26b0b",
+  "data/patches/Assets/Data/Map/mx301.dat.cwopatch": "543de7a2a2b04899b96ab6726867f323f6900025d2ca35278f61ad7a8f50528c",
+  "data/patches/Assets/Data/Map/mx301.dat.cwofrom": "ecb4ca9167378f15425abf477ee4cbed5b0e9a823f641477dcd3b617e555efb4",
+  "data/patches/Assets/Data/Map/mx302.alr.cwopatch": "f8fb812062f366a6450a086730d8e6c332f40a8c64fcbd5a8b4d48008cbf7f76",
+  "data/patches/Assets/Data/Map/mx302.alr.cwofrom": "082a586ced49fe9b8f59870c7f18b85e13ef97d19a8a1860d5b9d88b86355a66",
+  "data/patches/Assets/Data/Map/mx302.dat.cwopatch": "28e17936f4a59c3d38a8df24a4f9fb9ffeb654eac28c9f1143ac8399c3054fae",
+  "data/patches/Assets/Data/Map/mx302.dat.cwofrom": "4e3def22cf1993f5b46656c7d019459107ae4ca64a7a76579910f081d49a0d96",
+  "data/patches/Assets/Data/Map/mx332.alr.cwopatch": "ab56e02fd74a9d3c89087a040ae94de88328a8c849556493621518f21dad227b",
+  "data/patches/Assets/Data/Map/mx332.alr.cwofrom": "44e56002d2c8ff87ee06d13f457af4efd113e2c7ddf1433cfa86f815a5b80e81",
+  "data/patches/Assets/Data/Map/mx332.dat.cwopatch": "8944f4892edf56c28b5ce6e2f8ba2cb4c1576a74575341fdf23e3343829c0169",
+  "data/patches/Assets/Data/Map/mx332.dat.cwofrom": "3e60d6e00d5481e9beae743fec32720bc06b6a130fef3901ef836f288e8a227b",
+  "data/patches/Assets/Data/Map/mx337.alr.cwopatch": "b538fe86aa1cf9f0fb61d573d32cf009a38e40a400528967ab3a9abaac2b3e32",
+  "data/patches/Assets/Data/Map/mx337.alr.cwofrom": "c81bbf209bac8b05e6ef79b62f3785791e347225c29bc3532db08b660b9018ef",
+  "data/patches/Assets/Data/Map/mx337.dat.cwopatch": "849f071a148139c00ddb92172254db70f697cd4dee559a8daa73891a28bd601b",
+  "data/patches/Assets/Data/Map/mx337.dat.cwofrom": "bf475fca0d788899f1017fb3c9b05fc0eced12836f7b6091706c9050cab1e24e",
+  "data/patches/Assets/Data/com/mx301/comdata0.cad.cwopatch": "de83ad07c22bbd13f7ae0706eb14785e6f8c7d150bb8b51701808b7603f95032",
+  "data/patches/Assets/Data/com/mx301/comdata0.cad.cwofrom": "d556e1e76571660e5955baf3cd9b4a21ef966c5e9ffe89ac2b0be098f9a8cf1d",
+  "data/patches/Assets/Data/com/mx301/comdata1.cad.cwopatch": "de83ad07c22bbd13f7ae0706eb14785e6f8c7d150bb8b51701808b7603f95032",
+  "data/patches/Assets/Data/com/mx301/comdata1.cad.cwofrom": "20d761ff2835e52f4d5cd4af2dec22b290ed60f574ce2bf58d557867a27ebc18",
+  "data/patches/Assets/Data/com/mx302/comdata0.cad.cwopatch": "c6454242bc5bda8a036f06384bfe2dec8599238c1a749fe89d2c435b13cc9fac",
+  "data/patches/Assets/Data/com/mx302/comdata0.cad.cwofrom": "cbb9b2eb45b14a9ee20059e9b577a2932e823e658797ef4f8059e8fc25f272cb",
+  "data/patches/Assets/Data/com/mx302/comdata1.cad.cwopatch": "c6454242bc5bda8a036f06384bfe2dec8599238c1a749fe89d2c435b13cc9fac",
+  "data/patches/Assets/Data/com/mx302/comdata1.cad.cwofrom": "28827e4249e318f9a26e684f92a8c3509a05fdb287267654af7b258c49431544",
+  "data/patches/Assets/Data/com/mx332/comdata0.cad.cwopatch": "6e471e9a05e4655a4f5afff4d44f5daee363e5cadf31cf0d245d9f99cab0dc3c",
+  "data/patches/Assets/Data/com/mx332/comdata0.cad.cwofrom": "a0b2833c6482635c0fe31cfdffe93b7f5e47aaf0732aaa8543f087e054dd8e96",
+  "data/patches/Assets/Data/com/mx332/comdata1.cad.cwopatch": "6e471e9a05e4655a4f5afff4d44f5daee363e5cadf31cf0d245d9f99cab0dc3c",
+  "data/patches/Assets/Data/com/mx332/comdata1.cad.cwofrom": "57203c933379afe71a388e45b144668d0b1d15c83a3f04051652ea7731341a8b",
+  "data/patches/Assets/Data/com/mx337/comdata0.cad.cwopatch": "5c43f4129b80c4c7cee34ca993b7e6616ae5929642135c50b837f0890db9c2d9",
+  "data/patches/Assets/Data/com/mx337/comdata0.cad.cwofrom": "748a5c41419ea00e445a9c9db7818ce7634bf39edfc44658df221d77e2f63ed4",
+  "data/patches/Assets/Data/com/mx337/comdata1.cad.cwopatch": "5c43f4129b80c4c7cee34ca993b7e6616ae5929642135c50b837f0890db9c2d9",
+  "data/patches/Assets/Data/com/mx337/comdata1.cad.cwofrom": "5ac615e2198c6cd118217169b36aea088e8ad6d1e8309552fa7e489c835e35b4",
   "data/patches/_data/themes/cel/Assets/Data/Map/st02.alr.cwopatch": "d3dc40b23dde52b23daedbaab3df56cbb4e8fe2f661c4fc8a1c1b430f7948742",
   "data/patches/_data/themes/cel/Assets/Data/Map/st02.alr.cwofrom": "a15594877d7c9154b8f3087e0c8503110e38da206e31157ada2f3c07aef51134",
   "data/patches/_data/themes/cel/Assets/Data/Map/st03.alr.cwopatch": "21e4bc87ae60bbdd75b1ff2520e7eb691b42a76662705723e64e8d9128376288",
@@ -973,7 +974,7 @@
   "data/patches/_data/themes/overgrown/Assets/Data/Map/st26.alr.cwofrom": "fe4e68da3718748d3d1e76c9a18498a640e790ecb2fefcbcb82499c1cddfa046",
   "data/patches/_data/themes/overgrown/Assets/Data/Player/pc00a/pc00a0.alr.cwopatch": "b7abe1233aaf1e04867275dba5274f88aee33aaada452aee96a249999157fdb1",
   "data/patches/_data/themes/overgrown/Assets/Data/Player/pc00a/pc00a0.alr.cwofrom": "ca9b1ddb2bd8c021f749dc404c072adfc707a6af34abad1950ecfab50bf3d65a",
-  "data/game/Assets/Data/Map/mx_list.txt": "b47244726b9e75164332b533694a783c2b9961b75f9d4f0c3dc67295354a7652",
+  "data/game/Assets/Data/Map/mx_list.txt": "338cfd6469affc88c2be12f96cc2906d4fa9551658906bf9f6fc807851961cfc",
   "data/game/Assets/Data/Menu/cwo_faces.dxt": "b29396a7ebd113df26add2e9b2adfcc9a747e9f65227a1e4d0b6b65ab53fa4b9",
   "data/game/Assets/Data/Menu/cwo_faces.txt": "3585a931af1e6d2084355f478b13a353da6eca4e61333ad9a334e756634bf47f",
   "data/game/Assets/Data/Menu/cwo_select_outfits.dxt": "e97bfbade7c874d7a9726f6c659b1adac4d3406c6e2cb6f2947d2617b71396ae",
@@ -1368,7 +1369,7 @@
   "uninstall_bfr.ps1": "fcfea6d1fb477435651b81046354341a33d08ce5e5817ec39fbcabeb6f06e094",
   "INSTALL BFR.bat": "0f85160b0393ab4e30b4f94c4fe67491c3e5cbda4654772a75dc48f4832981ab",
   "UNINSTALL BFR.bat": "b1846c559aafe8fda0c961354cec7dbf21e16d7698ed407c156d22cac3b1c45d",
-  "README.md": "44a27ce295f56c6f69cced01dae8d76fecfed32add4b45fe5fe10f0a7296cf73"
+  "README.md": "32bd763c4b6db9c17704fffd174e95aa9669bde881c50988e641dfc21d27822c"
  },
  "patches": [
   {
@@ -1382,18 +1383,26 @@
   {
    "file": "Assets/Data/Menu/laboratory_en.ssb",
    "clean_sha256": "f18494157354c171caa9865a9e02bccb8de0f2b426c4ed457280338fc9a5c27b",
-   "result_sha256": "c609e6054e8ad873a3c4f8fc552aa6dc6da2fe1831ab4c8290db4fdc27b4f409",
-   "our_bytes": 837,
-   "copied_from_your_file": 3108,
-   "carries": "Lab: Enable Battle for Reality skill pack (375+) / Revert back to OG Phantom Dust skills (0-374); 1.48 View Skill Vault (build_lab_vault.py on the 1.47 Lab script); 1.50.77 Effect Lab"
+   "result_sha256": "0e793fca173ea55fe34ce52a49d0ecccc196e535216f3b41f01f7381bfad69b2",
+   "our_bytes": 879,
+   "copied_from_your_file": 3104,
+   "carries": "Lab: Enable Battle for Reality skill pack (375+) / Revert back to OG Phantom Dust skills (0-374); 1.48 View Skill Vault (build_lab_vault.py on the 1.47 Lab script); 1.50.77 Effect Lab; 1.50.89 SORT by skill type"
+  },
+  {
+   "file": "Assets/Data/Menu/labostock_en.ssb",
+   "clean_sha256": "a0acf004ef18225eb19739a3b4c0a8b66ed68df60e4d1a8e32f30744251aed8b",
+   "result_sha256": "a84a73409196c6b8a3ffb8af8bfb31cb00494129b6f343c0e9e33e57d4009b9a",
+   "our_bytes": 47,
+   "copied_from_your_file": 3263,
+   "carries": "View Stock: SORT by skill type (Left / Right past Favorite)"
   },
   {
    "file": "Assets/Data/Menu/arsenaledit_en.ssb",
    "clean_sha256": "03109981e4ac91f726b5cbb23f669c62271a86352179a8147afe0d3cac182a51",
-   "result_sha256": "a371fe3166459a6c615716c43fcbf66b9c8634a061b2b0d5829d8ff11dfdae6c",
-   "our_bytes": 432,
-   "copied_from_your_file": 11431,
-   "carries": "arsenal list title with its number; ARSENAL OPTIONS: Add Arsenal, Erase Arsenal, Reset All Arsenals, Acquire All Skills; Arsenal Data: Y picks the stage of the Xbox Live results"
+   "result_sha256": "dc11302fc8e6024a0d820057d7228644f7edd06f382b8e79a667f28356c6c996",
+   "our_bytes": 474,
+   "copied_from_your_file": 11447,
+   "carries": "arsenal list title with its number; ARSENAL OPTIONS: Add Arsenal, Erase Arsenal, Reset All Arsenals, Acquire All Skills; Arsenal Data: Y picks the stage of the Xbox Live results; 1.50.89 SORT by skill type"
   },
   {
    "file": "Assets/Data/Menu/livearsel_en.ssb",
@@ -1414,7 +1423,7 @@
   {
    "file": "Assets/Data/Menu/mainmenu_en.ssb",
    "clean_sha256": "b9509b5d80a8a7205146c14d08d7532de005c25dbd2b13f3993d7438e660c297",
-   "result_sha256": "c9635bcb7581f48b04ddb6569b97fd50eba686821db70bb00a2bc7e12a443238",
+   "result_sha256": "f4172b40a2f4dc18bb93a124439ae2656b403635c4b18201660ec9052a974075",
    "our_bytes": 6120,
    "copied_from_your_file": 3346,
    "carries": "main menu: EDGAR'S DREAM, MOD LIST (1.43, build_modlist_menu.py) and the BFR MOD PACK line; 1.50.13 EDGAR'S DREAM is CREATE, MULTIPLAYER > Single Play, FEEDBACK and TO-DO LIST"
@@ -4002,40 +4011,6 @@
    "carries": "pc10a outfit 15: Midnight LED (1.50.39 colour themes)"
   },
   {
-   "file": "Assets/Data/Map/mx301.alr",
-   "made_from": [
-    "Assets/Data/Map/st06.alr",
-    "Assets/Data/Map/st02.alr",
-    "Assets/Data/Map/st04.alr",
-    "Assets/Data/Map/st05.alr",
-    "Assets/Data/Map/st12.alr",
-    "Assets/Data/Map/st24.alr",
-    "Assets/Data/Map/st22.alr",
-    "Assets/Data/Map/st14.alr"
-   ],
-   "result_sha256": "dcf49333a28fe6d1a42b79fd9c8f65bddf15db1dd387ff4332be495cdb5dce2b",
-   "our_bytes": 12059102,
-   "copied_from_your_file": 14820000,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/Map/mx301.dat",
-   "made_from": [
-    "Assets/Data/Map/st32.dat",
-    "Assets/Data/Map/st02.dat",
-    "Assets/Data/Map/st06.dat",
-    "Assets/Data/Map/st03.dat",
-    "Assets/Data/Map/st04.dat",
-    "Assets/Data/Map/st05.dat",
-    "Assets/Data/Map/st22.dat",
-    "Assets/Data/Map/st23.dat"
-   ],
-   "result_sha256": "e4d51a87abc0b29481045aa4847ff42dd0b9361ff81e73c6de07c41daeeafdd0",
-   "our_bytes": 99994,
-   "copied_from_your_file": 76473,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
    "file": "Assets/Data/Map/mx331.alr",
    "made_from": [
     "Assets/Data/Map/st02.alr",
@@ -4171,40 +4146,6 @@
    "carries": "new stage (1.48, patch format 2)"
   },
   {
-   "file": "Assets/Data/Map/mx337.alr",
-   "made_from": [
-    "Assets/Data/Map/st06.alr",
-    "Assets/Data/Map/st05.alr",
-    "Assets/Data/Map/st04.alr",
-    "Assets/Data/Map/st02.alr",
-    "Assets/Data/Map/st32.alr",
-    "Assets/Data/Map/st22.alr",
-    "Assets/Data/Map/st12.alr",
-    "Assets/Data/Map/st14.alr"
-   ],
-   "result_sha256": "8ed5124fd314458f25cc13494f5fecb504513b0448efdec01e47e096253b6235",
-   "our_bytes": 16167602,
-   "copied_from_your_file": 24281313,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/Map/mx337.dat",
-   "made_from": [
-    "Assets/Data/Map/st32.dat",
-    "Assets/Data/Map/st02.dat",
-    "Assets/Data/Map/st06.dat",
-    "Assets/Data/Map/st04.dat",
-    "Assets/Data/Map/st05.dat",
-    "Assets/Data/Map/st16.dat",
-    "Assets/Data/Map/st22.dat",
-    "Assets/Data/Map/st23.dat"
-   ],
-   "result_sha256": "f23615888e379e1c3d3288e991205a0a19757740a2bba13b280adb9e6d2386d6",
-   "our_bytes": 379236,
-   "copied_from_your_file": 77869,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
    "file": "Assets/Data/Map/mx403.alr",
    "made_from": [
     "Assets/Data/Map/st32.alr",
@@ -4266,34 +4207,6 @@
    "result_sha256": "cd55c8dd0d020a9448df0c2a68a06e4422833eb9d65267570090fad1dbaebc70",
    "our_bytes": 615511,
    "copied_from_your_file": 53029,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx301/comdata0.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata0.cad",
-    "Assets/Data/com/st03/comdata0.cad",
-    "Assets/Data/com/st07/comdata0.cad",
-    "Assets/Data/com/st04/comdata0.cad",
-    "Assets/Data/com/st06/comdata0.cad"
-   ],
-   "result_sha256": "81f6e6dc417540913904e1d55600ee093d5615610ef37344ea8440c680f7bc14",
-   "our_bytes": 136343,
-   "copied_from_your_file": 537969,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx301/comdata1.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata1.cad",
-    "Assets/Data/com/st03/comdata1.cad",
-    "Assets/Data/com/st07/comdata1.cad",
-    "Assets/Data/com/st04/comdata1.cad",
-    "Assets/Data/com/st06/comdata1.cad"
-   ],
-   "result_sha256": "81f6e6dc417540913904e1d55600ee093d5615610ef37344ea8440c680f7bc14",
-   "our_bytes": 136343,
-   "copied_from_your_file": 537969,
    "carries": "new stage (1.48, patch format 2)"
   },
   {
@@ -4424,30 +4337,6 @@
    "result_sha256": "ca01c7285c6778dfa341822a68b70e3331085fb01fb92562bb46564a64778325",
    "our_bytes": 399346,
    "copied_from_your_file": 274966,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx337/comdata0.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata0.cad",
-    "Assets/Data/com/st06/comdata0.cad",
-    "Assets/Data/com/st05/comdata0.cad"
-   ],
-   "result_sha256": "2e11bba3fd7166b772e6cbd9e4809fbe7d7f06d1a33f96a2ed907591dafa95da",
-   "our_bytes": 109179,
-   "copied_from_your_file": 565133,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx337/comdata1.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata1.cad",
-    "Assets/Data/com/st06/comdata1.cad",
-    "Assets/Data/com/st05/comdata1.cad"
-   ],
-   "result_sha256": "2e11bba3fd7166b772e6cbd9e4809fbe7d7f06d1a33f96a2ed907591dafa95da",
-   "our_bytes": 109179,
-   "copied_from_your_file": 565133,
    "carries": "new stage (1.48, patch format 2)"
   },
   {
@@ -4586,126 +4475,6 @@
    "result_sha256": "2f19616ccd957a701889731069163d630d79f91af42ca1d884b95aefc56c5cc3",
    "our_bytes": 398350,
    "copied_from_your_file": 275962,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/Map/mx332.alr",
-   "made_from": [
-    "Assets/Data/Map/st02.alr",
-    "Assets/Data/Map/st06.alr",
-    "Assets/Data/Map/st04.alr",
-    "Assets/Data/Map/st32.alr",
-    "Assets/Data/Map/st15.alr",
-    "Assets/Data/Map/st13.alr",
-    "Assets/Data/Map/st12.alr",
-    "Assets/Data/Map/st05.alr"
-   ],
-   "result_sha256": "b2cc85948e02332d580312fbb3edec224b34ff9361f622d5cca95b93b83b19f0",
-   "our_bytes": 6876547,
-   "copied_from_your_file": 16438318,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/Map/mx332.dat",
-   "made_from": [
-    "Assets/Data/Map/st02.dat",
-    "Assets/Data/Map/st32.dat",
-    "Assets/Data/Map/st04.dat",
-    "Assets/Data/Map/st06.dat",
-    "Assets/Data/Map/st03.dat",
-    "Assets/Data/Map/st23.dat",
-    "Assets/Data/Map/st05.dat",
-    "Assets/Data/Map/st22.dat"
-   ],
-   "result_sha256": "fb3f9e48b7a151d419d5ff32d2a52b742ec8d162eb525ea20e591fc6498aca89",
-   "our_bytes": 180878,
-   "copied_from_your_file": 147637,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/Map/mx302.alr",
-   "made_from": [
-    "Assets/Data/Map/st06.alr",
-    "Assets/Data/Map/st02.alr",
-    "Assets/Data/Map/st04.alr",
-    "Assets/Data/Map/st32.alr",
-    "Assets/Data/Map/st05.alr",
-    "Assets/Data/Map/st13.alr",
-    "Assets/Data/Map/st12.alr",
-    "Assets/Data/Map/st22.alr"
-   ],
-   "result_sha256": "6dc10b8631731cf1e52611a32e9ca9f684016f74efa9acc70d2d2831225fa282",
-   "our_bytes": 11171274,
-   "copied_from_your_file": 15740788,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/Map/mx302.dat",
-   "made_from": [
-    "Assets/Data/Map/st32.dat",
-    "Assets/Data/Map/st02.dat",
-    "Assets/Data/Map/st06.dat",
-    "Assets/Data/Map/st03.dat",
-    "Assets/Data/Map/st16.dat",
-    "Assets/Data/Map/st05.dat",
-    "Assets/Data/Map/st04.dat",
-    "Assets/Data/Map/st22.dat"
-   ],
-   "result_sha256": "69b7153b90fac413e526f5bc2968d474c6f77390f91cd68dca829d319979847d",
-   "our_bytes": 99794,
-   "copied_from_your_file": 76353,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx302/comdata0.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata0.cad",
-    "Assets/Data/com/st08/comdata0.cad",
-    "Assets/Data/com/st04/comdata0.cad",
-    "Assets/Data/com/st03/comdata0.cad"
-   ],
-   "result_sha256": "184406d00cecb3c0840bd9c555e87e279e4623b948cd610d8cbbfa1e330e1bef",
-   "our_bytes": 114405,
-   "copied_from_your_file": 559907,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx302/comdata1.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata1.cad",
-    "Assets/Data/com/st08/comdata1.cad",
-    "Assets/Data/com/st04/comdata1.cad",
-    "Assets/Data/com/st03/comdata1.cad"
-   ],
-   "result_sha256": "184406d00cecb3c0840bd9c555e87e279e4623b948cd610d8cbbfa1e330e1bef",
-   "our_bytes": 114405,
-   "copied_from_your_file": 559907,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx332/comdata0.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata0.cad",
-    "Assets/Data/com/st06/comdata0.cad",
-    "Assets/Data/com/st08/comdata0.cad",
-    "Assets/Data/com/st05/comdata0.cad"
-   ],
-   "result_sha256": "84f36efb39675dd9213ae1325688347f98c3e874405ad5873924675096732f0f",
-   "our_bytes": 198104,
-   "copied_from_your_file": 476208,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/com/mx332/comdata1.cad",
-   "made_from": [
-    "Assets/Data/com/st02/comdata1.cad",
-    "Assets/Data/com/st06/comdata1.cad",
-    "Assets/Data/com/st08/comdata1.cad",
-    "Assets/Data/com/st05/comdata1.cad"
-   ],
-   "result_sha256": "84f36efb39675dd9213ae1325688347f98c3e874405ad5873924675096732f0f",
-   "our_bytes": 198104,
-   "copied_from_your_file": 476208,
    "carries": "new stage (1.48, patch format 2)"
   },
   {
@@ -4856,6 +4625,252 @@
    "result_sha256": "a13fbf758dc4fa204009a27243669f49bd8362692a7d0b965370114d8934b6c3",
    "our_bytes": 103475,
    "copied_from_your_file": 570837,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx301.alr",
+   "made_from": [
+    "Assets/Data/Map/st06.alr",
+    "Assets/Data/Map/st02.alr",
+    "Assets/Data/Map/st04.alr",
+    "Assets/Data/Map/st05.alr",
+    "Assets/Data/Map/st12.alr",
+    "Assets/Data/Map/st24.alr",
+    "Assets/Data/Map/st22.alr",
+    "Assets/Data/Map/st14.alr"
+   ],
+   "result_sha256": "dcf49333a28fe6d1a42b79fd9c8f65bddf15db1dd387ff4332be495cdb5dce2b",
+   "our_bytes": 12059102,
+   "copied_from_your_file": 14820000,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx301.dat",
+   "made_from": [
+    "Assets/Data/Map/st32.dat",
+    "Assets/Data/Map/st02.dat",
+    "Assets/Data/Map/st06.dat",
+    "Assets/Data/Map/st03.dat",
+    "Assets/Data/Map/st04.dat",
+    "Assets/Data/Map/st05.dat",
+    "Assets/Data/Map/st22.dat",
+    "Assets/Data/Map/st23.dat"
+   ],
+   "result_sha256": "b75690546c79e7f2efed6b05804f53a81dff6499f19c19ca4e2a34b661dec994",
+   "our_bytes": 389250,
+   "copied_from_your_file": 76473,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx302.alr",
+   "made_from": [
+    "Assets/Data/Map/st06.alr",
+    "Assets/Data/Map/st02.alr",
+    "Assets/Data/Map/st04.alr",
+    "Assets/Data/Map/st32.alr",
+    "Assets/Data/Map/st05.alr",
+    "Assets/Data/Map/st13.alr",
+    "Assets/Data/Map/st12.alr",
+    "Assets/Data/Map/st22.alr"
+   ],
+   "result_sha256": "6dc10b8631731cf1e52611a32e9ca9f684016f74efa9acc70d2d2831225fa282",
+   "our_bytes": 11171274,
+   "copied_from_your_file": 15740788,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx302.dat",
+   "made_from": [
+    "Assets/Data/Map/st32.dat",
+    "Assets/Data/Map/st02.dat",
+    "Assets/Data/Map/st06.dat",
+    "Assets/Data/Map/st03.dat",
+    "Assets/Data/Map/st16.dat",
+    "Assets/Data/Map/st05.dat",
+    "Assets/Data/Map/st04.dat",
+    "Assets/Data/Map/st22.dat"
+   ],
+   "result_sha256": "70a1ffbd241f96c7e53a7c37f44778bf151b2000f508ff733935823ee051e05a",
+   "our_bytes": 388975,
+   "copied_from_your_file": 76353,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx332.alr",
+   "made_from": [
+    "Assets/Data/Map/st02.alr",
+    "Assets/Data/Map/st06.alr",
+    "Assets/Data/Map/st04.alr",
+    "Assets/Data/Map/st32.alr",
+    "Assets/Data/Map/st15.alr",
+    "Assets/Data/Map/st13.alr",
+    "Assets/Data/Map/st12.alr",
+    "Assets/Data/Map/st05.alr"
+   ],
+   "result_sha256": "79f3435eedb9dd844209082e46dc4e5b4ea1a5e0a9873056bc55f01199dda8e5",
+   "our_bytes": 6972814,
+   "copied_from_your_file": 16342051,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx332.dat",
+   "made_from": [
+    "Assets/Data/Map/st02.dat",
+    "Assets/Data/Map/st32.dat",
+    "Assets/Data/Map/st04.dat",
+    "Assets/Data/Map/st06.dat",
+    "Assets/Data/Map/st03.dat",
+    "Assets/Data/Map/st23.dat",
+    "Assets/Data/Map/st05.dat",
+    "Assets/Data/Map/st22.dat"
+   ],
+   "result_sha256": "ffd9045a64cbab539ae0a0f4b75618e7cfa6af97c5262cdf345ebae8745acb3c",
+   "our_bytes": 363094,
+   "copied_from_your_file": 147637,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx337.alr",
+   "made_from": [
+    "Assets/Data/Map/st06.alr",
+    "Assets/Data/Map/st05.alr",
+    "Assets/Data/Map/st04.alr",
+    "Assets/Data/Map/st02.alr",
+    "Assets/Data/Map/st32.alr",
+    "Assets/Data/Map/st22.alr",
+    "Assets/Data/Map/st12.alr",
+    "Assets/Data/Map/st14.alr"
+   ],
+   "result_sha256": "8ed5124fd314458f25cc13494f5fecb504513b0448efdec01e47e096253b6235",
+   "our_bytes": 16167602,
+   "copied_from_your_file": 24281313,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx337.dat",
+   "made_from": [
+    "Assets/Data/Map/st32.dat",
+    "Assets/Data/Map/st02.dat",
+    "Assets/Data/Map/st06.dat",
+    "Assets/Data/Map/st04.dat",
+    "Assets/Data/Map/st05.dat",
+    "Assets/Data/Map/st16.dat",
+    "Assets/Data/Map/st22.dat",
+    "Assets/Data/Map/st23.dat"
+   ],
+   "result_sha256": "0a7de28f56debf83d34a51e2f3a7f54fd778bbdb3d36e433f16b3c320377df74",
+   "our_bytes": 670591,
+   "copied_from_your_file": 77869,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx301/comdata0.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata0.cad",
+    "Assets/Data/com/st08/comdata0.cad",
+    "Assets/Data/com/st04/comdata0.cad",
+    "Assets/Data/com/st07/comdata0.cad"
+   ],
+   "result_sha256": "e0ea9603091f628efd9f55c8a8a330de44e168f4e10c2eb95704859feb9d7bc5",
+   "our_bytes": 170594,
+   "copied_from_your_file": 503718,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx301/comdata1.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata1.cad",
+    "Assets/Data/com/st08/comdata1.cad",
+    "Assets/Data/com/st04/comdata1.cad",
+    "Assets/Data/com/st07/comdata1.cad"
+   ],
+   "result_sha256": "e0ea9603091f628efd9f55c8a8a330de44e168f4e10c2eb95704859feb9d7bc5",
+   "our_bytes": 170594,
+   "copied_from_your_file": 503718,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx302/comdata0.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata0.cad",
+    "Assets/Data/com/st03/comdata0.cad",
+    "Assets/Data/com/st07/comdata0.cad",
+    "Assets/Data/com/st06/comdata0.cad"
+   ],
+   "result_sha256": "433e6ec75a195e6bc0ad70c80efba12b3658b4fe07bff1eafaa1233d708b455c",
+   "our_bytes": 167251,
+   "copied_from_your_file": 507061,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx302/comdata1.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata1.cad",
+    "Assets/Data/com/st03/comdata1.cad",
+    "Assets/Data/com/st07/comdata1.cad",
+    "Assets/Data/com/st06/comdata1.cad"
+   ],
+   "result_sha256": "433e6ec75a195e6bc0ad70c80efba12b3658b4fe07bff1eafaa1233d708b455c",
+   "our_bytes": 167251,
+   "copied_from_your_file": 507061,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx332/comdata0.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata0.cad",
+    "Assets/Data/com/st06/comdata0.cad",
+    "Assets/Data/com/st07/comdata0.cad",
+    "Assets/Data/com/st05/comdata0.cad",
+    "Assets/Data/com/st03/comdata0.cad"
+   ],
+   "result_sha256": "1ccbb07c99cb49e3c6c2a89f6f2a5ce234a9e13195478fc05e2ea821f2fd1b48",
+   "our_bytes": 271222,
+   "copied_from_your_file": 403090,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx332/comdata1.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata1.cad",
+    "Assets/Data/com/st06/comdata1.cad",
+    "Assets/Data/com/st07/comdata1.cad",
+    "Assets/Data/com/st05/comdata1.cad",
+    "Assets/Data/com/st03/comdata1.cad"
+   ],
+   "result_sha256": "1ccbb07c99cb49e3c6c2a89f6f2a5ce234a9e13195478fc05e2ea821f2fd1b48",
+   "our_bytes": 271222,
+   "copied_from_your_file": 403090,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx337/comdata0.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata0.cad",
+    "Assets/Data/com/st03/comdata0.cad",
+    "Assets/Data/com/st06/comdata0.cad",
+    "Assets/Data/com/st08/comdata0.cad",
+    "Assets/Data/com/st05/comdata0.cad",
+    "Assets/Data/com/st04/comdata0.cad"
+   ],
+   "result_sha256": "4056e560c9255e4de63894b5cc475fdb06e8619cfd2d25b8bb02e828c85bc045",
+   "our_bytes": 142616,
+   "copied_from_your_file": 531696,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/com/mx337/comdata1.cad",
+   "made_from": [
+    "Assets/Data/com/st02/comdata1.cad",
+    "Assets/Data/com/st03/comdata1.cad",
+    "Assets/Data/com/st06/comdata1.cad",
+    "Assets/Data/com/st08/comdata1.cad",
+    "Assets/Data/com/st05/comdata1.cad",
+    "Assets/Data/com/st04/comdata1.cad"
+   ],
+   "result_sha256": "4056e560c9255e4de63894b5cc475fdb06e8619cfd2d25b8bb02e828c85bc045",
+   "our_bytes": 142616,
+   "copied_from_your_file": 531696,
    "carries": "new stage (1.48, patch format 2)"
   },
   {

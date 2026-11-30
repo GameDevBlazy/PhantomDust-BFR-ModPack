@@ -147,53 +147,44 @@ static unsigned gt_rand() {
 // FIGHTERS, character row ROW (23 = the game's Guard, cwo_dbtl.inl), each on its own team, with the CPU program but personality row 0
 // (the empty row: a CPU that never decides anything stands still - seen 2026-11-07 in the 3 VS 3 lobby).
 // v5.215: an optional place "STAGE ROW FIGHTERS X Z" - the dummies are moved there once the match runs (cwo_movers.inl).
-static bool g_gt_dummy_at[8], g_gt_dummy_done[8];
+static bool g_gt_dummy_at[8], g_gt_dummy_done[8];                 // v5.225.0 never set any more (the placed dummy is gone)
 static float g_gt_dummy_xz[8][2];
-static int gt_dummy(char *rec, bool maptest = false) {
-    // v5.224.1 (owner 2026-11-29; log: 25 s into the match he stood at his start point and was never put back - the hold-back had stopped):
-    // a refill of the match records in the middle of a match no longer wipes which fighter is the placed dummy
-    if (!g_in_match) for (int f = 0; f < 8; f++) g_gt_dummy_at[f] = false;
-    bool pack = g_mx_cur >= 0 && g_mx_cur < g_mx_count;
-    char line[128], st[16]; int row = -1, want = 0; float px = 0, pz = 0; bool place = false;
-    wchar_t path[MAX_PATH]; swprintf_s(path, MAX_PATH, L"%sCwoDummy.txt", g_dir);
-    FILE *fp = NULL;
-    if (pack && _wfopen_s(&fp, path, L"r") == 0 && fp) {
-        while (fgets(line, sizeof(line), fp)) {
-            int r_ = -1, w_ = 0; float x_ = 0, z_ = 0;
-            int got = line[0] == '#' ? 0 : sscanf_s(line, "%15s %d %d %f %f", st, (unsigned)sizeof(st), &r_, &w_, &x_, &z_);
-            if (got >= 3 && !_stricmp(st, g_mx[g_mx_cur].file)) { row = r_; want = w_; place = got == 5; px = x_; pz = z_; }
-        }
-        fclose(fp);
-    }
-    // v5.224.4 (owner 2026-11-29): a Map Test match on ANY stage gets the standing Guard as its third fighter (at his own start point) unless the stage's own
-    // CwoDummy line says otherwise
-    if (row < 0 && maptest) { row = 23; want = 3; place = false; }
-    if (row < 0 || want < 3 || want > 4) return 0;
+// v5.225.0 (owner 2026-11-29). Causes found in the BFR log 21:33: (1) the CwoDummy Guard was added to One-on-One matches with no
+// deck counts and no aura factor - the game read his empty deck and crashed (exe+14ef12, right after the CPU routes); (2) the
+// "placed dummy" marks were cleared only by the next One-on-One / Map Test match, so in a Tag Team / Battle Royale match afterwards
+// fighter 3 was pulled to the Guard's old spot. Now: no stage adds a dummy (CwoDummy.txt is not read); MAP TEST is a three-fighter
+// game type - the players plus the Guard (row 23, the game's own Guard) up to 3 fighters, made like every other CPU of a game type
+// (his own deck counts = player 1's arsenal, aura factor, a free start point, his own team, the stand-still program). g_gt_guard marks
+// him for the Skill Lab's GUARD tile; the marks are cleared at the start of every split-screen match and when any match ends.
+static bool g_gt_guard[8];
+static int gt_maptest_guard(char *rec, ULONG_PTR *ptrs, float *aura, int nskills) {
+    const int ROW = 23, WANT = 3;
     char *p1 = rec, *p2 = rec + 0x48;
     if (!*(int *)p1 || !*(int *)(p1 + 0x10)) return 0;
-    int have = 1 + (*(int *)p2 ? 1 : 0), added = 0;
-    int used = 0, teams = 0;
+    int have = 1 + (*(int *)p2 ? 1 : 0), added = 0, used = 0, teams = 0;
     for (int i = 0; i < have; i++) { int s = *(int *)(rec + 0x48 * i + 0x18); if (s >= 0 && s < 4) used |= 1 << s; teams |= 1 << (*(int *)(rec + 0x48 * i + 4) & 3); }
-    for (int i = have; i < want && i < 4; i++) {
+    for (int i = have; i < WANT; i++) {
         char *r = rec + 0x48 * i, *c = g_gt_cpu[i];
         if (*(int *)r) break;
+        if (!ptrs || !ptrs[i] || !ptrs[0] || nskills < 2) { logf("Map Test: fighter %d has no deck table - no Guard added", i + 1); break; }
         int slot = 0; for (int k = 0; k < 4; k++) if (!(used & (1 << k))) { slot = k; used |= 1 << k; break; }
         int team = 0; for (int t = 0; t < 4; t++) if (!(teams & (1 << t))) { team = t; teams |= 1 << t; break; }
         memset(c, 0, 0x60);
         *(int *)c = 1; *(int *)(c + 8) = 1;
-        *(int *)(c + 0xc) = row; *(int *)(c + 0x10) = slot;
+        *(int *)(c + 0xc) = ROW; *(int *)(c + 0x10) = slot;
         *(int *)(c + 0x14) = 20; *(int *)(c + 0x18) = 20;
         strncpy_s(c + 0x20, 0x11, "Guard", _TRUNCATE);
         memset(c + 0x31, 0, 0x15); memset(c + 0x46, 0, 0x16); strcpy_s(c + 0x46, 0x16, LOB_CPU_PROG);   // personality row 0: stands still
         memcpy(r, p1, 0x48);
         *(int *)r = 1; *(int *)(r + 4) = team;
-        *(unsigned *)(r + 8) = (unsigned)(row & 0xFFFF);
+        *(unsigned *)(r + 8) = (unsigned)(ROW & 0xFFFF);
         *(int *)(r + 0xc) = -1; *(int *)(r + 0x10) = 0; *(int *)(r + 0x14) = 1; *(int *)(r + 0x18) = slot;
         *(ULONG_PTR *)(r + 0x20) = (ULONG_PTR)c;
+        memcpy((void *)ptrs[i], (void *)ptrs[0], (size_t)(nskills - 1) * 4);   // his deck counts: player 1's arsenal (as the Mirror)
+        if (aura) aura[i] = aura[0];
+        g_gt_guard[i] = true;
         added++;
-        if (place) { g_gt_dummy_at[i] = true; g_gt_dummy_done[i] = false; g_gt_dummy_xz[i][0] = px; g_gt_dummy_xz[i][1] = pz; }
-        logf("split-screen: %s - fighter %d = a dummy Guard (row %d, start %d, team %d, stands still)%s", pack ? g_mx[g_mx_cur].file : "stock stage", i + 1, row, slot, team,
-             place ? " - placed in its room once the match runs" : "");
+        logf("Map Test: fighter %d = the Guard (row %d, start %d, team %d, stands still, deck of player 1)", i + 1, ROW, slot, team);
     }
     return added;
 }
@@ -201,8 +192,9 @@ static int gt_dummy(char *rec, bool maptest = false) {
 static int gt_fill(char *rec, ULONG_PTR *ptrs, float *aura, int nskills, bool block1) {
     gt_load();
     int type = g_gt;
-    if ((type == GT_ONE || type == GT_MAP) && !g_lob_t_ars) { int d = gt_dummy(rec, type == GT_MAP); if (d) return d; }
-    if (type <= GT_ONE || type >= GT_N || type == GT_MAP) return 0;   // v5.145 Map Test adds no CPUs
+    for (int f = 0; f < 8; f++) g_gt_guard[f] = false;          // v5.225.0 every split-screen match starts with no Guard marked
+    if (type == GT_MAP) return g_lob_t_ars ? 0 : gt_maptest_guard(rec, ptrs, aura, nskills);   // v5.225.0 Map Test = 3 fighters
+    if (type <= GT_ONE || type >= GT_N) return 0;
     char *p1 = rec, *p2 = rec + 0x48;
     if (!*(int *)p1 || !*(int *)p2 || !*(int *)(p1 + 0x10) || !*(int *)(p2 + 0x10)) {        // two humans only
         logf("split-screen %s: not two players in this match - no CPUs added", GT_NAMES[type]); return 0;

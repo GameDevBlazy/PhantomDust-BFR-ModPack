@@ -571,6 +571,9 @@ static void mv_set_home(ULONG_PTR a, const float *p) {
 }
 static void mv_dummy_place() {
     static ULONGLONG t_match;
+    static bool s_was;                                            // v5.225.0 a match that ends clears the Map Test Guard marks
+    if (!g_in_match) { if (s_was) for (int f = 0; f < 8; f++) g_gt_guard[f] = false; s_was = false; }
+    else s_was = true;
     if (!g_in_match || ed_online()) { t_match = 0; for (int f = 0; f < 8; f++) g_gt_dummy_done[f] = false; return; }
     ULONGLONG now = GetTickCount64();
     if (!t_match) t_match = now;
