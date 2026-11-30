@@ -17,6 +17,7 @@ static const MlMod ML_BUILTIN[] = {
     {"Outfit effects", "A skill's flames, ice or sparks on the body; move it, size it, speed it up, slow it or pause it."},
     {"Outfit stock + themes", "Keep your outfits per character; 17 theme outfits, no two characters look the same."},
     {"15 outfits per fighter", "Every fighter has 15 outfit slots; slot 5 is the original outfit."},
+    {"Demented (COLOR 16)", "Every player and monster as a broken, storm-worn statue: no head, a lost arm or leg, mixed per fighter."},   // v5.229.0 (both editions since v5.229.1)
     {"HUD faces", "Each fighter's face beside their name; it changes with damage, KO, hits and status effects."},
     {"HUD presets", "Move the battle HUD (lobby BFR Options or CwoHud.txt). 7 Arena Top: six panels along the top (face, name, HP, aura, capsules, status) and the timer in the centre - offline full screen."},
     {"Select portraits", "New faces for every player, monster portraits on X, the NPC page, and the face follows the highlighted outfit; COMING SOON is decoration only."},   // v5.185.2

@@ -1,10 +1,10 @@
 {
  "name": "BFR mod pack",
- "version": "1.50.92",
+ "version": "1.50.93",
  "game": "Phantom Dust (Microsoft Store) 1.40",
  "files": {
-  "launcher/CwoLaunch.exe": "cf67e281426023d03dfb5cdc46e85de6b331c6a9ee78e041e4bad510eff90bbb",
-  "launcher/CwoLoader.dll": "d10ec79498aafe4a25b2370c59c2a41b0d5a6eb1930f92f2ab66eac531720b5b",
+  "launcher/CwoLaunch.exe": "ce29eff9df04a9821610c0845847e267a8a3ac9c38f5af88021f06f396a6131c",
+  "launcher/CwoLoader.dll": "2d80ca26676a7fe53f21c8cf1658ede39b05b76663176a0066ec379197078801",
   "data/CwoBFR.txt": "234510c13cb2e6ba0028caab1acf8376c7b37e3f9580156aa241e157db4ee3b0",
   "data/CwoNewSkills.txt": "38ac15b7bd5ba3ecacbe5a92896e524822facf8ca65bc2412686f1091ccc51be",
   "data/CwoStageFx.txt": "8fcc735aaea3240910d3b3af4ceade8efa21939c3c9ac1c0fa9ebecf75343db0",
@@ -21,7 +21,7 @@
   "data/patches/Assets/Data/Menu/arsenaledit_en.ssb.cwopatch": "5613fda70a10b2ff6ceda7e1e8bc46e593d500e45c6b2ef023a7c4ce53424e28",
   "data/patches/Assets/Data/Menu/livearsel_en.ssb.cwopatch": "a40cc11860f9683cc340327fa046d29afb6eb637874065248283027ab3e4e5a8",
   "data/patches/Assets/Data/Menu/option_en.ssb.cwopatch": "9a5040833cbac6c2ec8094cf122d2215681ae3df3f43f60a064962fd223df64b",
-  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "ef02c507b9acbf20a6b14de5cc982329e13e56a02828ceed7a35224f43e526e6",
+  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "80b1c6a46a344ff12267d53c75d4fd4ab8afb8b7e29bc9b64a172356768ba9af",
   "data/patches/Assets/Data/Menu/pausemenu_en.ssb.cwopatch": "88bb8364cf4ead2916a9a7ad59fc4b2c7572ec4b579487a31613000f69289bf5",
   "data/patches/Assets/Data/Menu/vsmenu_en.ssb.cwopatch": "3508c6f1188263dcae47869439d3473d53414b96a19149bad8bf349af94f9c37",
   "data/patches/Assets/Data/com/single2.csv.cwopatch": "c0f96437ac2bd304651184211670ed9b631a06fb3848d02aa21eb4b2f97720e3",
@@ -974,6 +974,60 @@
   "data/patches/_data/themes/overgrown/Assets/Data/Map/st26.alr.cwofrom": "fe4e68da3718748d3d1e76c9a18498a640e790ecb2fefcbcb82499c1cddfa046",
   "data/patches/_data/themes/overgrown/Assets/Data/Player/pc00a/pc00a0.alr.cwopatch": "b7abe1233aaf1e04867275dba5274f88aee33aaada452aee96a249999157fdb1",
   "data/patches/_data/themes/overgrown/Assets/Data/Player/pc00a/pc00a0.alr.cwofrom": "ca9b1ddb2bd8c021f749dc404c072adfc707a6af34abad1950ecfab50bf3d65a",
+  "data/patches/Assets/Data/Player/enm00a/enm00a15.alr.cwopatch": "caf5dc1cf2ac3eca303939d5348890abfedf3d37a913caf67e4a4acd6a02d23f",
+  "data/patches/Assets/Data/Player/enm00a/enm00a15.alr.cwofrom": "a621468876db3c3de35c8a286f71deed0d67dfbe691f8a461fba50abccfa2a17",
+  "data/patches/Assets/Data/Player/enm01a/enm01a15.alr.cwopatch": "0265ff0fbd3e91694c2f0fc3b55af505bb6c115ba9d4e1314989e274531d0a81",
+  "data/patches/Assets/Data/Player/enm01a/enm01a15.alr.cwofrom": "2ec78a0b5dbd22d79b1458f3f0132abdcef9370bb3a553af06b2e989218651da",
+  "data/patches/Assets/Data/Player/enm02a/enm02a15.alr.cwopatch": "2f70420b657d40af1053488adf4081578f0aee82fc94f6ab2e1ffb076642eca4",
+  "data/patches/Assets/Data/Player/enm02a/enm02a15.alr.cwofrom": "ae20b381456a942c28f82e24424f293d98ebfa76d4296782a19ede5d9dbfe975",
+  "data/patches/Assets/Data/Player/enm03a/enm03a15.alr.cwopatch": "22e71bbe31903ffb6601563df9aa382e7796a4597ab04b03077bd3ec8536ea7d",
+  "data/patches/Assets/Data/Player/enm03a/enm03a15.alr.cwofrom": "7bd6bdb14e513e15377a62486717552329b38809bca09673f17304e0599f0e7a",
+  "data/patches/Assets/Data/Player/enm04a/enm04a15.alr.cwopatch": "6705b0853bd3ed0bcb6bd8479c3943e33b65f20dfa08fe21d3585a501f38e48b",
+  "data/patches/Assets/Data/Player/enm04a/enm04a15.alr.cwofrom": "fc98fddde3780b1bd2a8eed6bc41d8bb7115f62371a5f2006911877b9e962f45",
+  "data/patches/Assets/Data/Player/enm05a/enm05a15.alr.cwopatch": "962160b487fb612c82f687851ab6928c681a7dc424cde56a215f6fc57dc61810",
+  "data/patches/Assets/Data/Player/enm05a/enm05a15.alr.cwofrom": "81105387dd4cf0f0bab8dd466f39eaadd3f23005f5fe681b2da4aa8c7006315b",
+  "data/patches/Assets/Data/Player/enm06a/enm06a15.alr.cwopatch": "d58799eb9073bd030e0965284ae14d8ca8ef7c554925111c1740bea79dee76db",
+  "data/patches/Assets/Data/Player/enm06a/enm06a15.alr.cwofrom": "ca8431f3e2add400d45800925c609ee1727143a2167fd1f5525291a892b365a1",
+  "data/patches/Assets/Data/Player/enm07a/enm07a15.alr.cwopatch": "1b004c6359f91196166ed720541e326fd8686ed54d5862caf7c62382dedffd5f",
+  "data/patches/Assets/Data/Player/enm07a/enm07a15.alr.cwofrom": "bafe816e1fd0f587c53f717f9f190c085838256ee74ab4a5a41f3ea9b8f8a635",
+  "data/patches/Assets/Data/Player/enm08a/enm08a15.alr.cwopatch": "9c7e297c508675a98656df882e4db16fe96328d97f83ae402cf2e0364963f3f8",
+  "data/patches/Assets/Data/Player/enm08a/enm08a15.alr.cwofrom": "d6e69e1bdec9853f81cce9b8b07c53703ec6c794673841d1103d00310d03e827",
+  "data/patches/Assets/Data/Player/enm09a/enm09a15.alr.cwopatch": "90669019f7d65796e208ee82e5b334f4b298776b204dcac50257bed2143b218c",
+  "data/patches/Assets/Data/Player/enm09a/enm09a15.alr.cwofrom": "9a052a4c646445ad283b4eecfba33ef9041008b44e8e0d0a0675aeadc32842cb",
+  "data/patches/Assets/Data/Player/enm10a/enm10a15.alr.cwopatch": "861c4763ffe2945d45a2f26a7477e29459aed3dcf71558010c0dd4b0fba88b7c",
+  "data/patches/Assets/Data/Player/enm10a/enm10a15.alr.cwofrom": "bc9c25d55f591ea24511a6698099ab9ad283e5293fdb4849496908ef90525809",
+  "data/patches/Assets/Data/Player/enm11a/enm11a15.alr.cwopatch": "28d541bf7a51446287793011411021241d71bf3027141cc3d8af015f57ebe044",
+  "data/patches/Assets/Data/Player/enm11a/enm11a15.alr.cwofrom": "c25c6357d377d4b9f2effe3394a25df5541cbcce295f773ed70bba7119dd3355",
+  "data/patches/Assets/Data/Player/enm12a/enm12a15.alr.cwopatch": "fd241f6d7d9d6a57a3a20edab61c4357992d60960db2716277312cbaab605557",
+  "data/patches/Assets/Data/Player/enm12a/enm12a15.alr.cwofrom": "1d163b6a77160c21599662c102b4ffb338af0b5403d9fd4b099a447f07893a80",
+  "data/patches/Assets/Data/Player/enm13a/enm13a15.alr.cwopatch": "326f5d1a16c30ff52332582d888309c05509234b832e5f27a9464ca0cf681faa",
+  "data/patches/Assets/Data/Player/enm13a/enm13a15.alr.cwofrom": "108d83130072419f921690186e025002ea9e122eb5f68c4ef88e6ca6a0c6b3b0",
+  "data/patches/Assets/Data/Player/enm14a/enm14a15.alr.cwopatch": "a848fcc59f7c18a7db32afbb00a26073776e8b1a6437a31feb9b559124f66c33",
+  "data/patches/Assets/Data/Player/enm14a/enm14a15.alr.cwofrom": "534926a2359e34dd89dff240bb0a774dbdee88b3feceb0c7530ef75c8466b2f2",
+  "data/patches/Assets/Data/Player/enm15a/enm15a15.alr.cwopatch": "8f70d69485e42f85e7463b255f1ca3aff2815000481d4bc24b8e5fe16df3daa0",
+  "data/patches/Assets/Data/Player/enm15a/enm15a15.alr.cwofrom": "7b6fecc205009c41e6fbda60b62bfd1e436618293ad74b9b041d65ec2ec25b4d",
+  "data/patches/Assets/Data/Player/pc00a/pc00a15.alr.cwopatch": "669dca2ba32a6199acd431ff0d448ee58c5fb3858e930ef617458d103bb30f98",
+  "data/patches/Assets/Data/Player/pc00a/pc00a15.alr.cwofrom": "ca9b1ddb2bd8c021f749dc404c072adfc707a6af34abad1950ecfab50bf3d65a",
+  "data/patches/Assets/Data/Player/pc01a/pc01a15.alr.cwopatch": "4b96e16f0fa89834949bf8be72d62f2d072dd1e6e3fc2f1a9d32620a4fd5e2b6",
+  "data/patches/Assets/Data/Player/pc01a/pc01a15.alr.cwofrom": "938e32341212768a9f2276608f88945056ec23f7fbf8af331a86c38c9b6ecc11",
+  "data/patches/Assets/Data/Player/pc02a/pc02a15.alr.cwopatch": "0768d1d90c2fd409c3f5ab434a2f6883e9be8ab1095aaf873ea28975be19e5c8",
+  "data/patches/Assets/Data/Player/pc02a/pc02a15.alr.cwofrom": "ee4a8a144c72aace325edc33596c6057ffdf9e611cb62dea2ae747a25183070f",
+  "data/patches/Assets/Data/Player/pc03a/pc03a15.alr.cwopatch": "1a7a5a139e9e1770606ef04096a656c81a60dedf4776d225fbe18f8d50d9d0ba",
+  "data/patches/Assets/Data/Player/pc03a/pc03a15.alr.cwofrom": "c7a710e6609f545ef97033b68f1acf408f80224b9215796a577629bbc2384085",
+  "data/patches/Assets/Data/Player/pc04a/pc04a15.alr.cwopatch": "c60f7aa37901b3742a8862126a7c5ac248fa26c4f8187194718c84048327678e",
+  "data/patches/Assets/Data/Player/pc04a/pc04a15.alr.cwofrom": "332c6fca891350810d0333a86a686e8ae2111d8819bf1f77c86ecb645b20c4f3",
+  "data/patches/Assets/Data/Player/pc05a/pc05a15.alr.cwopatch": "4fa4bc881fb5d2656a1777224a265bd11f72f3558625af44b3e5e94b2162e8d6",
+  "data/patches/Assets/Data/Player/pc05a/pc05a15.alr.cwofrom": "57d5cb9a2ccd86b06aaf571adbc1b116dafcb7a6f1b4311c645cdc3b8111c8b1",
+  "data/patches/Assets/Data/Player/pc06a/pc06a15.alr.cwopatch": "8bc2dc30673eac19883fc38c062c917152b16d351857d4793b1fe8e28affa48e",
+  "data/patches/Assets/Data/Player/pc06a/pc06a15.alr.cwofrom": "06eb270a04d1fb194d89630937484f95ca97db982857e69473b4c9340a4bc45d",
+  "data/patches/Assets/Data/Player/pc07a/pc07a15.alr.cwopatch": "d5ebe8b199872c01e62f2ceb60d19029d65d9513afc6f29b91378972c9fafd54",
+  "data/patches/Assets/Data/Player/pc07a/pc07a15.alr.cwofrom": "448593ca5be94f21c77777b13ae268f357dd3be61234fa3bfbf11ae5472ef200",
+  "data/patches/Assets/Data/Player/pc08a/pc08a15.alr.cwopatch": "26b561577a6d490490218fa97dfd2af1b95e0b14e45506c2c65dfc26fceba9e9",
+  "data/patches/Assets/Data/Player/pc08a/pc08a15.alr.cwofrom": "fe5f2eb8038210f824b5b4534455b33b38dfefd48fd2959688741dc1fff9bfcf",
+  "data/patches/Assets/Data/Player/pc09a/pc09a15.alr.cwopatch": "5953dab24be70c86f92b4e93a7aadd9e344856096610ded3c87a3106e5b18ee0",
+  "data/patches/Assets/Data/Player/pc09a/pc09a15.alr.cwofrom": "c005eebf5e1e1449d183ffff2da42ec46ab9a07b2694b992eb5fe24eabb2c837",
+  "data/patches/Assets/Data/Player/pc10a/pc10a15.alr.cwopatch": "2ed2e59e37252db8cf58b121016bdae872f527616cef5f3e72146c1f87e9c846",
+  "data/patches/Assets/Data/Player/pc10a/pc10a15.alr.cwofrom": "325e7a807ccdef01321c1e3286097d85031ce470340b4c085ab6371ae643b7b3",
   "data/game/Assets/Data/Map/mx_list.txt": "338cfd6469affc88c2be12f96cc2906d4fa9551658906bf9f6fc807851961cfc",
   "data/game/Assets/Data/Menu/cwo_faces.dxt": "b29396a7ebd113df26add2e9b2adfcc9a747e9f65227a1e4d0b6b65ab53fa4b9",
   "data/game/Assets/Data/Menu/cwo_faces.txt": "3585a931af1e6d2084355f478b13a353da6eca4e61333ad9a334e756634bf47f",
@@ -1369,7 +1423,7 @@
   "uninstall_bfr.ps1": "fcfea6d1fb477435651b81046354341a33d08ce5e5817ec39fbcabeb6f06e094",
   "INSTALL BFR.bat": "0f85160b0393ab4e30b4f94c4fe67491c3e5cbda4654772a75dc48f4832981ab",
   "UNINSTALL BFR.bat": "b1846c559aafe8fda0c961354cec7dbf21e16d7698ed407c156d22cac3b1c45d",
-  "README.md": "fbc5dbf17ce7827017f50cd762563173d7d9ada26f8f18af4fe830b2efcb4b0b"
+  "README.md": "23f1fc16422a777a579b9e29f135cfdd8d044104cfae4206df8e9cc018a2c778"
  },
  "patches": [
   {
@@ -1423,7 +1477,7 @@
   {
    "file": "Assets/Data/Menu/mainmenu_en.ssb",
    "clean_sha256": "b9509b5d80a8a7205146c14d08d7532de005c25dbd2b13f3993d7438e660c297",
-   "result_sha256": "7e7d705407fc074cc7713199fdbdc6ec4418db48ce76cbe681d6070c86e56068",
+   "result_sha256": "af58074f8b46c83e051f288d9210ca47cd31a887149c48556f3c217e4a45a861",
    "our_bytes": 6120,
    "copied_from_your_file": 3346,
    "carries": "main menu: EDGAR'S DREAM, MOD LIST (1.43, build_modlist_menu.py) and the BFR MOD PACK line; 1.50.13 EDGAR'S DREAM is CREATE, MULTIPLAYER > Single Play, FEEDBACK and TO-DO LIST"
@@ -6222,6 +6276,276 @@
    "our_bytes": 184448,
    "copied_from_your_file": 0,
    "carries": "visual theme overgrown: Assets/Data/Player/pc00a/pc00a0.alr (1.50.77)"
+  },
+  {
+   "file": "Assets/Data/Player/enm00a/enm00a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm00a/enm00a0.alr"
+   ],
+   "result_sha256": "bfb9c995d44cb1f4886eea8095609bd415b5b9cd0a92d30c6abb492bd6b33d85",
+   "our_bytes": 540544,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm00a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm01a/enm01a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm01a/enm01a0.alr"
+   ],
+   "result_sha256": "7f998050878d1eb5eba90aea8b7a50506d77ba5defc095e3f78fea432ad5a52e",
+   "our_bytes": 193344,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm01a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm02a/enm02a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm02a/enm02a0.alr"
+   ],
+   "result_sha256": "70fa6caaae362ed2886944d679f2657692b55b2e2f84ebed858c188a61d723a3",
+   "our_bytes": 189440,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm02a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm03a/enm03a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm03a/enm03a0.alr"
+   ],
+   "result_sha256": "a8fb390ef8e425725fe4b7ff1d7fa833cde5aa4120e3ef471f93855a2beb1c37",
+   "our_bytes": 187072,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm03a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm04a/enm04a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm04a/enm04a0.alr"
+   ],
+   "result_sha256": "bf2eb991990d26c2cd0abea77a986a301341869c97dbec12c908376ee810c65d",
+   "our_bytes": 186432,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm04a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm05a/enm05a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm05a/enm05a0.alr"
+   ],
+   "result_sha256": "7afc75b4190ddbd7004a97890edc83309e5cb0dc0dd5565a982a90c7557da481",
+   "our_bytes": 189184,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm05a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm06a/enm06a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm06a/enm06a0.alr"
+   ],
+   "result_sha256": "4114846ef2dc513e2fa486e8498d75d5da016a0b6c8f3ea421e7e96413ec4a12",
+   "our_bytes": 195456,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm06a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm07a/enm07a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm07a/enm07a0.alr"
+   ],
+   "result_sha256": "6b1a5a5de9cfd345eaf5a94cefc974db81037dd981a6b4eb449d33c25a6ead77",
+   "our_bytes": 189440,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm07a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm08a/enm08a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm08a/enm08a0.alr"
+   ],
+   "result_sha256": "28c46415fe52e5ba0decb458afced4e2e42bffbe855ce650d3484d7b6ea840df",
+   "our_bytes": 199488,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm08a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm09a/enm09a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm09a/enm09a0.alr"
+   ],
+   "result_sha256": "0677b6f72d25146626507592526cd964f1f5357f8b0c13b051ea5d4a6412bee6",
+   "our_bytes": 193856,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm09a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm10a/enm10a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm10a/enm10a0.alr"
+   ],
+   "result_sha256": "eef10a41f0291377696a16bcce0804f3c592eb3a7adec3b4a2d8ba8aa0595bdb",
+   "our_bytes": 193216,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm10a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm11a/enm11a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm11a/enm11a0.alr"
+   ],
+   "result_sha256": "ae3a477244a882a726f64d0cf91e76eff0347020ec23a82ac4011ecaeef80f8c",
+   "our_bytes": 189760,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm11a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm12a/enm12a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm12a/enm12a0.alr"
+   ],
+   "result_sha256": "c287790ec42fab59c48bbf24b1ec58566b0aded79b1f439b8bb1e0b037026877",
+   "our_bytes": 207872,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm12a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm13a/enm13a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm13a/enm13a0.alr"
+   ],
+   "result_sha256": "984c048ea434b227029c8ba813ecb6bf062772c0e59dad80d5c522ba90962698",
+   "our_bytes": 195520,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm13a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm14a/enm14a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm14a/enm14a0.alr"
+   ],
+   "result_sha256": "878c263e1927ed9f6cf7cd203427a75b9ebec25ffa3f831148d9fc3f56854328",
+   "our_bytes": 191616,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm14a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/enm15a/enm15a15.alr",
+   "made_from": [
+    "Assets/Data/Player/enm15a/enm15a0.alr"
+   ],
+   "result_sha256": "dd13d0e825a631f0565d606f7c7be69f2430242ca2550dc9fa3ea0bb63c8d96d",
+   "our_bytes": 203328,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): enm15a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc00a/pc00a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc00a/pc00a0.alr"
+   ],
+   "result_sha256": "b661174365c40817884ca12ece8b9bc0c56777967a1aaf4ffcabed032e1c632c",
+   "our_bytes": 191552,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc00a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc01a/pc01a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc01a/pc01a0.alr"
+   ],
+   "result_sha256": "f8dc7a1f56cb57518dc48e474f792acdb6365ed5c6f0fd9a3837fbb0e0512722",
+   "our_bytes": 206464,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc01a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc02a/pc02a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc02a/pc02a0.alr"
+   ],
+   "result_sha256": "ab1c0b6baaf5b7d600788e3e4b2b3d8906bd948aca662f8b998adc98f3a7e97e",
+   "our_bytes": 190272,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc02a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc03a/pc03a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc03a/pc03a0.alr"
+   ],
+   "result_sha256": "ab7c8c1b27579dba97aa85012aa01afaf46cd796ff17816136cdee80921fd4c5",
+   "our_bytes": 189696,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc03a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc04a/pc04a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc04a/pc04a0.alr"
+   ],
+   "result_sha256": "46f5222136181b6e2f01f5ca5f60bbc0cd60685a33065a2c9ddfb52d0c07c53e",
+   "our_bytes": 191296,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc04a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc05a/pc05a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc05a/pc05a0.alr"
+   ],
+   "result_sha256": "8e3d4a880929a33dc2b5b4d911c9229b79ee2286b005131a4297f4a18f1bdfa4",
+   "our_bytes": 195200,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc05a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc06a/pc06a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc06a/pc06a0.alr"
+   ],
+   "result_sha256": "7a959bcd6181bd6b90668e1d35fddf211bf7ccf747446f2fb60f17943fe6e90c",
+   "our_bytes": 195200,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc06a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc07a/pc07a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc07a/pc07a0.alr"
+   ],
+   "result_sha256": "ad097fde32fd984a8070da54825bd37c7fcd0e26cacbb7f7cfba8359c6654448",
+   "our_bytes": 199104,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc07a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc08a/pc08a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc08a/pc08a0.alr"
+   ],
+   "result_sha256": "4abc3eaf56087b5ce80fd0eeb4b1b6e8397c4458205cdd6adbc4a8494040ca50",
+   "our_bytes": 189440,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc08a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc09a/pc09a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc09a/pc09a0.alr"
+   ],
+   "result_sha256": "0044fdffaf39267289dae6d5aa639d99b5677a4d7449705ac4c424900a6c9085",
+   "our_bytes": 193792,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc09a (1.50.93)"
+  },
+  {
+   "file": "Assets/Data/Player/pc10a/pc10a15.alr",
+   "made_from": [
+    "Assets/Data/Player/pc10a/pc10a0.alr"
+   ],
+   "result_sha256": "85722e201b991a6d7f1a20b55fab2e45c5d583f9348709031e7f7a3b7d5b8573",
+   "our_bytes": 195648,
+   "copied_from_your_file": 0,
+   "carries": "outfit 16 Demented (broken statue): pc10a (1.50.93)"
   },
   {
    "file": "_data/preview_outfit.alr",

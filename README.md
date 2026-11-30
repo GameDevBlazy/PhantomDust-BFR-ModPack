@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.92
+# BFR mod pack 1.50.93
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -136,11 +136,13 @@ sessions (every player in the match needs this same pack); "offline" = split scr
 - **15 outfits** *(added 2026-11-02, BFR 1.42.5)* for every playable and enemy fighter: the 5th is the OG outfit, then Neon Circuit, Royal Gold, Angelic,
   Street, Field Ops, Inferno, Frostbite, Hazard, Galaxy, Two-Tone Tide, Crimson Shadow (built from your own game files the
   first time one is picked); Edgar's outfit 6 as the pack's author saved it.
+- **COLOR 16 Demented** for every fighter: a broken stone statue (no head, a lost arm or leg, mixed per fighter; monsters
+  lose broken chunks), made from your own game files at the first start.
 - **Create an Outfit** *(added 2026-11-02, BFR 1.42.3)* (CREATE, offline): a turning preview, color and skin sliders, an Aura color per outfit, outfit
   effects (a skill's flames, ice, thunder, psychic or vibration on the body: place, size, speed, when it shows), Save into
   any of the 15 slots, an outfit stock of up to 50 per character.
 - **Character selects** *(added 2026-11-02, BFR 1.43.0)* (split screen and Xbox Live, display only): new faces for every player, monster portraits on X, the
-  portrait follows the outfit highlighted in COLORS (COLOR 1-15, opened in the left black bar). The NPC cell (split screen)
+  portrait follows the outfit highlighted in COLORS (COLOR 1-16, opened in the left black bar; COLOR 16 shows the fighter's usual portrait). The NPC cell (split screen)
   and COMING SOON on the monster page are decoration and cannot be highlighted.
 - Mission select: the new character portraits.
 - Freia and Gyne: a slightly fuller bust on every outfit (CwoBodyShape.txt).
@@ -257,6 +259,8 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.93**: NEW - COLOR 16 "Demented" for every player and monster: a broken, storm-worn stone statue of the fighter (no head,
+  a lost arm or leg, or broken chunks off a monster; mixed per fighter), made from your own game files at the first start.
 - **1.50.92**: FIXES - 3 vs 3: fighters 5 and 6's panels no longer stay up after the match (the result screen) or in later
   matches; HUD preset 7 Arena Top uses the game's own HUD colours and life bar colours; Effect Lab: the MOTIONS list plays a
   motion once at the game's own pace (it was restarted every frame and looked broken); the split-screen lobby's Change Game

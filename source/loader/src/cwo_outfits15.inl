@@ -97,7 +97,16 @@ static void of_ensure(LPCWSTR f, const char *stem, int k) {       // the game is
     g_of_built++;
     logf("outfits: %s%d.alr built (%s, %zu bytes, %llu ms)", stem, k, of_has_og(stem) && k == 4 ? "OG" : "design", out.size(), GetTickCount64() - t0);
 }
-static void of_counts_step() {                                   // every second: the fighters' colour count 15
+// v5.229 outfit 16 "Demented" (owner 2026-11-30): the file <stem>15.alr is built offline
+// (13_Independent_Research_Tools/demented_outfit.py) and installed in the loader's game folder; a fighter whose file is
+// there gets a 16th COLORS row; never built here (of_parse stops at 14). v5.229.1 (owner 2026-11-30): both editions - the BFR pack carries the files as patches against the player's own <stem>0.alr.
+static bool of_has16(const char *stem) {
+    wchar_t p[MAX_PATH];
+    swprintf_s(p, L"%sAssets\\Data\\Player\\%S\\%S15.alr", g_over[0] ? g_over : g_install, stem, stem);
+    if (!g_real_gfa) g_real_gfa = GetFileAttributesW;
+    return g_real_gfa(p) != INVALID_FILE_ATTRIBUTES;
+}
+static void of_counts_step() {                                   // every second: the fighters' colour count 15 (16 with Demented)
     static ULONGLONG next;
     ULONGLONG now = GetTickCount64();
     if (now < next) return;
@@ -114,7 +123,14 @@ static void of_counts_step() {                                   // every second
             const char *stem = b + pool + *(int *)rec;
             bool fighter = (!_strnicmp(stem, "pc", 2) && strlen(stem) == 5) || (!_strnicmp(stem, "enm", 3) && strlen(stem) == 6);
             short *cnt = (short *)(rec + 0x3A);
-            if (fighter && *cnt >= 1 && *cnt < 15) { *cnt = 15; changed++; }
+            static signed char want[27];                         // 0 = not looked up yet
+            static ULONGLONG relook;                             // a fighter at 15 is looked at again every 5 s (the BFR files
+            if (r == 0 && now >= relook) {                       // are made from their patches after the game has started)
+                relook = now + 5000;
+                for (int q = 0; q < 27; q++) if (want[q] == 15) want[q] = 0;
+            }
+            if (fighter && !want[r]) want[r] = of_has16(stem) ? 16 : 15;
+            if (fighter && *cnt >= 1 && *cnt < want[r]) { *cnt = want[r]; changed++; }
         }
         if (changed) InterlockedExchange(&g_of_recount, 1);
         if (changed) logf("outfits: %d fighters have 15 outfits (the 5th = OG where the game has one, then the themes)", changed);
