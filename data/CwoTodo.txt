@@ -4,3 +4,4 @@ Planned|Revives per round as a setting for online Survival|Murder
 Planned|Maps you make in CREATE playable in split screen and Single Play|
 In progress|The Underground (stage 30) rebuilt with every campaign district|
 Planned|More stage remakes and new maps|
+Planned|No Safe Ground: an environment skill that lets every attack hit knocked-down and airborne fighters|

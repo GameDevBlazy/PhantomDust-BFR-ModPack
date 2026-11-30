@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.89
+# BFR mod pack 1.50.90
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -252,6 +252,10 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.90**: the community's skill ideas are credited in MOD LIST > COMMUNITY SHOUT-OUT: Gamegod1985 - the thrown body (from
+  Vacuum Bullet, in Psycho Hurl: a hit fighter becomes debris that knocks down whoever it touches until they get up); Sharky -
+  Psycho Hurl (throw one fighter at another and hurt both) and thrown objects that hurt by their weight; Kanye - Body Pull (bring
+  your downed teammate to your side to revive them). TO-DO LIST: No Safe Ground (planned).
 - **1.50.89**: FIXES after the stream - the standing Guard is gone from the test stages (it was added to One-on-One matches
   without a deck: the Feature Lab / Skill Lab crash, and the third fighter of the next Tag Team / Battle Royale match was pulled
   to its spot); MAP TEST is now a three-fighter game type (the Guard is a real fighter with his own deck; GUARD tiles bring him).
@@ -592,9 +596,9 @@ and saved Create a Stage maps) stay offline.
   the independent-loader rules the loader is built under.
 - Testers and bug reporters - thank you (the same list as MOD LIST > COMMUNITY SHOUT-OUT in the game):
   - **Murder**: First to 5 KOs and Most KOs, downed partners kept marked, revives per round.
-  - **Sharky**: Teammate lock-on you can switch on and off in the lobby; a fuller bust for the female characters Freia and Gyne.
-  - **Kanye**: Helped test the mods before the official launch; Revive Mend and Body Pull, the revive support skills.
-  - **Gamegod1985**: The Forge idea: move spawns and add cover.
+  - **Sharky**: Teammate lock-on you can switch on and off in the lobby; a fuller bust for Freia and Gyne; Psycho Hurl - throw one fighter at another and hurt both, and thrown objects that hurt by their weight.
+  - **Kanye**: Helped test the mods before the official launch; Revive Mend, and Body Pull - bring your downed teammate to your side so you can revive them.
+  - **Gamegod1985**: The Forge idea: move spawns and add cover; the thrown body (from Vacuum Bullet, in Psycho Hurl) - a hit fighter becomes debris that knocks down whoever it touches until they get up.
   - **Ebony Scarface, Murder Mastodon, Doomsday, Kanye**: Helped test and rebalance the BFR mod pack.
   - **Phantom Dust LFG VET**: Thank you to the Facebook Messenger group for testing the mods.
 - Phantom Dust belongs to Microsoft. This pack contains none of the game's files; you need your own copy of the game.
