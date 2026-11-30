@@ -76,6 +76,32 @@ struct SpxDrop { bool on; int place; float x, y, z; ULONGLONG t0; unsigned h; __
 // +0x8A x 0.0926 (DAT_1402f7cd8) = 1.39 units a frame (30 frames a second) - about 0.72 s, upright (the caster's matrix).
 // Before: part 1 (the projectile track, groups 2 / 3) turned point-down, 120 / 300 units over 0.7 / 1 s - never drawn moving.
 static const int SPX_MAXDROPS = 48, SPX_DROPS = 6, SPX_FALL_SKILL = 104, SPX_FALL_PART = 5;
+// v5.215 (owner 2026-11-29): a stage hazard plays its skill's own sounds. Game facts
+// (Ghidra pass 065, MODLOG 2026-10-27): skill record +0x22 / +0x24 / +0x26 = launch / flight / hit sound; FUN_14026ed60(_, id, place)
+// plays one (id > 10000 = bank 4, else bank 0; FUN_140276330), with no place given it is not placed.
+typedef INT64(__fastcall *PFN_SKILL_SOUND)(void *, ULONG_PTR, void *);
+static const ULONG_PTR RVA_SKILL_SOUND = 0x26ed60;
+// v5.216.2 (owner 2026-11-29): the sound is not placed, so it is played only when a player is within SPX_HEAR (25 m) of the hazard.
+static const float SPX_HEAR = 250.0f;
+static bool spx_heard(float x, float y, float z) {
+    __try {
+        for (int p = 0; p < 4; p++) {
+            ULONG_PTR r = ed_player(p);
+            if (!r || !*(int *)(r + 0x20)) continue;
+            const float *pos = (const float *)(r + ACTOR_POS);
+            float dx = pos[0] - x, dy = pos[1] - y, dz = pos[2] - z;
+            if (dx * dx + dy * dy + dz * dz <= SPX_HEAR * SPX_HEAR) return true;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return false;
+}
+static void spx_sound(const FxGame &g, int skill, int off, float x, float y, float z) {
+    if (g_fx_test || !g.skills || skill <= 0 || !spx_heard(x, y, z)) return;
+    __try {
+        int id = *(short *)(g.skills + off + (ULONG_PTR)skill * 0x90);
+        if (id > 0) ((PFN_SKILL_SOUND)(g_base + RVA_SKILL_SOUND))(NULL, (ULONG_PTR)id, NULL);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
 static const float SPX_FALL_SCALE = 1.0f, SPX_BURST_SCALE = 0.35f;
 static const float SPX_FALL_H = 30.0f, SPX_FALL_T = 30.0f / (15.0f * 0.0926f * 30.0f), SPX_HIT_R = 28.0f;
 static SpxDrop g_spx_drop[SPX_MAXDROPS];
@@ -267,6 +293,7 @@ static void spx_damage(FxGame &g, LONG k) {                       // v5.141 stri
             static const int BLAST[2] = {0, 3};
             float *pb = spx_keep(mb);                             // v5.179.4 lives as long as the blast
             for (int bi = 0; bi < 2 && req > 0; bi++) { unsigned hb = g.start(g.mgr, spx_owner(g), req, BLAST[bi], pb, 0); if (hb != FX_NONE) sfx_pin(g, hb, pb); }
+            spx_sound(g, s.skill, 0x26, s.x, s.y, s.z);           // v5.215 the mine's own blast sound
             if (fx_alive(g, s.h)) g.stop(s.h);
         } __except (EXCEPTION_EXECUTE_HANDLER) {}
         s.h = FX_NONE;
@@ -304,7 +331,7 @@ static void spx_damage(FxGame &g, LONG k) {                       // v5.141 stri
             float m[16] = {sc, 0, 0, 0,   0, sc, 0, 0,   0, 0, sc, 0,   dr.x, dr.y + fall, dr.z, 1};   // v5.179.6 upright, as the game's drop
             memcpy(dr.m, m, 64);                                  // v5.179.4 the drop's own matrix
             if (t < SPX_FALL_T) {
-                if (freq > 0 && (dr.h == FX_NONE || !fx_alive(g, dr.h))) { dr.h = g.start(g.mgr, spx_owner(g), freq, SPX_FALL_PART, dr.m, 0); }   // v5.179.6 plays once (track 5 does not loop)
+                if (freq > 0 && (dr.h == FX_NONE || !fx_alive(g, dr.h))) { dr.h = g.start(g.mgr, spx_owner(g), freq, SPX_FALL_PART, dr.m, 0); if (t < 0.05f) spx_sound(g, SPX_FALL_SKILL, 0x22, dr.x, dr.y, dr.z); }   // v5.179.6 plays once (track 5 does not loop)
                 if (dr.h != FX_NONE) { g.move(dr.h, dr.m); sfx_pin(g, dr.h, dr.m); }
                 continue;
             }
@@ -312,6 +339,7 @@ static void spx_damage(FxGame &g, LONG k) {                       // v5.141 stri
             dr.h = FX_NONE; dr.on = false;
             float mb[16] = {SPX_BURST_SCALE, 0, 0, 0,   0, SPX_BURST_SCALE, 0, 0,   0, 0, SPX_BURST_SCALE, 0,   dr.x, dr.y, dr.z, 1};
             if (req > 0) { float *pb = spx_keep(mb); unsigned hb = g.start(g.mgr, spx_owner(g), req, 0, pb, 0); if (hb != FX_NONE) sfx_pin(g, hb, pb); }   // the landing burst
+            spx_sound(g, s.skill, 0x26, dr.x, dr.y, dr.z);        // v5.215 its landing sound
         } __except (EXCEPTION_EXECUTE_HANDLER) { dr.on = false; continue; }
         for (int p = 0; p < nf; p++) {
             __try {

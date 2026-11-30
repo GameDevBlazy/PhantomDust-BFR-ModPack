@@ -36,7 +36,7 @@ using ABI::Windows::Gaming::Input::IGamepad;
 using ABI::Windows::Gaming::Input::IGamepadStatics;
 using ABI::Windows::Gaming::Input::GamepadVibration;
 
-#define CWO_VERSION "5.204.2"
+#define CWO_VERSION "5.224.5"
 
 static const ULONG_PTR RVA_ACTORS = 0x4bc9d8;
 static const ULONG_PTR RVA_STAGE = 0x3e0304;
@@ -91,6 +91,7 @@ static ULONGLONG g_sh_drawn;                                // v5.7 last time th
 static volatile LONG g_card_id; static volatile LONG g_card_x, g_card_y;   // v5.8 the Skill Creator's card: the game's own (cwo_sixhud.inl)
 static volatile ULONGLONG g_card_want, g_card_drawn;
 static ULONG_PTR cwo_gaddr(ULONG_PTR rva);                  // v5.1 a game store wherever it is now (cwo_sixf2.inl)
+static int ah_top_free();                                    // cwo_arenahud.inl v5.222
 static char *cwo_caps(ULONG_PTR off);                       // v5.1 a capsule-table field by its old offset
 // v5.0 (owner): how the match was started, *0x1404bca04 (Ghidra batch_065:
 // 1 Single Play / offline Multiplayer (FUN_140192a50, FUN_1401d0900), 2-3 online (FUN_140187710), 5 a story mission from
@@ -828,11 +829,12 @@ static void draw_panel() {
     // top centre, between the two players' HUDs, on a see-through dark box made of large Shift-JIS 'Ã¢â€“Â ' (0x81A1)
     // glyphs from the same debug font, overlapped so no gaps show
     const int BOX_X = 124, BOX_W = 392, LINE = 16, PAD = 6;
+    const int TOP = 2 + ah_top_free();                            // v5.222 below the Arena Top HUD's panels
     int lines = full ? 7 : 1;
     int box_h = lines * LINE + 2 * PAD;
-    game_box(BOX_X, 2, BOX_W, box_h, BOX_GREY);                 // v5.36 the game's see-through rectangle (was solid glyphs)
+    game_box(BOX_X, TOP, BOX_W, box_h, BOX_GREY);               // v5.36 the game's see-through rectangle (was solid glyphs)
     *space = 0; *gap = 2; *fh = 14; *fw = 7;
-    int x = BOX_X + 8, y = 2 + PAD;
+    int x = BOX_X + 8, y = TOP + PAD;
     if (full && g_page == 1) {
         set_rgba(rgba, 0xFFFFD040);
         text(x, y, "EDGAR'S DREAM - stage packs   (R-stick: next)");
@@ -1080,8 +1082,23 @@ static PFN_HUD_DRAW o_hud_draw;
 // fresh every frame it draws one; the HUD is back 250 ms after the menu closes)
 static volatile ULONGLONG g_menu_hud_until;
 static void cwo_card_draw();                                // cwo_sixhud.inl: the game's skill card keeps showing
+// v5.210 (owner 2026-11-26): the pause menu's
+// HUD row (op 130 / 131, build_pause_hud.py): 0 = shown, 1 = player 2's HUD off, 2 = all off. Player 2 off skips the second
+// HUD draw of a frame - only when the game draws the HUD more than once a frame (split screen); the draws per frame are
+// logged once per match so the in-game test shows which it is.
+static volatile LONG g_ph_mode;                              // pause menu HUD mode
+static volatile LONG g_ph_calls, g_ph_seen_max;
+static void ph_hud_frame() {                                 // game thread, once per drawn frame (zn_step's frame list)
+    LONG c = InterlockedExchange(&g_ph_calls, 0);
+    if (c > g_ph_seen_max) { g_ph_seen_max = c; logf("pause HUD: the game drew the HUD %ld time(s) in one frame", c); }
+}
 static void __fastcall hud_draw(void *self) {
-    if ((g_hide_hud || GetTickCount64() < g_menu_hud_until) && g_in_match && self) {
+    LONG nth = InterlockedIncrement(&g_ph_calls);
+    // v5.214.2 (owner 2026-11-29): HUD off = the game's HUD draw does not run at all (the 'not ready' draw
+    // left the bars, and the loader's skill card was drawn over it)
+    if (g_in_match && self && g_ph_mode == 2) return;
+    bool skip = g_in_match && self && (g_ph_mode == 2 || (g_ph_mode == 1 && nth >= 2));
+    if (((g_hide_hud || GetTickCount64() < g_menu_hud_until) && g_in_match && self) || skip) {
         int *ready = (int *)((char *)self + HUD_READY);
         int keep = *ready;
         *ready = 0;
@@ -1406,6 +1423,7 @@ static int cpu_level_pick();
 #include "cwo_school6.inl"                               // v5.159 the Illusion school = school 6 (marks, aura)
 #include "cwo_schoolcheck.inl"                           // v5.164 Edit Arsenal's school limit counts the Illusion school
 #include "cwo_hudface.inl"                               // v5.67 HUD faces
+#include "cwo_arenahud.inl"                              // v5.222 HUD preset 7 Arena Top (six panels along the top)
 #include "cwo_selout.inl"                                // v5.77 select portraits follow the highlighted outfit
 #include "cwo_lobstrip.inl"                              // v5.91 lobby face strips per outfit
 #include "cwo_splitnames.inl"                            // v5.92 split screen: the other fighters' names
@@ -1426,6 +1444,19 @@ static int cpu_level_pick();
 #include "cwo_redmoon.inl"                               // v5.188.23 the Red Moon skill (BFR 434)
 #include "cwo_fxsize.inl"                                // v5.148.1 effect size per skill (CwoFxSize.txt)
 #include "cwo_lowgrav.inl"                               // v5.121 low gravity stages (Driftstone Sanctum)
+#include "cwo_zones.inl"                                 // v5.208 stage zones (shallow water, coloured emitters)
+#include "cwo_floatobj.inl"                              // v5.206 floating / bobbing stage objects (underwater stage)
+#include "cwo_movers.inl"                                // v5.209 moving stage objects (box on a path, the train)
+#include "cwo_mapswitch.inl"                             // v5.211 change map now (pause menu, Map Test)
+#include "cwo_p2hud.inl"                                 // v5.212 PLAYER 2 OFF: skip split screen pass 1 of the HUD panels
+#include "cwo_reform.inl"                                // v5.213 reforming breakables (CwoReform.txt)
+#include "cwo_outline.inl"                               // v5.213 skill-effect outlines on objects / fighters (CwoOutline.txt)
+#include "cwo_slowshot.inl"                              // v5.213 slow-shot boxes (CwoStageZones.txt kind slowshot)
+#include "cwo_stagecap.inl"                              // v5.213 stage capsules outside the arsenal (CwoStageCapsules.txt)
+#include "cwo_debrisbody.inl"                            // v5.214 thrown body: a hit fighter knocks down whoever it reaches (CwoThrownBody.txt)
+#include "cwo_minimap.inl"                               // v5.218 minimap in the corner (CwoMinimap.txt)
+#include "cwo_skilllab.inl"                              // v5.219 the Skill Lab: school rooms with a skill dial (CwoSkillLab.txt)
+#include "cwo_skyswap.inl"                               // v5.214 sky squares: the square you stand on picks the sky (CwoSkySwap.txt)
 #include "cwo_trainrec.inl"                              // v5.188.51 Train a CPU part 1: record a match (CwoTrainRecord.txt)
 #include "cwo_trainplay.inl"                             // v5.188.52 Train a CPU part 2: replay as a CPU (CwoTrainPlay.txt)
 #include "cwo_dreamprobe.inl"                            // v5.123 Edgar's Dream CREATE editor: input probe
@@ -1446,6 +1477,7 @@ static int cpu_level_pick();
 #include "cwo_draft.inl"                                // v5.25 Draft Arsenal
 #include "cwo_stageview.inl"                             // v5.28 the stage behind the level list
 #include "cwo_catalog.inl"                               // v5.184.2 the stage catalog after a late start
+#include "cwo_debuglist.inl"                             // v5.207 our stage packs in the debug Single Play stage list
 #include "cwo_cputype1.inl"                              // v5.185.0 CPUs think in Single Play (type-1 matches)
 #include "cwo_madeguard.inl"                             // v5.186.0 skills you made: Aura Particles online
 #include "cwo_stagelist.inl"                             // v5.43 the Map Slot 7 packs as stage-list rows
@@ -1528,6 +1560,19 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         ofx_live();                                              // v5.79 the effect editor's rows
         rm_step();                                               // v5.81 Realistic Mode
         lg_step();                                               // v5.121 low gravity stages
+        zn_step();                                               // v5.208 stage zones
+        ph_hud_frame();                                          // v5.210 pause menu HUD row
+        fl_step();                                               // v5.206 floating stage objects
+        mv_step();                                               // v5.209 moving stage objects
+        rf_step();                                               // v5.213 reforming breakables
+        stc_step();                                              // v5.213 stage capsules
+        tb_step();                                               // v5.214 thrown bodies
+        mv_dummy_place();                                        // v5.215 a dummy Guard goes to its room (CwoDummy.txt X Z)
+        mv_teleport_step();                                      // v5.216 teleport pads (CwoStageZones.txt kind teleport)
+        sl_step();                                               // v5.219 the Skill Lab tiles
+        sky_step();                                              // v5.214 sky squares
+        ms_step();                                               // v5.211 change map now
+        dbg_list_step();                                         // v5.207 debug stage list rows
         tr_step();                                               // v5.188.51 Train a CPU: record (offline, read only)
         tp_step();                                               // v5.188.52 Train a CPU: replay (offline)
         dp_frame();                                              // v5.123 Dream input probe
@@ -1542,6 +1587,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         dg_step();                                               // v5.103 a glow on downed fighters
         sv_step();                                               // v5.187.0 spawn view (CwoSpawnView.txt)
         spx_step();                                              // v5.139 stage effects
+        ol_step();                                               // v5.213 outlines
         fz_step();                                               // v5.148.1 effect size per skill
         rt_step();                                               // v5.148.9 map rating window
         gt_maptest_step();                                       // v5.145 Map Test
@@ -1549,7 +1595,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         dp_draw();                                               // v5.123.3 the Dream probe draws in every session (CREATE is its own full-screen session)
         if (g_forge_session && (!(g_dp_on && g_ui_state == 1) || g_fmenu)) forge_draw();   // v5.127 an open pad menu shows in the viewport   // v5.124.1 the CREATE screen replaces the old creator panel
         else if (g_cc_prev == 2 || g_co_prev == 2) cc_prev_draw();
-        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
+        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); mm_draw(); ah_draw(); sl_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedExchange(&g_ready, 0);                      // never touch the game's text again this session
     }
@@ -2784,6 +2830,12 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID) {
             splitobj_install();                                // v5.119 pack stages keep crumble props in split screen
             sndguard_install();                                // v5.186.2 no crash on a fighter without a sound bank
             fu_install();                                      // v5.17 Skill Fuser: the skill move start calls the loader
+            p2_install();                                      // v5.212 PLAYER 2 OFF (pause menu HUD row)
+            rf_install();                                      // v5.213 reforming breakables: the break's piece hand-over
+            mv_upd_install();                                  // v5.213 riding moving pieces: moves applied in the fighter update
+            ss_install();                                      // v5.213 slow-shot boxes: skill-object updates through the loader
+            tb_install();                                      // v5.214 thrown body: the on-hit call through the loader
+            sky_install();                                     // v5.214 sky squares: the sky draw through the loader
             mu_install();                                      // v5.23 Stage Music: natives 1.16 / 1.18
             arg_install();                                     // v5.28 arsenal guard: the arsenal check calls the loader first
             dk_install();                                      // v5.112 downed fighters keep their own aura

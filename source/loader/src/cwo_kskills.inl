@@ -65,6 +65,12 @@ static int ks_mend(ULONG_PTR *act, int n, int me) {
     return fixed;
 }
 
+static void mv_place_fighter(int f, const float *p);              // cwo_movers.inl (included later)
+static bool mv_take_place(int f, float *p);                       // the self-test reads (and clears) the queued place
+// v5.218.8 (owner 2026-11-29): never seen in a match before. Two fixes: the body was written from the
+// drawing path, where the game's own update / the 60 fps restore put it back (the 2026-11-29 carry lesson) - it is now SET inside the
+// body's own update (mv_place_fighter); and with no downed team-mate (free for all, the Feature Lab) the nearest downed fighter of any
+// team comes instead.
 static int ks_pull(ULONG_PTR *act, int n, int me) {
     ULONG_PTR c = act[me];
     const float *pc = (const float *)(c + ACTOR_POS);
@@ -77,12 +83,19 @@ static int ks_pull(ULONG_PTR *act, int n, int me) {
         float dx = pb[0] - pc[0], dy = pb[1] - pc[1], dz = pb[2] - pc[2], d = dx * dx + dy * dy + dz * dz;
         if (d < bd) { bd = d; best = j; }
     }
+    if (best < 0) {                                              // nobody of the team down: any downed fighter
+        for (int j = 0; j < n; j++) {
+            ULONG_PTR b = act[j];
+            if (j == me || !b || !*(int *)(b + 0x20) || *(int *)(b + 0x24) != 0) continue;
+            const float *pb = (const float *)(b + ACTOR_POS);
+            float dx = pb[0] - pc[0], dy = pb[1] - pc[1], dz = pb[2] - pc[2], d = dx * dx + dy * dy + dz * dz;
+            if (d < bd) { bd = d; best = j; }
+        }
+    }
     if (best < 0) return -1;
     float yaw = (float)*(int *)(c + 0x12E68) / 5215.18896f + 1.5708f;
-    float *pb = (float *)(act[best] + ACTOR_POS);
     float np[3] = {pc[0] + sinf(yaw) * 12.0f, pc[1], pc[2] + cosf(yaw) * 12.0f};
-    memcpy(pb, np, 12);
-    memcpy(pb + 3, np, 12);                                        // +0x12E4C previous position: a clean move
+    mv_place_fighter(best, np);                                    // set inside its own update (place + previous place)
     return best;
 }
 
@@ -112,8 +125,8 @@ static void ks_step(bool in_match) {                              // CwoOverlayF
                         if (i == 0) set_status(f ? "REVIVE MEND: full life restored" : "REVIVE MEND: +5 life");
                     } else {
                         int j = ks_pull(act, n, i);
-                        logf("Body Pull: fighter %d pulled %s", i + 1, j >= 0 ? "a downed team-mate" : "nobody (no downed team-mate in reach)");
-                        if (i == 0) set_status(j >= 0 ? "BODY PULL: your team-mate is beside you - revive them" : "BODY PULL: no downed team-mate in reach");
+                        logf("Body Pull: fighter %d pulled %s%d", i + 1, j >= 0 ? "the downed fighter " : "nobody (no downed fighter in 60 m)", j + 1);
+                        if (i == 0) set_status(j >= 0 ? "BODY PULL: the downed fighter is beside you" : "BODY PULL: no downed fighter in reach");
                     }
                 }
                 g_ks_last[i][k] = on;
@@ -138,8 +151,8 @@ static int ks_self_test() {                                       // stand-in fi
     bool heal = ks_mend(act, 4, 0) == 0 && *(int *)(f[0] + 0x4C) == 17;
     *(int *)(f[1] + 0x24) = 0; ((float *)(f[1] + ACTOR_POS))[0] = 300.0f;   // team-mate down far away
     *(int *)(f[0] + 0x12E68) = 0;
-    bool pull = ks_pull(act, 4, 0) == 1 && fabsf(((float *)(f[1] + ACTOR_POS))[0] - 12.0f) < 0.5f &&
-                fabsf(((float *)(f[1] + ACTOR_POS + 12))[0] - 12.0f) < 0.5f;
+    float q[3] = {0, 0, 0};
+    bool pull = ks_pull(act, 4, 0) == 1 && mv_take_place(1, q) && fabsf(q[0] - 12.0f) < 0.5f;   // v5.218.8 the place is queued
     *(int *)(f[1] + 0x24) = 1;
     bool none = ks_pull(act, 4, 0) == -1;
     memset(g_ks_cap0, 0, sizeof(g_ks_cap0));

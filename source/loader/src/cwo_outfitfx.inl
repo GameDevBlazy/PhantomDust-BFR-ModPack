@@ -37,6 +37,9 @@ static OfxPreset ofx_ps(int p) {
     if (p > OFX_SKILL0 && p < OFX_SKILL0 + 1000) return {"a deck skill's effect", p - OFX_SKILL0, 1, 14, "hcdrlfg"};
     return OFX_PRESETS[p >= 0 && p < OFX_N ? p : 0];
 }
+static int ol_zone_skill(ULONG_PTR fighter);                   // cwo_outline.inl v5.214.5
+static int sl_wear_skill(ULONG_PTR fighter);                   // cwo_skilllab.inl v5.220 the Aura room's worn skill
+static void sl_aura_apply(DWORD *rgb8);                        // cwo_skilllab.inl v5.220 the Aura room's colours
 struct OfxEntry { char stem[8]; int outfit, preset, mode, dx, dy, dz, size, speed, shows, aura; };   // v5.93 aura: the outfit's aura hue (-1 the school's)   // v5.82 shows: 0 always, 1 aura 10, 2 grows   // v5.79 placement, offsets, size %, speed %
 static OfxEntry g_ofx[256];
 static int g_ofx_n;
@@ -208,6 +211,12 @@ static void ofx_step() {                                          // CwoOverlayF
             if (en && !prev) { ULONG_PTR bd = *(ULONG_PTR *)(cwo_gaddr(0x4bc608) + 8 * (ULONG_PTR)p); if (bd) aura = *(int *)(bd + 0x18); }
             if (prev) aura = 10;                                      // the preview shows it as at full aura
             if (en && en->shows == 1 && aura < 10) en = NULL;
+            // v5.214.5 (owner 2026-11-29, Feature Lab outline pad: effects should "stick to the character if they walk in the area"):
+            // a fighter on an outline pad wears that skill's effect over the whole body, the Create an Outfit way
+            static OfxEntry s_zone_en;
+            int zsk = prev ? 0 : ol_zone_skill(a);
+            if (!zsk && !prev) zsk = sl_wear_skill(a);
+            if (zsk > 0) { memset(&s_zone_en, 0, sizeof(s_zone_en)); s_zone_en.preset = OFX_SKILL0 + zsk; s_zone_en.size = 100; s_zone_en.speed = 100; s_zone_en.aura = -1; en = &s_zone_en; }
             int preset = en ? en->preset : 0, key = en ? en->preset + 100 * en->mode : -1;
             if (key != g_ofx_live[p] && g_ofx_live[p] >= 0) ofx_stop_fighter(g, p);
             if (preset <= 0) continue;
@@ -257,7 +266,13 @@ static void ofx_step() {                                          // CwoOverlayF
             g.turn(F, (unsigned)(*(int *)(a + ACTOR_FACING) + 0x4000));
             float off[3];
             for (int j = 0; j < 3; j++) off[j] = en->dx * 0.5f * F[j] + en->dy * 0.5f * F[4 + j] + en->dz * 0.5f * F[8 + j];
-            const char *pts = en->mode ? "c" : ps.points;
+            // v5.224.3 (owner 2026-11-29; his log: every WEAR started part 1 = the flying projectile / the slash):
+            // a worn skill (WEAR, outline pads) now plays the skill's OWN part first - part 0, the effect the skill shows on the fighter while
+            // it is used (the sword with its feathers, the hand glow), whose pieces hang on the fighter's own joints (AURA_FX_2026-10-24 s2-3:
+            // nodes with a joint hash take the owner's joint) - then the held part 4, and only then the projectile / hit; one instance at the
+            // chest (the joint pieces place themselves; seven copies would stack on the same hand)
+            bool worn = en == &s_zone_en;
+            const char *pts = (en->mode || worn) ? "c" : ps.points;
             int dup = en->size >= 200 ? 3 : en->size > 150 ? 2 : 1;
             float spread = (en->size - 100) * 0.03f;                  // PD units (a fighter is about 34 tall)
             static const float DUP_DIR[3][2] = {{0, 0}, {1, 0.6f}, {-1, 0.6f}};
@@ -283,16 +298,21 @@ static void ofx_step() {                                          // CwoOverlayF
                     continue;
                 }
                 if (in.fail > (prev ? 600 : 120)) continue;
-                unsigned h = g.start(g.mgr, pidx, req, ps.track, in.m, 0);
-                if (h == FX_NONE && preset > OFX_SKILL0) {             // v5.101 a deck skill: the part it has
+                unsigned h = FX_NONE;
+                int part = ps.track;
+                if (worn) {                                           // v5.224.3 the skill's own look on the fighter first
+                    static const int WORN[5] = {0, 4, 1, 3, 2};
+                    for (int t = 0; t < 5 && h == FX_NONE; t++) { part = WORN[t]; h = g.start(g.mgr, pidx, req, part, in.m, 0); }
+                } else h = g.start(g.mgr, pidx, req, ps.track, in.m, 0);
+                if (h == FX_NONE && preset > OFX_SKILL0 && !worn) {    // v5.101 a deck skill: the part it has
                     static const int OTHER[3] = {3, 0, 2};
-                    for (int t = 0; t < 3 && h == FX_NONE; t++) h = g.start(g.mgr, pidx, req, OTHER[t], in.m, 0);
+                    for (int t = 0; t < 3 && h == FX_NONE; t++) { part = OTHER[t]; h = g.start(g.mgr, pidx, req, OTHER[t], in.m, 0); }
                 }
                 if (h == FX_NONE) { in.fail++; continue; }
                 g.loop(h);
                 sfx_pin(g, h, in.m);
                 in.h = h; in.fail = 0; in.tlast = -1;
-                if (k == 0) logf("outfit effects: fighter %d %s (effect %d part %d)", p + 1, ps.name, req, ps.track);
+                if (k == 0) logf("outfit effects: fighter %d %s (effect %d part %d)%s", p + 1, ps.name, req, part, worn ? " - worn on the body" : "");
             }
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
@@ -392,5 +412,6 @@ static void ofx_aura_step() {                                       // game thre
             int k = *(int *)(a + 0x14);
             if (k >= 0 && k < 8) g_ofx_aura_rgb[k] = ed_aura_rgb(en->aura * 9, 90, 100, 176.0f);
         }
+        sl_aura_apply(g_ofx_aura_rgb);
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }

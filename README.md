@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.87
+# BFR mod pack 1.50.88
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -84,6 +84,19 @@ sessions (every player in the match needs this same pack); "offline" = split scr
   and 6.
 - **MULTIPLAYER > Single Play** *(added 2026-11-13, BFR 1.50.13)* (offline): you and CPU fighters - 1 vs 1, Tag Team, 3 vs 3, Battle Royale, Boss Raid; CPU
   levels with Tough and Brutal rows; CPUs move, fight and revive their downed teammates.
+- **Feature Lab** *(added 2026-11-29, BFR 1.50.88)* (offline; Single Play > Change Stage, the lab row's first version, or the split-screen STAGE LIST): one
+  room for every feature the pack added to stages - GO pads round the hub map and BACK pads in every room, the minimap in the
+  corner: moving platforms, elevator and train, smoke that weakens homing, gravity and lift pads, slow-time zones, sound on /
+  off pads, debris that rebuilds itself, skill-effect outlines on objects and fighters, floating objects, the Antarctic
+  Outpost's storm, frost mines and see-through ice floor, the stage skies, clock pads, slow-shot lanes, a toss tile, doors,
+  Psycho Hurl and Body Pull capsules, and a standing Guard to practise on.
+- **Skill Lab** *(added 2026-11-29, BFR 1.50.88)* (offline; the lab row's second version): every skill of the game on a dial, room by school (Psycho, Optical,
+  Ki, Nature, Faith, Illusion, Aura + special): the panel shows the skill ID, its English and Japanese name, capsule type,
+  aura cost and uses; GIVE empties your hand and puts that skill's capsule in front of you; UNLIMITED / NORMAL uses; GUARD
+  brings the Guard. Room 8 Capsules: a skill's effect on every capsule of a type (PLACE drops one to look at); room 9 Auras:
+  aura colours and any skill worn on the body; room 10 Fighters: up to 6 fighters at the next start; room 11 Visions: each
+  Vision for the match, before / after.
+- **Map Test** (split-screen game type): a standing Guard is always the third fighter.
 - **Download Battle** *(added 2026-11-02, BFR 1.42)* (Scoreboard): your stage, character, opponent and arsenal; line-ups 1 vs 1, 1 vs 2, 1 vs 3 or 2 vs 2
   with a CPU ally; the free camera. Download Battles send no rating or win count.
 - **Create a Mode** *(added 2026-11-02, BFR 1.42)* modes in split screen's Change Rule (offline): Standard, 3 vs 3, Long fight, Quick KO, My Mode 5.
@@ -93,7 +106,9 @@ sessions (every player in the match needs this same pack); "offline" = split scr
   1, KO at 0, a flash on each hit, faces for poison, freeze, paralysis, reversed controls, invisible and power / speed /
   recovery up (CwoFaces.txt moves it).
 - **HUD presets** *(added 2026-11-02, BFR 1.42.12)* (OPTIONS > HUD Preset with a preview, or the lobby's BFR Options; display only): 0 the game's own, 1 Split
-  Look, 2 Wide Bars, 3 Centre Stage, 4 Low Profile, 5 Mirror, 6 Minimal.
+  Look, 2 Wide Bars, 3 Centre Stage, 4 Low Profile, 5 Mirror, 6 Minimal, 7 Arena Top (offline full screen: six panels along
+  the top - face, name, 20-segment HP, aura bar, capsules and deck count, a status icon - and the match timer in the centre;
+  online it shows the game's own). Everybody starts with the game's own.
 - Split screen: every fighter's own panel (life bar, hand, deck, aura and face) under each player's panel.
 - **Downed Glow** *(added 2026-11-03, BFR 1.47.5)* on every downed fighter until revived (online too, the host's switch).
 - **Intro poses** *(added 2026-11-02, BFR 1.43.0)* at the 3-second countdown (online too); the winners' victory pose, and the losing pose for everyone
@@ -226,6 +241,11 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.88**: the Feature Lab and the Skill Lab (Single Play's lab row and the STAGE LIST), HUD preset 7 Arena Top, Map Test
+  with a standing Guard, Psycho Hurl and Body Pull (Feature Lab capsules; created-skill numbers, so online they play as Aura
+  Particles). FIXES: Single Play's loading screen names the game type it starts; Change Stage lists every stage; Player 2 HUD
+  off also hides player 2's panel; Nanashi's jacket at 60 FPS; Create a School's aura colour; the placed Guard stays on his
+  spot; no automatic menu presses.
 - **1.50.87**: FIX - the launcher: on some Windows 11 builds the launcher could not find the game's window (Windows did not list
   it), so the game could stay in the background; it now finds the window and brings it to the front. Stage round 5 (props):
   Edgar's Dream: Summit gets the rubble and fallen stone of its collapse, lamp poles and pillar stumps (76 objects, was 16).

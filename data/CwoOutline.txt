@@ -1,0 +1,4 @@
+mx321 obj dr_rockerC_ 183 1 -10.3 -5.4 -7.2 10.3 5.4 7.2 3 30   # locker - Freeze Gas glow
+mx321 obj dr_kaunterA_ 183 1 -15.0 -5.3 -5.0 15.0 5.3 5.0 3 30   # counter - Freeze Gas glow
+mx321 obj dr_danballA_ 183 1 -5.6 -3.1 -5.4 5.6 3.1 5.4 2 25   # moving box - Freeze Gas glow (follows it)
+mx321 zone 61 1 12 -700 900 -560 1040 25 90   # the pad - Bullet of Fire worn over the whole body (loader 5.214.5, the Create an Outfit way)

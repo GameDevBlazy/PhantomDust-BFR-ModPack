@@ -1,0 +1,77 @@
+mx321 homing -20 b -330 600 -118 1140 25 90
+mx321 homing -40 b -106 600 106 1140 25 90
+mx321 homing -60 b 118 600 330 1140 25 90
+mx321 gravity 25 b 480 580 550 650 25 430
+mx321 gravity 300 b 680 580 750 650 25 430
+mx321 refill 3 c 500 30 900 25 40
+mx321 recover -50 c 580 30 900 25 40
+mx321 invert 1 c 660 30 900 25 40
+mx321 slowtime -90 c 740 30 900 25 40
+mx321 shallow -20 b 470 960 620 1130 25 70
+mx321 slowshot 5 b 462 -1335 511 -875 10 230
+mx321 slowshot 15 b 513.5 -1335 562.5 -875 10 230
+mx321 slowshot 30 b 565 -1335 614 -875 10 230
+mx321 slowshot 50 b 616.5 -1335 665.5 -875 10 230
+mx321 slowshot 75 b 668 -1335 717 -875 10 230
+mx321 time 0 b -1155 -680 -1105 -630 25 70
+mx321 time 50 b -1095 -680 -1045 -630 25 70
+mx321 time 200 b -1035 -680 -985 -630 25 70
+mx321 time -2 b -975 -680 -925 -630 25 70
+mx321 time -3 b -915 -680 -865 -630 25 70
+mx321 toss 3 b -660 -1010 -610 -960 25 70
+mx321 teleport 1 b -290 320 -250 360 25 60 to=-550,800   # GO 1 -> outline
+mx321 teleport 0 b -496 689 -464 721 25 60 to=spawn   # room 1 -> your start point
+mx321 teleport 2 b -110 320 -70 360 25 60 to=0,550   # GO 2 -> smoke
+mx321 teleport 0 b -111 464 -79 496 25 60 to=spawn   # room 2 -> your start point
+mx321 teleport 3 b 70 320 110 360 25 60 to=615,920   # GO 3 -> zonepads
+mx321 teleport 0 b 504 834 536 866 25 60 to=spawn   # room 3 -> your start point
+mx321 teleport 4 b 250 320 290 360 25 60 to=985,920   # GO 4 -> hazards
+mx321 teleport 0 b 874 834 906 866 25 60 to=spawn   # room 4 -> your start point
+mx321 teleport 5 b 320 250 360 290 25 60 to=985,550   # GO 5 -> lifts
+mx321 teleport 0 b 874 464 906 496 25 60 to=spawn   # room 5 -> your start point
+mx321 teleport 6 b 320 70 360 110 25 60 to=615,550   # GO 6 -> gravity
+mx321 teleport 0 b 504 464 536 496 25 60 to=spawn   # room 6 -> your start point
+mx321 teleport 7 b 320 -110 360 -70 25 60 to=550,0   # GO 7 -> reform
+mx321 teleport 0 b 464 -111 496 -79 25 60 to=spawn   # room 7 -> your start point
+mx321 teleport 8 b 320 -290 360 -250 25 60 to=615,-550   # GO 8 -> surfaces
+mx321 teleport 0 b 504 -496 536 -464 25 60 to=spawn   # room 8 -> your start point
+mx321 teleport 9 b 250 -360 290 -320 25 60 to=985,-550   # GO 9 -> floating
+mx321 teleport 0 b 874 -496 906 -464 25 60 to=spawn   # room 9 -> your start point
+mx321 teleport 10 b 70 -360 110 -320 25 60 to=985,-920   # GO 10 -> capsule
+mx321 teleport 0 b 874 -866 906 -834 25 60 to=spawn   # room 10 -> your start point
+mx321 teleport 11 b -110 -360 -70 -320 25 60 to=615,-920   # GO 11 -> slowshot
+mx321 teleport 0 b 504 -866 536 -834 25 60 to=spawn   # room 11 -> your start point
+mx321 teleport 12 b -290 -360 -250 -320 25 60 to=0,-520   # GO 12 -> doors
+mx321 teleport 0 b -111 -496 -79 -464 25 60 to=spawn   # room 12 -> your start point
+mx321 teleport 13 b -360 -290 -320 -250 25 60 to=-635,-930   # GO 13 -> throwing
+mx321 teleport 0 b -746 -906 -714 -874 25 60 to=spawn   # room 13 -> your start point
+mx321 teleport 14 b -360 -110 -320 -70 25 60 to=-635,-525   # GO 14 -> skies
+mx321 teleport 0 b -746 -496 -714 -464 25 60 to=spawn   # room 14 -> your start point
+mx321 teleport 15 b -360 70 -320 110 25 60 to=-1015,-590   # GO 15 -> time
+mx321 teleport 0 b -1126 -536 -1094 -504 25 60 to=spawn   # room 15 -> your start point
+mx321 teleport 16 b -360 250 -320 290 25 60 to=-550,0   # GO 16 -> moving
+mx321 teleport 0 b -556 -111 -524 -79 25 60 to=spawn   # room 16 -> your start point
+mx321 sound 0 b 314 -436 346 -404 25 60   # sound effects off
+mx321 sound 1 b 394 -436 426 -404 25 60   # sound effects on
+mx322 teleport 1 b -290 320 -250 360 25 60 to=0,510   # GO 1 -> psycho
+mx322 teleport 0 b -111 464 -79 496 25 60 to=spawn   # room 1 -> your start point
+mx322 teleport 2 b -110 320 -70 360 25 60 to=510,985   # GO 2 -> optical
+mx322 teleport 0 b 464 874 496 906 25 60 to=spawn   # room 2 -> your start point
+mx322 teleport 3 b 70 320 110 360 25 60 to=510,615   # GO 3 -> ki
+mx322 teleport 0 b 464 504 496 536 25 60 to=spawn   # room 3 -> your start point
+mx322 teleport 4 b 250 320 290 360 25 60 to=510,0   # GO 4 -> nature
+mx322 teleport 0 b 464 -111 496 -79 25 60 to=spawn   # room 4 -> your start point
+mx322 teleport 5 b 320 250 360 290 25 60 to=510,-615   # GO 5 -> faith
+mx322 teleport 0 b 464 -726 496 -694 25 60 to=spawn   # room 5 -> your start point
+mx322 teleport 6 b 320 70 360 110 25 60 to=510,-985   # GO 6 -> illusion
+mx322 teleport 0 b 464 -1096 496 -1064 25 60 to=spawn   # room 6 -> your start point
+mx322 teleport 7 b 320 -110 360 -70 25 60 to=0,-510   # GO 7 -> aura
+mx322 teleport 0 b -111 -496 -79 -464 25 60 to=spawn   # room 7 -> your start point
+mx322 teleport 8 b 320 -290 360 -250 25 60 to=-510,-615   # GO 8 -> capsules
+mx322 teleport 0 b -496 -726 -464 -694 25 60 to=spawn   # room 8 -> your start point
+mx322 teleport 9 b 250 -360 290 -320 25 60 to=-510,0   # GO 9 -> auras
+mx322 teleport 0 b -496 -111 -464 -79 25 60 to=spawn   # room 9 -> your start point
+mx322 teleport 10 b 70 -360 110 -320 25 60 to=-510,800   # GO 10 -> chars
+mx322 teleport 0 b -496 689 -464 721 25 60 to=spawn   # room 10 -> your start point
+mx322 teleport 11 b -110 -360 -70 -320 25 60 to=-510,-985   # GO 11 -> visions
+mx322 teleport 0 b -496 -1096 -464 -1064 25 60 to=spawn   # room 11 -> your start point

@@ -269,8 +269,16 @@ static void hf_set_show(bool on) {
     g_hf_show = on ? 1 : 0;
     logf("HUD faces: %s (lobby BFR Options)", on ? "shown" : "hidden");
 }
+static bool ah_face_pos(unsigned p, int *x, int *y);            // cwo_arenahud.inl v5.222 (HUD preset 7 Arena Top)
+static bool ah_live();
+static int ah_face_size();
 static void __fastcall hf_panel(INT64 hud, int idx, unsigned player, int p4, int flag, int x, int y, unsigned p8) {
     int shift = 0;
+    // v5.214.2 (owner 2026-11-29): the pause menu's HUD row
+    // also skips player 2's own panel (split screen: one panel a half, idx 1 = player 2's half) - and every panel when the HUD is off
+    __try {
+        if (g_in_match && (g_ph_mode == 2 || (g_ph_mode == 1 && *(int *)(hud + 0x2a0) != 0 && idx == 1))) return;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
     __try {
         // v5.68 split screen too (hud + 0x2a0 != 0: FUN_140150c30 draws one panel a half, panel index = the half, rows 1 / 2 of
         // the panel table, and FUN_140155310 resets the stack offset hud + 0x2a4 for every split panel)
@@ -303,6 +311,8 @@ static void __fastcall hf_panel(INT64 hud, int idx, unsigned player, int p4, int
                     float sx = g_hf_sx, sy = g_hf_sy;
                     unsigned colour = 0xffffffffu;                         // opaque white (the game's icons pass their colour too)
                     int fx = x + g_hf_shift + g_hf_dx, fy = y + oy + g_hf_dy;
+                    int ax_ = 0, ay_ = 0;                                    // v5.222 Arena Top: the face in its own panel
+                    if (!split && ah_face_pos(player, &ax_, &ay_)) { fx = ax_; fy = ay_; sx = sy = (float)ah_face_size() / (float)HF_CELL; }
                     unsigned hd = g_hf_test_sprite >= 0 && g_hf_test_sprite < g_hf_base ? handles[g_hf_test_sprite] : h;
                     ((PFN_HF_SPRITE)(g_base + RVA_HF_SPRITE))(0, hd, fx, fy, 0, &sx, &sy, &colour, NULL, NULL);
                     static unsigned drawn_log;
@@ -322,6 +332,7 @@ static void __fastcall hf_panel(INT64 hud, int idx, unsigned player, int p4, int
             }
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) { shift = 0; }
+    __try { if (ah_live() && *(int *)(hud + 0x2a0) == 0) return; } __except (EXCEPTION_EXECUTE_HANDLER) {}   // v5.222 Arena Top draws its own panels
     g_hf_orig(hud, idx, player, p4, flag, x + shift, y, p8);
     // v5.107 every fighter's own panel in split screen (owner 2026-11-04; "I do not want to see these low budget, low tier looking health name display"):
     // FUN_140150c30 draws one panel a half (its own player); after it the other fighters' panels - the game's own panel

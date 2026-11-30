@@ -56,6 +56,10 @@ static DWORD *sfx_find_tables(ULONG_PTR aura) {
     if (g_sfx_tab_mgr == aura && now - g_sfx_tab_tried < 1000) return NULL;   // the file may still be loading: once a second
     g_sfx_tab_tried = now;
     g_sfx_tab = NULL; g_sfx_tab_saved = false; g_sfx_tab_mgr = aura;
+    // v5.220.2 (read in game 2026-11-29): the script the aura runs ("auraMove") is *(aura + 0x50) (= *0x1403e8820, FUN_14019b520);
+    // its tables sit at +0x20 / +0x24 / +0x3C there. *(aura + 0x1518) is the aura's sprite pack (type 0x11) - no tables in it.
+    ULONG_PTR run = *(ULONG_PTR *)(aura + 0x50);
+    if (run && sfx_tables_at((DWORD *)(run + 0x20))) return g_sfx_tab;
     ULONG_PTR script = *(ULONG_PTR *)(aura + 0x1518);
     if (script && sfx_tables_at((DWORD *)(script + 0x20))) return g_sfx_tab;
     if (script)

@@ -125,6 +125,7 @@ static const int SL_FAM_MAX = 160, SL_VAR_MAX = 6;           // v5.157: pack fam
 struct SlFam { int key, row, n, cur, val[SL_VAR_MAX], sid[SL_VAR_MAX]; ULONG_PTR txt[SL_VAR_MAX]; char text[48]; };
 static SlFam g_sl_fam[SL_FAM_MAX];
 static int g_sl_fam_n, g_sl_win = -1, g_sl_skip = -1, g_sl_skip2 = -1;   // v5.187.2 two packs folded into Sein
+static int g_sl_skip3 = -1, g_sl_skip4 = -1, g_sl_skip5 = -1;                                     // v5.205.0 Highway Extended (mx352) folded into the Highway
 static int g_sl_pf0, g_sl_pf_n;                                 // v5.157 the pack families: g_sl_fam[g_sl_pf0 + j]
 static int g_sl_last_pack[512];                                 // v5.157 per pack family (its first listed index): the value chosen last
 static bool g_sl_compact, g_sl_cbuild;
@@ -310,7 +311,7 @@ static void sl_fam_apply(SlFam *f) {                           // the family's c
 
 static int sl_compact() {                                      // op 120: returns the row count the pack rows continue from
     int n = g_sl_rows;
-    g_sl_compact = false; g_sl_cbuild = false; g_sl_skip = -1; g_sl_skip2 = -1; g_sl_fam_n = 0;
+    g_sl_compact = false; g_sl_cbuild = false; g_sl_skip = -1; g_sl_skip2 = -1; g_sl_skip3 = -1; g_sl_skip4 = -1; g_sl_skip5 = -1; g_sl_fam_n = 0;
     // v5.186.10 (owner 2026-11-15, AGENTS.md "Level list variants online"): the Xbox Live LEVEL LIST is compacted too (BFR
     // livestagesel calls op 120); the MODS edition keeps its online list as it was
     if ((!g_sl_test && ed_online() && !g_bfr_edition) || n <= 0 || n > 32) return n;
@@ -345,13 +346,17 @@ static int sl_compact() {                                      // op 120: return
         if (F->n < SL_VAR_MAX) { F->val[F->n] = g_sl_val[r]; F->txt[F->n] = txt[r]; F->sid[F->n] = (int)(sid[r] & 0x1ff); F->n++; }
     }
     // v5.187.2 (owner 2026-11-15 "recreate the summit"): the Summit remake (mx403) is a Sein version too, after the Summit
+    // v5.205.0 (owner 2026-11-23 extended OG stages: "the 4th variant ... press right"): Highway Extended (mx352) is a
+    // Highway (key 2) version after dARK / Lightning Highway
+    static const struct { const char *file; int key; } SL_FOLD[] = { {"mx401", 8}, {"mx403", 8}, {"mx352", 2}, {"mx353", 3}, {"mx355", 4} };   // v5.205.2 Panorama Extended   // v5.205.1 Palace Extended
     for (int i = 0; i < g_sl_n; i++)                           // Sein (key 8) -> Edgar's Dream: Summit (mx401), remake (mx403)
-        if (!_stricmp(g_mx[g_sl_list[i]].file, "mx401") || !_stricmp(g_mx[g_sl_list[i]].file, "mx403"))
+        for (int fo = 0; fo < (int)(sizeof(SL_FOLD) / sizeof(SL_FOLD[0])); fo++) if (!_stricmp(g_mx[g_sl_list[i]].file, SL_FOLD[fo].file))
             for (int f = 0; f < g_sl_fam_n; f++)
-                if (g_sl_fam[f].key == 8 && g_sl_fam[f].n < SL_VAR_MAX) {
+                if (g_sl_fam[f].key == SL_FOLD[fo].key && g_sl_fam[f].n < SL_VAR_MAX) {
                     SlFam *F = &g_sl_fam[f];
                     F->val[F->n] = SL_CODE + i; F->txt[F->n] = (ULONG_PTR)g_mx[g_sl_list[i]].name; F->sid[F->n] = F->sid[0]; F->n++;
-                    if (g_sl_skip < 0) g_sl_skip = i; else g_sl_skip2 = i;
+                    if (g_sl_skip < 0) g_sl_skip = i; else if (g_sl_skip2 < 0) g_sl_skip2 = i; else if (g_sl_skip3 < 0) g_sl_skip3 = i; else if (g_sl_skip4 < 0) g_sl_skip4 = i; else g_sl_skip5 = i;
+                    break;
                 }
     for (int r = 0; r < g_sl_fam_n; r++) {                     // the variant chosen last stays chosen
         SlFam *F = &g_sl_fam[r];
@@ -373,7 +378,7 @@ static int sl_compact() {                                      // op 120: return
     // "Grand Panorama (Sunset)" - in list order; the Summit is in Sein
     g_sl_pf0 = g_sl_fam_n; g_sl_pf_n = 0;
     for (int i = 0; i < g_sl_n && g_sl_fam_n < SL_FAM_MAX; i++) {
-        if (i == g_sl_skip || i == g_sl_skip2) continue;
+        if (i == g_sl_skip || i == g_sl_skip2 || i == g_sl_skip3 || i == g_sl_skip4 || i == g_sl_skip5) continue;
         char base[64];
         strcpy_s(base, g_mx[g_sl_list[i]].name);
         char *par = strrchr(base, '(');
@@ -446,7 +451,7 @@ static INT64 sl_native(int op, INT64 *args) {
                 int k = value - SL_CODE;
                 if (k >= 0 && k < g_sl_pf_n) { SlFam *F = &g_sl_fam[g_sl_pf0 + k]; F->row = row; value = F->val[F->cur]; }
             }
-            else if (row == 0) { memset(g_sl_val, 0, sizeof(g_sl_val)); g_sl_rows = 0; g_sl_compact = false; g_sl_cbuild = false; g_sl_skip = -1; g_sl_skip2 = -1; g_sl_rows0 = -1; }
+            else if (row == 0) { memset(g_sl_val, 0, sizeof(g_sl_val)); g_sl_rows = 0; g_sl_compact = false; g_sl_cbuild = false; g_sl_skip = -1; g_sl_skip2 = -1; g_sl_skip3 = -1; g_sl_skip4 = -1; g_sl_skip5 = -1; g_sl_rows0 = -1; }
             if (row >= 0 && row < SL_ROWS) { g_sl_val[row] = value; if (row >= g_sl_rows) g_sl_rows = row + 1; }
             return 0;
         }

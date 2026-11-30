@@ -142,9 +142,66 @@ static unsigned gt_rand() {
 
 // create_hook (sixf_before_create), game thread: a split-screen battle (two humans) with another game type gets its CPU
 // fighters. rec = the setup records, ptrs / aura = the per-fighter deck counts and aura factors. Returns the fighters added.
+// v5.214.6 (owner 2026-11-29):
+// CwoDummy.txt "STAGE ROW FIGHTERS" - on that Map Slot 7 stage a One-on-One / Map Test split-screen match gets CPU fighters up to
+// FIGHTERS, character row ROW (23 = the game's Guard, cwo_dbtl.inl), each on its own team, with the CPU program but personality row 0
+// (the empty row: a CPU that never decides anything stands still - seen 2026-11-07 in the 3 VS 3 lobby).
+// v5.215: an optional place "STAGE ROW FIGHTERS X Z" - the dummies are moved there once the match runs (cwo_movers.inl).
+static bool g_gt_dummy_at[8], g_gt_dummy_done[8];
+static float g_gt_dummy_xz[8][2];
+static int gt_dummy(char *rec, bool maptest = false) {
+    // v5.224.1 (owner 2026-11-29; log: 25 s into the match he stood at his start point and was never put back - the hold-back had stopped):
+    // a refill of the match records in the middle of a match no longer wipes which fighter is the placed dummy
+    if (!g_in_match) for (int f = 0; f < 8; f++) g_gt_dummy_at[f] = false;
+    bool pack = g_mx_cur >= 0 && g_mx_cur < g_mx_count;
+    char line[128], st[16]; int row = -1, want = 0; float px = 0, pz = 0; bool place = false;
+    wchar_t path[MAX_PATH]; swprintf_s(path, MAX_PATH, L"%sCwoDummy.txt", g_dir);
+    FILE *fp = NULL;
+    if (pack && _wfopen_s(&fp, path, L"r") == 0 && fp) {
+        while (fgets(line, sizeof(line), fp)) {
+            int r_ = -1, w_ = 0; float x_ = 0, z_ = 0;
+            int got = line[0] == '#' ? 0 : sscanf_s(line, "%15s %d %d %f %f", st, (unsigned)sizeof(st), &r_, &w_, &x_, &z_);
+            if (got >= 3 && !_stricmp(st, g_mx[g_mx_cur].file)) { row = r_; want = w_; place = got == 5; px = x_; pz = z_; }
+        }
+        fclose(fp);
+    }
+    // v5.224.4 (owner 2026-11-29): a Map Test match on ANY stage gets the standing Guard as its third fighter (at his own start point) unless the stage's own
+    // CwoDummy line says otherwise
+    if (row < 0 && maptest) { row = 23; want = 3; place = false; }
+    if (row < 0 || want < 3 || want > 4) return 0;
+    char *p1 = rec, *p2 = rec + 0x48;
+    if (!*(int *)p1 || !*(int *)(p1 + 0x10)) return 0;
+    int have = 1 + (*(int *)p2 ? 1 : 0), added = 0;
+    int used = 0, teams = 0;
+    for (int i = 0; i < have; i++) { int s = *(int *)(rec + 0x48 * i + 0x18); if (s >= 0 && s < 4) used |= 1 << s; teams |= 1 << (*(int *)(rec + 0x48 * i + 4) & 3); }
+    for (int i = have; i < want && i < 4; i++) {
+        char *r = rec + 0x48 * i, *c = g_gt_cpu[i];
+        if (*(int *)r) break;
+        int slot = 0; for (int k = 0; k < 4; k++) if (!(used & (1 << k))) { slot = k; used |= 1 << k; break; }
+        int team = 0; for (int t = 0; t < 4; t++) if (!(teams & (1 << t))) { team = t; teams |= 1 << t; break; }
+        memset(c, 0, 0x60);
+        *(int *)c = 1; *(int *)(c + 8) = 1;
+        *(int *)(c + 0xc) = row; *(int *)(c + 0x10) = slot;
+        *(int *)(c + 0x14) = 20; *(int *)(c + 0x18) = 20;
+        strncpy_s(c + 0x20, 0x11, "Guard", _TRUNCATE);
+        memset(c + 0x31, 0, 0x15); memset(c + 0x46, 0, 0x16); strcpy_s(c + 0x46, 0x16, LOB_CPU_PROG);   // personality row 0: stands still
+        memcpy(r, p1, 0x48);
+        *(int *)r = 1; *(int *)(r + 4) = team;
+        *(unsigned *)(r + 8) = (unsigned)(row & 0xFFFF);
+        *(int *)(r + 0xc) = -1; *(int *)(r + 0x10) = 0; *(int *)(r + 0x14) = 1; *(int *)(r + 0x18) = slot;
+        *(ULONG_PTR *)(r + 0x20) = (ULONG_PTR)c;
+        added++;
+        if (place) { g_gt_dummy_at[i] = true; g_gt_dummy_done[i] = false; g_gt_dummy_xz[i][0] = px; g_gt_dummy_xz[i][1] = pz; }
+        logf("split-screen: %s - fighter %d = a dummy Guard (row %d, start %d, team %d, stands still)%s", pack ? g_mx[g_mx_cur].file : "stock stage", i + 1, row, slot, team,
+             place ? " - placed in its room once the match runs" : "");
+    }
+    return added;
+}
+
 static int gt_fill(char *rec, ULONG_PTR *ptrs, float *aura, int nskills, bool block1) {
     gt_load();
     int type = g_gt;
+    if ((type == GT_ONE || type == GT_MAP) && !g_lob_t_ars) { int d = gt_dummy(rec, type == GT_MAP); if (d) return d; }
     if (type <= GT_ONE || type >= GT_N || type == GT_MAP) return 0;   // v5.145 Map Test adds no CPUs
     char *p1 = rec, *p2 = rec + 0x48;
     if (!*(int *)p1 || !*(int *)p2 || !*(int *)(p1 + 0x10) || !*(int *)(p2 + 0x10)) {        // two humans only
@@ -324,6 +381,20 @@ static void gt_maptest_step() {
     __try {
         if (*(int *)(g_base + 0x4bc9d4) != 6) { InterlockedExchange(&g_maptest_on, 0); return; }   // a split-screen battle only
         InterlockedExchange(&g_maptest_on, 1);
+        // v5.214.5 (owner 2026-11-29): once per match the
+        // match length *0x1404bc638 and the clock *0x1404bc8c0 become 15 minutes, in the game's own clock units (the length it set
+        // divided by the minutes of the match it was set up with is taken as one minute; 5 minutes when that is not clean)
+        static bool s_t15;
+        if (!logged) s_t15 = false;
+        if (!s_t15) {
+            int *full = (int *)(g_base + 0x4bc638), *clock = (int *)(g_base + 0x4bc8c0);
+            int per_min = 0;
+            for (int mins = 1; mins <= 99 && !per_min; mins++) if (*full % mins == 0 && (*full / mins == 1800 || *full / mins == 3600)) per_min = *full / mins;
+            if (!per_min) per_min = 3600;
+            int len = 15 * per_min;
+            logf("Map Test: clock %d / %d -> 15 minutes (%d)", *clock, *full, len);
+            *full = len; *clock = len; s_t15 = true;
+        }
         unsigned *fl = (unsigned *)(g_base + 0x530034);
         if (*fl & 8) {
             *fl &= ~8u;

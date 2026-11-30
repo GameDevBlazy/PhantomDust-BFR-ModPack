@@ -1,4 +1,5 @@
 static bool hf_show();                                         // v5.112 cwo_hudface.inl
+static int lob_game_var();                                   // cwo_lobby.inl v5.224
 static void hf_set_show(bool on);
 // ---- v2.0 FORGE MODE (owner 2026-10-24) ----
 // Included by cwo_loader.cpp (one translation unit). Our own design: a palette of categories -> items with a
@@ -167,7 +168,14 @@ static INT64 __fastcall forge_native(INT64 *args) {
     if (op == 55 || op == 56) return lt_native(op, args);         // v5.29 the Xbox Live lobby's game type (build_live_gametype.py)
     if (op >= 80 && op <= 82) return bfr_native(op, args);        // v5.56 the Lab's Battle for Reality rows (build_lab_bfr.py)
     if (op == 116 || op == 117) return bn_pause_lock_native(op);
-    if (op == 128 || op == 129) return dn_native(op);   // v5.200.0 the pause menu's Day and Night row (build_pause_daynight.py)
+    if (op == 128 || op == 129) return dn_native(op);
+    extern INT64 ms_native_fwd(int); if (op == 132 || op == 133) return ms_native_fwd(op);   // v5.211 change map now (build_pause_map.py)
+    if (op == 130 || op == 131) {                            // v5.210 the pause menu's HUD row (build_pause_hud.py)
+        static char txt[40];
+        if (op == 131) { g_ph_mode = (g_ph_mode + 1) % 3; logf("pause HUD: %s", g_ph_mode == 0 ? "shown" : g_ph_mode == 1 ? "player 2 off" : "all off"); }
+        sprintf_s(txt, "HUD: %s", g_ph_mode == 0 ? "ON" : g_ph_mode == 1 ? "PLAYER 2 OFF" : "ALL OFF");
+        return (INT64)(ULONG_PTR)txt;
+    }   // v5.200.0 the pause menu's Day and Night row (build_pause_daynight.py)
     if (op == 126 || op == 127) return el_native(op);   // v5.193.0 the Lab's Effect Lab row / 127: its page hides while it shows                          // v5.193.0 the Lab's Effect Lab row (build_lab_effectlab.py)
     if (op == 124 || op == 125) return st_native(op);              // v5.192.0 the pause menu's Theme row (build_pause_theme.py)
     if (op == 119) return fb_native(args);                       // v5.154 main menu FEEDBACK / TO-DO LIST (build_mainmenu_feedback.py)
@@ -1617,6 +1625,7 @@ static void f_find_target(ULONG_PTR actor) {
 // Play session, and the game's own exit FUN_140188c60 opens menu scene 7 on the TITLE (Ghidra, hour 3) - the player had to
 // press Enter and pick the profile again. For 20 s after such an exit the loader confirms the title and the profile row the
 // cursor is on (the player's own), the way the player would, and stops as soon as the menus show anything else.
+static char g_load_title[64] = "LOADING  3 VS 3 ...";          // v5.214.7 the cover's line while the loader passes Single Play's lists
 static ULONGLONG g_b2m_t, g_b2m_last;
 static volatile LONG g_sp_leave;                                 // v5.188.31 B on SINGLE PLAY: leave the game's Single Play list too
 static int g_b2m_step;
@@ -1699,7 +1708,9 @@ static void forge_poll(bool in_match) {
         InterlockedExchange(&g_forge_active, 0);
         InterlockedExchange(&g_forge_sp_state, -1);
         logf("FORGE: session ended (left Single Play)");
-        if (!ed_online()) { g_b2m_t = GetTickCount64(); g_b2m_last = g_b2m_t; g_b2m_step = 0; }   // v5.188.31 on to the main menu
+        // v5.214.1 (owner 2026-11-29: after SINGLE PLAY closed "it automatically selects ... goes down and selects your profile. That
+        // needs to change. That can never happen"): the loader no longer presses A / Start on the title or the profile list for the
+        // player - the player picks them. (v5.188.31 did: g_b2m_t = now here.)
         InterlockedExchange(&g_cs_hold_cover, 0);                 // v5.33 nothing of CREATE A STAGE outlives the session
         if (g_ed_auto >= 31 && g_ed_auto <= 35) InterlockedExchange(&g_ed_auto, 0);
         g_cs_go = -1;
@@ -2273,7 +2284,7 @@ static void ed_six_step() {
     if (st == 0 && (g_lob_go || raid)) {
         __try {
             int *cur = *(int **)(g_base + 0x509b88);
-            if (cur) { cur[0] = g_lob_stage; cur[3] = g_lob_var; }
+            if (cur) { cur[0] = g_lob_stage; cur[3] = lob_game_var(); }   // v5.224 the Campaign Lab rides on version 2
             ULONG_PTR m = f_mode_obj(), so = m ? *(ULONG_PTR *)(m + 0x60) : 0;
             if (so) *(int *)(so + 0x10) = 0;                  // FUN_140192780: +0x10 set = a random stage instead of the row
         } __except (EXCEPTION_EXECUTE_HANDLER) {}
@@ -3211,13 +3222,14 @@ static void ed_six_banner() {
         set_rgba(rgba, col);
         text(px, py, str);
     };
-    // v5.2.2 (owner: the lists flashed by): a solid cover over Single Play's lists while the loader passes them
+    // (title: set by the lobby when a match starts)
+// v5.2.2 (owner: the lists flashed by): a solid cover over Single Play's lists while the loader passes them
     *space = 0; *gap = 0; *fh = 34; *fw = 17;
     set_rgba(rgba, 0xFF000000);
     for (int by = 0; by < 480; by += 30)
         for (int bx = 0; bx < 640; bx += 30) { text(bx - 2, by - 2, "\x81\xa1"); }
     *space = 0; *gap = 2; *fh = 14; *fw = 7;
-    put(250, 220, "LOADING  3 VS 3 ...", 0xFF60FF60);
+    put(250, 220, g_load_title, 0xFF60FF60);   // v5.214.7 the game type being started (owner)
     memcpy(rgba, s_rgba, sizeof(s_rgba));
     *space = s_space; *gap = s_gap; *fh = s_h; *fw = s_w; *x0 = s_x0;
 }

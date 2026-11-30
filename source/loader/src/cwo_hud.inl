@@ -32,6 +32,9 @@ static const HudPreset HUD_PRESETS[] = {
     {"Low Profile",  {-59, 316}, {84, 316}, {507, 344}, {463, 30}, {465, 136}, 0, 0},
     {"Mirror",       {462, 57}, {84, 57},  {79, 344},  {10, 92},  {12, 198},  0, 0},
     {"Minimal",      {-59, 57}, {900, 36}, {507, 344}, {900, 92}, {900, 198}, 0, 0},
+    // v5.222 preset 7 (owner 2026-11-29, his "Updated Phantom Dust HUD" picture): the game's panels / badge / side panels off
+    // screen, the skill wheel where it was; the loader draws six panels along the top + the centre timer (cwo_arenahud.inl)
+    {"Arena Top",    {900, 57}, {900, 36}, {507, 344}, {900, 92}, {900, 198}, 0, 0},
 };
 static const int HUD_N = (int)(sizeof(HUD_PRESETS) / sizeof(HUD_PRESETS[0]));
 static int g_hud_preset, g_hud_applied = -1, g_hud_hook_state;
@@ -145,6 +148,7 @@ static void hud_step() {                                         // game thread,
         int fv = hud_load();
         if (fv != file_last) { file_last = fv; want = g_hud_preset = fv; }
         if (!HUD_ONLINE && ed_online()) want = 0;
+        if (want == 7 && ed_online()) want = 0;                   // v5.222 Arena Top is drawn by the loader: offline only
         if (want != g_hud_applied) hud_apply(want);
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }

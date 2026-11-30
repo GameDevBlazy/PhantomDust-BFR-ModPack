@@ -160,10 +160,13 @@ static void th_step() {                                          // CwoOverlayFr
     if (g_th_popup == 4) g_th_popup = 3;
     if (g_in_match && g_th_popup != 3) g_th_popup = 3;
 }
-static const char *TH_NEWS[] = {"WHAT'S NEW (BFR, 14 Nov)",          // v5.185.2 (it still said BFR 1.47); v5.186.0 + 2 rows
-                                "- Single Play: the CPUs move and fight",
-                                "- Main menu: CREATE, Single Play, FEEDBACK,",
-                                "  TO-DO LIST - all 8 rows drawn",
+static const char *TH_NEWS[] = {"WHAT'S NEW (BFR, 29 Nov)",          // v5.224.5 BFR 1.50.88
+                                "- Single Play: Feature Lab and Skill Lab",
+                                "- HUD preset 7: Arena Top",
+                                "- Map Test: a Guard to practise on",
+                                "- Fixes: Change Stage list, P2 HUD off,",
+                                "  Nanashi's jacket, loading screen title",          // v5.185.2 (it still said BFR 1.47); v5.186.0 + 2 rows
+
                                 "- Pause menu: Teammate Lock-on row",
                                 "- OPTIONS: Records, Visions, Stage Music",
                                 "- COMING SOON can no longer be highlighted",

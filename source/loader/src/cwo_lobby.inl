@@ -111,9 +111,24 @@ static void lob_ars_name(int i, char *out, size_t n) {
     __try { if (a && i >= 0 && i < lob_ars_count()) { strncpy_s(out, n, a + 100 * i + 4, 16); } } __except (EXCEPTION_EXECUTE_HANDLER) {}
     if (!out[0]) strcpy_s(out, n, "-");
 }
-static int lob_stage_rows() { __try { int n = *(int *)(g_base + 0x50a5d0); return n > 0 && n < 64 ? n : 0; } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; } }
+// v5.214.1: the debug stage list (5.207) fills it to 64 rows - 'n < 64' refused it (owner 2026-11-29: Change Stage showed only 00 DUMMY, A did not start)
+static int lob_stage_rows() { __try { int n = *(int *)(g_base + 0x50a5d0); return n > 0 && n <= 128 ? n : 0; } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; } }
+// v5.219.2 (owner 2026-11-29): that row is Map Slot 7 (stage 10, the stage packs) with two versions; in Single Play its version 1 now plays the Feature Lab
+// (mx321) and version 2 the Skill Lab (mx322), named so in the list.
+// v5.224 (owner 2026-11-29): a third version,
+// the Campaign Lab (mx323) - the game knows two versions of the row, so the game is given version 2 for it (lob_game_var)
+static const int LOB_NLABS = 3;
+static const char *LOB_LABS[LOB_NLABS] = {"mx321", "mx322", "mx323"};
+static const char *LOB_LAB_NAMES[LOB_NLABS] = {"Feature Lab", "Skill Lab", "Campaign Lab"};
+static bool lob_row_is_slot7(int r) { __try { return *(int *)(g_base + 0x509ba0 + 0x28 * r + 0x18) == LIST_STAGE; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
+static void lob_lab_apply() {                                   // before a Single Play start: the version's lab into Map Slot 7
+    if (!lob_row_is_slot7(g_lob_stage) || g_lob_var < 0 || g_lob_var >= LOB_NLABS) return;
+    for (int k = 0; k < g_mx_count; k++)
+        if (!_stricmp(g_mx[k].file, LOB_LABS[g_lob_var])) { if (g_mx_cur != k) mx_apply(k); logf("SINGLE PLAY: %s (%s) in Map Slot 7", LOB_LAB_NAMES[g_lob_var], g_mx[k].file); return; }
+}
 static void lob_stage_name(int r, int v, char *out, size_t n) {
     out[0] = 0;
+    if (lob_row_is_slot7(r) && v >= 0 && v < LOB_NLABS) { strcpy_s(out, n, LOB_LAB_NAMES[v]); return; }
     __try {
         const char *nm = *(const char **)(g_base + 0x509ba0 + 0x28 * r + 8);
         int nv = *(int *)(g_base + 0x509ba0 + 0x28 * r + 0x1c);
@@ -130,7 +145,9 @@ static bool lob_stage_dummy(int r) {                           // "00 DUMMY" and
         return strstr(up, "DUMMY") != NULL;
     } __except (EXCEPTION_EXECUTE_HANDLER) { return true; }
 }
-static int lob_stage_vars(int r) { __try { int v = *(int *)(g_base + 0x509ba0 + 0x28 * r + 0x1c); return v > 0 && v < 16 ? v : 1; } __except (EXCEPTION_EXECUTE_HANDLER) { return 1; } }
+static int lob_game_var() { return lob_row_is_slot7(g_lob_stage) && g_lob_var > 1 ? 1 : g_lob_var; }   // v5.224 the version the game is given
+static int lob_stage_vars(int r) { if (lob_row_is_slot7(r)) return g_bfr_edition ? 2 : LOB_NLABS; __try {   // v5.224.4 BFR: no Campaign Lab
+ int v = *(int *)(g_base + 0x509ba0 + 0x28 * r + 0x1c); return v > 0 && v < 16 ? v : 1; } __except (EXCEPTION_EXECUTE_HANDLER) { return 1; } }
 
 // v5.2.1 (owner): one rating per character (CwoRatings.txt "row rating") and one for you ("you rating"), 1000 to start
 static int g_lob_rate_you;
@@ -339,6 +356,7 @@ static void lob_go_common(const char *what) {                     // the lobby h
     InterlockedExchange(&g_six_auto, 1);                       // the loader presses through stage, arsenal and battle lists
     char msg[80];
     sprintf_s(msg, "SINGLE PLAY: %s - loading the match ...", what);
+    sprintf_s(g_load_title, "LOADING  %.40s ...", what);       // v5.214.7 the cover names the game type
     set_status(msg);
     rumble(1);
 }
@@ -346,6 +364,7 @@ static void lob_start() {                                       // v5.152 SINGLE
     if (g_el) { g_sp_type = SP_ONE; g_lob[0].cpu = 0; g_lob[1].cpu = 1; }   // v5.194.0 Effect Lab: you against one target
     g_lob_trio = g_sp_type == SP_TRIO;                         // v5.188.24/26 teams A A B B C C (set on the match's slots, the 3 vs 3 teams kept)
     g_lob_ffa = g_sp_type == SP_ROYALE;                        // v5.188.26 Battle Royale: each alone, until one is left
+    lob_lab_apply();                                             // v5.219.2 Feature Lab / Skill Lab rows
     // v5.188.29 (in game 02:46: a 3-fighter Battle Royale on Single Play's own 4-fighter battle ended as soon as player 1 went
     // down - the owner's 'Battle Royale continues until one fighter is left'): every Battle Royale size takes the lobby path
     if (g_sp_type == SP_SIX || g_sp_type == SP_TRIO || g_sp_type == SP_ROYALE) {
@@ -416,7 +435,13 @@ static void lob_start_six() {
         logf("3 VS 3 LOBBY: slot %d %s %s outfit %d (row %d), arsenal %s, team %c", i + 1, g_lob[i].cpu ? "CPU" : "you",
              g_lob_ch[g_lob[i].ch].name, g_lob[i].outfit, g_lob_ch[g_lob[i].ch].row, an, 'A' + g_lob[i].team);
     }
-    set_status("3 VS 3: loading the match ...");
+    {   // v5.214.7 named by what was picked: Single Play's 3 vs 3 / 2 vs 2 vs 2 / Battle Royale, or the 3 VS 3 LOBBY
+        const char *what = g_sp_entry ? SP_TYPES[g_sp_type] : "3 VS 3";
+        char msg[80];
+        sprintf_s(msg, "%s: loading the match ...", what);
+        set_status(msg);
+        sprintf_s(g_load_title, "LOADING  %.40s ...", what);
+    }
     rumble(1);
 }
 

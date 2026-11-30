@@ -18,7 +18,7 @@ static const MlMod ML_BUILTIN[] = {
     {"Outfit stock + themes", "Keep your outfits per character; 17 theme outfits, no two characters look the same."},
     {"15 outfits per fighter", "Every fighter has 15 outfit slots; slot 5 is the original outfit."},
     {"HUD faces", "Each fighter's face beside their name; it changes with damage, KO, hits and status effects."},
-    {"HUD presets", "Move the battle HUD (lobby BFR Options or CwoHud.txt)."},
+    {"HUD presets", "Move the battle HUD (lobby BFR Options or CwoHud.txt). 7 Arena Top: six panels along the top (face, name, HP, aura, capsules, status) and the timer in the centre - offline full screen."},
     {"Select portraits", "New faces for every player, monster portraits on X, the NPC page, and the face follows the highlighted outfit; COMING SOON is decoration only."},   // v5.185.2
     {"Intro poses", "Every fighter strikes their quest intro pose during the 3-second countdown (online too)."},   // v5.185.2 (online since BFR 1.43.1)
     {"Holiday themes", "Menus and the title logo take the holiday's colors on its dates, with a greeting and What's New."},
@@ -51,6 +51,9 @@ static const MlMod ML_BUILTIN[] = {
     {"Campaign rules (new, test)", "CwoCampaign.txt in the loader folder: after A B open Q, lock Q until A, open Q, phase P, chapter C - your own campaign order and jumps on your save. Offline; shows when an area loads.", 1},   // v5.190.0
     {"Visual themes (new, test)", "PAUSE MENU row Theme (A = next): HD Remaster, Anime / Cel, Neon Ruins, Overgrown, Frozen Earth or OFF - the stage on screen changes at once. R3 here picks it before a match. Edgar's outfit 1 from the next load. Textures only, offline.", 0},   // v5.191.0
     {"Effect Lab (new)", "Lab > Effect Lab (Split Screen, Xbox Live menu or the mission terminal): pick a stage and play any skill or any of the game's effects on a target - parts and frames, motions, wind, slow motion and frame step, camera mode. Offline.", 0},   // v5.199.0
+    {"Feature Lab (new)", "Single Play > Change Stage (lab row) or the STAGE LIST: a room for every stage feature - moving platforms, smoke, gravity, slow time, reforming debris, outlines, Antarctic ice, skies, clocks, doors - GO / BACK pads and a minimap. Offline."},   // v5.224.5
+    {"Skill Lab (new)", "Single Play > Change Stage (lab row, 2nd version): every skill on a dial by school with its Japanese name; GIVE, UNLIMITED, GUARD; capsule effects, auras, fighters and Visions rooms. Offline."},
+    {"Map Test Guard (new)", "Split screen game type Map Test: a standing Guard is always the third fighter. Offline."},
     {"Texture Size Test (new, test)", "Stage list: three floors with the same picture at 512, 1024 and 2048 - do the bigger textures draw sharper?", 1},   // v5.188.54
 };
 static const int ML_ROWS = 11, ML_W = 470, ML_CHARS = 50;    // v5.170.4 11 rows: the legend sits above the game's own notice box ("Skill Update ... applied")

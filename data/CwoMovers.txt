@@ -1,0 +1,11 @@
+mx321 dr_ironRoadB_ 3 pingpong 0 0 3 -1080.0 31.96 -240.1 -640.0 31.96 -240.1 carry=1 yaw=0 box=0.0,-19.9,54.7,30.3 top=1.25
+mx321 dr_ironRoadH_ 3 pingpong 0 0 3 -983.2 28.78 -43.3 -543.2 28.78 -43.3 carry=0 yaw=0 box=-96.8,-66.7,-23.7,0.8 top=3.88
+mx321 dr_ironRoadF_ 2 pingpong 0 0 3 -1001.6 33.03 133.9 -1001.6 180.47 133.9 carry=1 yaw=0 box=-78.4,-73.9,-8.9,12.7 top=0.73
+mx321 dr_arAA_ 8 loop 3 5.5 1.6 -1110 30 310 -500 30 310 -500 30 -320 -1110 30 -320 carry=1 count=3 box=-11.0,-27.8,10.9,23.2 top=14.5
+mx321 fl_dslide_ 3 door 0 0 1.8 -90 30 -900 -60 30 -900 yaw=0 trigger=zone tbox=-110,-870,-70,-830,25,70 hold=5
+mx321 fl_dswitch_ 4 door 0 0 1.8 90 30 -900 90 74 -900 yaw=0 trigger=target tname=dr_kanbanB_ hold=8
+mx321 fl_dtrap_ 10 door 0 0 1.8 260 75 -900 260 30 -900 yaw=0 trigger=zone tbox=240,-925,280,-905,25,70 hold=6
+mx321 dr_oilcanA_ 6 pingpong 0 0 1.5 -300 30 -600 300 30 -600 yaw=0
+mx321 fl_gate_ 10 door 0 0 3.5 0 75 -550 0 30 -550 yaw=0 trigger=mover tname=dr_oilcanA_ tbox=-150,-640,150,-560,25,90 hold=3
+mx321 dr_danballA_ 2 pingpong 0 0 2 -1050 33.0837 900 -800 33.0837 900 yaw=0
+mx321 dr_giftA_ 1 mimic 0 0 1 850 30 -750 1120 30 -480 trigger=zone tbox=830,-770,1140,-460,25,330

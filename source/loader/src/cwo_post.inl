@@ -100,7 +100,8 @@ static const char PP_HLSL[] =
 // v2 = vignette, warmth, brightness, on
 // v5.130 (owner 2026-11-10): our own effects;
 // v3 = cel bands, ink outline, bloom, film grain; v4 = chromatic shift, scanlines, filmic tone, vibrance
-"  if (v2.w > 0.5) { float2 px = 1.0 / scr.xy; float3 W = float3(0.299, 0.587, 0.114);\n"
+// v5.221 Skill Lab Visions room: scr.z > 0 = before / after - left of that x the picture stays as it is
+"  if (v2.w > 0.5 && !(scr.z > 0 && i.uv.x < scr.z)) { float2 px = 1.0 / scr.xy; float3 W = float3(0.299, 0.587, 0.114);\n"
 "    if (v4.x > 0) { float2 o = (i.uv - 0.5) * v4.x * 0.012; c = float3(T.Sample(L, i.uv + o).r, c.g, T.Sample(L, i.uv - o).b); }\n"
 "    float3 n0 = T.Sample(S, i.uv + float2(px.x, 0)).rgb, n1 = T.Sample(S, i.uv - float2(px.x, 0)).rgb, n2 = T.Sample(S, i.uv + float2(0, px.y)).rgb, n3 = T.Sample(S, i.uv - float2(0, px.y)).rgb;\n"
 "    float3 nb = (n0 + n1 + n2 + n3) * 0.25;\n"
@@ -117,6 +118,7 @@ static const char PP_HLSL[] =
 "    if (v4.y > 0) c *= 1 - v4.y * 0.35 * (0.5 + 0.5 * sin(i.uv.y * scr.y * 3.14159));\n"
 "    if (v3.w > 0) c += (h21(i.uv * scr.xy + frac(t) * 61.7) - 0.5) * v3.w * 0.16;\n"
 "    c = saturate(c); }\n"
+"  if (v2.w > 0.5 && scr.z > 0 && abs(i.uv.x - scr.z) * scr.x < 2) c = float3(1, 1, 1);\n"
 "  float3 h = hsv(c);\n"
 // v5.134 minimalistic white (spr.z): dark -> near white, light -> dark grey; the red selected bar and yellow text stay
 "  if (spr.z > 0.5) { float l = dot(c, float3(0.299, 0.587, 0.114));\n"
@@ -224,9 +226,16 @@ static const PpVision PP_VIS[] = {          // v5.83 Visions presets (CwoVisions
     {"retro", 0.1f, 0.2f, 1.1f, 1.06f, 0.25f, 0.2f, 0.06f, 0.3f, 0, 0.2f, 0.3f, 0.35f, 0.5f, 0, 0}};
 static PpVision g_pp_vis = {"off", 0, 0, 1, 1, 0, 0, 0};
 static volatile LONG g_pp_vis_on;
+// v5.221 the Skill Lab's Visions room (owner 2026-11-29: Visions "a place to test them with before / after, on / off"): while a lab tile
+// has picked one (index into PP_VIS, 0 = off) it wins over CwoVisions.txt for the match; split = the before / after line in the middle
+static volatile LONG g_pp_lab_vis = -1, g_pp_lab_split;
 static void pp_vis_cfg() {                                        // game thread, every 3 s
     static ULONGLONG t;
     ULONGLONG now = GetTickCount64();
+    LONG lv = g_pp_lab_vis;
+    if (lv >= 0 && lv < (LONG)(sizeof(PP_VIS) / sizeof(PP_VIS[0])) && g_in_match && !ed_online()) {
+        g_pp_vis = PP_VIS[lv]; InterlockedExchange(&g_pp_vis_on, lv > 0); t = 0; return;
+    }
     if (now < t) return;
     t = now + 3000;
     wchar_t path[MAX_PATH]; swprintf_s(path, MAX_PATH, L"%sCwoVisions.txt", g_dir);
@@ -299,6 +308,7 @@ static void pp_pass(IDXGISwapChain *sc) {
             f[32] = vv.poster; f[33] = vv.outline; f[34] = vv.bloom; f[35] = vv.grain;      // v5.130
             f[36] = vv.chroma; f[37] = vv.scan; f[38] = vv.tone; f[39] = vv.vib;
             f[16] = (float)td.Width; f[17] = (float)td.Height; f[18] = f[19] = 0;
+            if (g_pp_lab_split && g_pp_lab_vis > 0 && g_in_match) f[18] = 0.5f;   // v5.221 before | after
             f[20] = (float)(g_pp_spr_cells > 0 ? g_pp_spr_cells : 1); f[21] = g_pp_spr ? 1.0f : 0.0f; f[22] = white ? 1.0f : 0.0f; f[23] = white && g_pp_white_ui ? 1.0f : 0.0f;
             ctx->Unmap(g_pp_cb, 0);
             D3D11_VIEWPORT vp = {0, 0, (float)td.Width, (float)td.Height, 0, 1};

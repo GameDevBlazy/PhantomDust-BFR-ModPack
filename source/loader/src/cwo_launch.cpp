@@ -66,8 +66,8 @@ static bool data_dir(wchar_t *out) {             // the game's temp folder + Cwo
 // v5.188.14 (owner 2026-11-16: a player's launcher window closed at once - the game was already running, suspended): when
 // the game did not start, the window waits (a key, or 60 s) so the reason can be read
 #include <conio.h>
-// v5.212.1: after a first install the game could stay suspended in the background with no window, so it looked as if it
-// did not open. Windows lets a program bring an app to the front only for a short time after the
+// v5.212.1 (owner 2026-11-28: after a first install the game "keeps the game suspended in the background, so it makes it
+// look like the game doesn't open up"). Windows lets a program bring an app to the front only for a short time after the
 // player's own click (SetForegroundWindow / AllowSetForegroundWindow, "foreground lock"). The save backup and the update
 // check before the start can use that time up, and a launcher started by the updater never had it; the Store app then
 // starts with no window and Windows suspends it. So, right before the start, this launcher hands its right on to the next process (ASFW_ANY).
@@ -98,7 +98,7 @@ static BOOL CALLBACK find_frame(HWND w, LPARAM lp) {
     if (owner == f->pid || f->child_found) { f->frame = w; return FALSE; }
     return TRUE;
 }
-// v5.212.2 (seen on Windows 11 build 26300): the game's frame ("Phantom Dust", class ApplicationFrameWindow) was
+// v5.212.2 (seen 2026-11-28 on Windows 11 build 26300): the game's frame ("Phantom Dust", class ApplicationFrameWindow) was
 // up and even in front, but EnumWindows, FindWindowEx and the GetWindow chain all skipped it (Windows documents that
 // EnumWindows lists only desktop apps' windows from Windows 8 on), and its core window was not listed as its child. So the
 // launcher said "no game window" for a game that was there. Fallbacks: the window in front, then every child of the desktop.

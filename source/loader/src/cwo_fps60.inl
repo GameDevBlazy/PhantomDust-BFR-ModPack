@@ -198,7 +198,18 @@ static void fp_apply(float t, bool restore) {                      // live <- bl
             // again after 5.188.49): a number-by-number blend leaves the three axes no longer at right angles (a skew) on fast
             // turns, which shears outer layers into the body. Each joint's rotation is now blended as a quaternion (shortest way)
             // and rebuilt as clean axes with the blended lengths; a joint with a mirrored or degenerate matrix keeps the old way.
-            if (t > 0.0f)
+            // v5.214.4 (owner 2026-11-29,
+            // after the 5.188.49 and 5.192.4 blend fixes): the jacket follows matrices this blend does not touch, so a blended body
+            // and an unblended jacket part on every extra frame. Nanashi's model (pc00a) keeps the game's own pose (his place and
+            // the camera are still blended - he moves at 60); every other fighter blends as before.
+            bool noblend = false;
+            if (i < 8) {
+                unsigned w = *(unsigned *)(cwo_gaddr(0x4bc420) + 0x48 * (ULONG_PTR)i + 8);
+                int row = (int)(w & 0xFFFF);
+                noblend = row >= 0 && row < 256 && !_strnicmp(g_hf_row_stem[row], "pc00a", 5);
+            }
+            if (noblend) memcpy(bones, F.bones[c], (size_t)nb * 4);
+            else if (t > 0.0f)
                 for (int j = 0; j <= F.nj; j++) fp_blend_joint(bones + j * 16, F.bones[p] + j * 16, F.bones[c] + j * 16, t);
             for (int k = 0; k < 16; k++) view[k] = F.view[p][k] + (F.view[c][k] - F.view[p][k]) * t;
             if (!flypos) for (int k = 0; k < 3; k++) pos[k] = F.pos[p][k] + (F.pos[c][k] - F.pos[p][k]) * t;

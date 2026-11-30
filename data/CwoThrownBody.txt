@@ -1,0 +1,2 @@
+# Thrown body (loader 5.214): SKILL DAMAGE RADIUS_M - a fighter hit by SKILL knocks down whoever it reaches until it stands up
+481 3 1.5
