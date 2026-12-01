@@ -81,6 +81,13 @@ static void dbg_list_step() {
         int row = cur[0];
         if (row == g_dbg_last_row) return;
         g_dbg_last_row = row;
+        // v5.230.8 (in game 2026-12-01 01:12: Single Play chose Elemental Lab - Map Slot 7 = mx325 - then the loader's own walk
+        // through the list put the cursor on row 11 and this switched Map Slot 7 to that row's pack, Five-Story Building): while a
+        // SINGLE PLAY / lobby start is walking the lists, the lobby has already put its stage in Map Slot 7 - leave it
+        if (g_lob_go && row >= 0 && row < 64 && g_dbg_pack[row] >= 0) {
+            logf("debug stage list: row %d - the lobby's stage stays in Map Slot 7 (%s)", row, g_mx_cur >= 0 && g_mx_cur < g_mx_count ? g_mx[g_mx_cur].file : "?");
+            return;
+        }
         if (row >= 0 && row < 64 && g_dbg_pack[row] >= 0) {
             int k = g_dbg_pack[row];
             if (g_mx_cur != k) mx_apply(k);

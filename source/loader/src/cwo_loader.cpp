@@ -36,7 +36,7 @@ using ABI::Windows::Gaming::Input::IGamepad;
 using ABI::Windows::Gaming::Input::IGamepadStatics;
 using ABI::Windows::Gaming::Input::GamepadVibration;
 
-#define CWO_VERSION "5.229.1"
+#define CWO_VERSION "5.230.9"
 
 static const ULONG_PTR RVA_ACTORS = 0x4bc9d8;
 static const ULONG_PTR RVA_STAGE = 0x3e0304;
@@ -1460,6 +1460,7 @@ static int cpu_level_pick();
 #include "cwo_debrisbody.inl"                            // v5.214 thrown body: a hit fighter knocks down whoever it reaches (CwoThrownBody.txt)
 #include "cwo_minimap.inl"                               // v5.218 minimap in the corner (CwoMinimap.txt)
 #include "cwo_skilllab.inl"                              // v5.219 the Skill Lab: school rooms with a skill dial (CwoSkillLab.txt)
+#include "cwo_camplab.inl"                              // v5.230.0 the Campaign Lab: people, quests, terminal, shop, arena pair
 #include "cwo_skyswap.inl"                               // v5.214 sky squares: the square you stand on picks the sky (CwoSkySwap.txt)
 #include "cwo_trainrec.inl"                              // v5.188.51 Train a CPU part 1: record a match (CwoTrainRecord.txt)
 #include "cwo_trainplay.inl"                             // v5.188.52 Train a CPU part 2: replay as a CPU (CwoTrainPlay.txt)
@@ -1576,6 +1577,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         mv_dummy_place();                                        // v5.215 a dummy Guard goes to its room (CwoDummy.txt X Z)
         mv_teleport_step();                                      // v5.216 teleport pads (CwoStageZones.txt kind teleport)
         sl_step();                                               // v5.219 the Skill Lab tiles
+        cm_step();                                               // v5.230.0 the Campaign Lab
         sky_step();                                              // v5.214 sky squares
         ms_step();                                               // v5.211 change map now
         dbg_list_step();                                         // v5.207 debug stage list rows
@@ -1602,7 +1604,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         dp_draw();                                               // v5.123.3 the Dream probe draws in every session (CREATE is its own full-screen session)
         if (g_forge_session && (!(g_dp_on && g_ui_state == 1) || g_fmenu)) forge_draw();   // v5.127 an open pad menu shows in the viewport   // v5.124.1 the CREATE screen replaces the old creator panel
         else if (g_cc_prev == 2 || g_co_prev == 2) cc_prev_draw();
-        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); mm_draw(); ah_draw(); df_draw(); sl_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
+        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); mm_draw(); ah_draw(); df_draw(); zn_fog_draw(); sl_draw(); cm_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedExchange(&g_ready, 0);                      // never touch the game's text again this session
     }
@@ -2847,6 +2849,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID) {
             fu_install();                                      // v5.17 Skill Fuser: the skill move start calls the loader
             p2_install();                                      // v5.212 PLAYER 2 OFF (pause menu HUD row)
             rf_install();                                      // v5.213 reforming breakables: the break's piece hand-over
+            lgw_install();                                     // v5.230.9 stock lift glow off per stage (coloured lifts)
             mv_upd_install();                                  // v5.213 riding moving pieces: moves applied in the fighter update
             ss_install();                                      // v5.213 slow-shot boxes: skill-object updates through the loader
             tb_install();                                      // v5.214 thrown body: the on-hit call through the loader

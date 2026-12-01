@@ -692,6 +692,7 @@ static void cpu_level_apply(char *c, int lv) {
     }
 }
 static int cpu_level_pick() { return g_cpu_level > 0 ? g_cpu_level : 2; }   // the lobby's rule: Brutal unless CPU Level says otherwise
+static void cm_cpu_role(int i, char *c);                       // cwo_camplab.inl v5.230.0 (the Campaign Lab's people)
 static void lob_cpu_program(char *c) {
     memset(c + 0x31, 0, 0x15);
     memset(c + 0x46, 0, 0x16);
@@ -746,6 +747,7 @@ static bool lob_fill(char *rec, ULONG_PTR *ptrs, float *aura, char cpu[][0x60], 
             memset(cpu[i] + 0x20, 0, 0x26);
             strncpy_s(cpu[i] + 0x20, 0x26, c.name, _TRUNCATE);  // the name the game copies (FUN_1401276e0)
             lob_cpu_program(cpu[i]);
+            cm_cpu_role(i, cpu[i]);
             *(ULONG_PTR *)(r + 0x20) = (ULONG_PTR)cpu[i];
             int slot = i;                                      // start points: 1-4 a free one of the first 4; 5-6 their own on
             if (i < 4) {                                       // a six-spawn stage, else a teammate's

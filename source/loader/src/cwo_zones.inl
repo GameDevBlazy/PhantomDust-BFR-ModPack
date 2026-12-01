@@ -17,8 +17,9 @@
 // would be minus 40%, and the more thick one would be minus 60%"): KIND homing = the game's homing accuracy, status 2 (Dense Fog
 // 192 = environment property 2 value -30, "Reduces everyone's homing accuracy by 30%"; Ghidra pass 065: the cast FUN_1402626d0
 // takes FUN_14024d4d0(block, 2) + 100 as the shot's homing %; cap 0x1402dcf30[2] = 90).
-struct ZnZone { char file[16]; int kind; float v; int box; float a[6]; float to[3]; bool to_y, to_spawn; };
-enum { ZN_SPEED = 1, ZN_RECOVER, ZN_INVERT, ZN_REFILL, ZN_HOMING, ZN_GRAVITY, ZN_SLOWSHOT, ZN_TIME, ZN_TOSS, ZN_SLOWTIME, ZN_TELEPORT, ZN_MUTE, ZN_LADDER };
+struct ZnZone { char file[16]; int kind; float v; int box; float a[6]; float to[3]; bool to_y, to_spawn;
+                DWORD fog_col; float fog_grad, fog_depth, fog_drift; int fog_bands; };   // v5.230.7 fog look (col= grad= depth= bands= drift=)
+enum { ZN_SPEED = 1, ZN_RECOVER, ZN_INVERT, ZN_REFILL, ZN_HOMING, ZN_GRAVITY, ZN_SLOWSHOT, ZN_TIME, ZN_TOSS, ZN_SLOWTIME, ZN_TELEPORT, ZN_MUTE, ZN_LADDER, ZN_RICOCHET, ZN_FOG, ZN_LIFTGLOW };
 static ZnZone g_zn[256];                                   // v5.219.1 64 -> 256 (two test labs: 75 lines)
 static int g_zn_n = -1;
 static unsigned g_zn_frame, g_zn_logs;
@@ -51,6 +52,9 @@ static void zn_load() {
         else if (!_stricmp(kind, "slowtime")) z.kind = ZN_SLOWTIME;     // v5.215 VALUE % slower: the fighter's whole movement (cwo_movers.inl)
         else if (!_stricmp(kind, "teleport")) z.kind = ZN_TELEPORT;
         else if (!_stricmp(kind, "ladder")) { z.kind = ZN_LADDER; if (z.v <= 0) z.v = 1.5f; }   // v5.228.0 VALUE m/s, a box: Y1 = the top
+        else if (!_stricmp(kind, "ricochet")) z.kind = ZN_RICOCHET;
+        else if (!_stricmp(kind, "liftglow")) z.kind = ZN_LIFTGLOW;     // v5.230.9 VALUE 0 = the stage's stock lift glow off (coloured ones are stage effects)
+        else if (!_stricmp(kind, "fog")) z.kind = ZN_FOG;               // v5.230.3 walk-in fog: VALUE = its thickest opacity % (zn_fog_draw)     // v5.230.2 a wall box shots bounce off: VALUE 0 mirror, 1 straight back (cwo_slowshot.inl)
         else if (!_stricmp(kind, "sound")) z.kind = ZN_MUTE;            // v5.217.2 VALUE 0 = sound effects off, 1 = back on     // v5.216 to=X,Z or to=X,Y,Z: stepping in sends the fighter there
         z.box = shape[0] == 'b' || shape[0] == 'B';
         bool ok = z.kind != 0 && (shape[0] == 'c' || shape[0] == 'C' || z.box);
@@ -68,6 +72,15 @@ static void zn_load() {
             else if (got == 2) { z.to[0] = a3[0]; z.to[2] = a3[1]; z.to_y = false; }
             else if (got == 3) { z.to[0] = a3[0]; z.to[1] = a3[1]; z.to[2] = a3[2]; z.to_y = true; }
             else ok = false;
+        }
+        if (z.kind == ZN_FOG) {                                       // v5.230.7 the fog's look, each optional (defaults = 5.230.3)
+            z.fog_col = 0xB8BCC0; z.fog_grad = 0; z.fog_depth = 80.0f; z.fog_drift = 0.10f; z.fog_bands = 0;
+            unsigned cc; float fv; int iv;
+            if (const char *t = strstr(line, "col=")) if (sscanf_s(t, "col=%x", &cc) == 1) z.fog_col = cc & 0xFFFFFF;
+            if (const char *t = strstr(line, "grad=")) if (sscanf_s(t, "grad=%f", &fv) == 1 && fv >= 0 && fv <= 1) z.fog_grad = fv;
+            if (const char *t = strstr(line, "depth=")) if (sscanf_s(t, "depth=%f", &fv) == 1 && fv >= 5 && fv <= 400) z.fog_depth = fv;
+            if (const char *t = strstr(line, "drift=")) if (sscanf_s(t, "drift=%f", &fv) == 1 && fv >= 0 && fv <= 0.5f) z.fog_drift = fv;
+            if (const char *t = strstr(line, "bands=")) if (sscanf_s(t, "bands=%d", &iv) == 1 && iv >= 0 && iv <= 24) z.fog_bands = iv;
         }
         if (z.kind == ZN_TOSS && (z.v < 0 || z.v > 20)) ok = false;
         if (z.kind == ZN_LADDER && (!z.box || z.v > 6)) ok = false;
@@ -214,7 +227,23 @@ static void zn_sound(const char *stage) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
+static bool cwo_test_reload_changed(const wchar_t *name, FILETIME *last) {   // v5.230.7 test rounds: a data file was saved again
+    wchar_t tp[MAX_PATH]; swprintf_s(tp, MAX_PATH, L"%sCwoTestReload.txt", g_dir);
+    if (ed_online() || GetFileAttributesW(tp) == INVALID_FILE_ATTRIBUTES) return false;
+    wchar_t p[MAX_PATH]; swprintf_s(p, MAX_PATH, L"%s%s", g_dir, name);
+    WIN32_FILE_ATTRIBUTE_DATA d;
+    if (!GetFileAttributesExW(p, GetFileExInfoStandard, &d)) return false;
+    bool first = last->dwLowDateTime == 0 && last->dwHighDateTime == 0;
+    bool ch = CompareFileTime(&d.ftLastWriteTime, last) != 0;
+    *last = d.ftLastWriteTime;
+    return ch && !first;
+}
 static void zn_step() {                                          // game thread, every drawn frame
+    if (g_spx_reload_zones) { g_spx_reload_zones = false; g_zn_n = -1; }   // v5.230.7 test reload (cwo_stagefx.inl)
+    {
+        static FILETIME s_zt; static unsigned s_f;
+        if ((++s_f % 30) == 0 && cwo_test_reload_changed(L"CwoStageZones.txt", &s_zt)) { g_zn_n = -1; logf("stage zones: test reload (file saved)"); }
+    }
     if (g_zn_n < 0) zn_load();
     if (g_zn_vol_saved >= 0 && (!g_in_match || ed_online())) { g_zn_muted = false; zn_sound(NULL); }   // match over: sound back
     if (g_zn_n <= 0 || !g_in_match || ed_online()) { memset(g_zn_inside, 0, sizeof(g_zn_inside)); g_zn_clock_prev = -1; g_zn_clock_acc = 0; return; }
@@ -231,7 +260,7 @@ static void zn_step() {                                          // game thread,
         int nf = cwo_nfighters(); if (nf > 8) nf = 8;
         for (int i = 0; i < g_zn_n; i++) {
             const ZnZone &z = g_zn[i];
-            if (_stricmp(z.file, stage) || z.kind == ZN_GRAVITY || z.kind == ZN_SLOWSHOT || z.kind == ZN_TIME || z.kind == ZN_TOSS || z.kind == ZN_LADDER) continue;
+            if (_stricmp(z.file, stage) || z.kind == ZN_GRAVITY || z.kind == ZN_SLOWSHOT || z.kind == ZN_TIME || z.kind == ZN_TOSS || z.kind == ZN_LADDER || z.kind == ZN_RICOCHET || z.kind == ZN_FOG || z.kind == ZN_LIFTGLOW) continue;
             for (int f = 0; f < nf; f++) {
                 ULONG_PTR a = acts[f];
                 if (!a || !*(int *)(a + 0x20)) continue;
@@ -302,4 +331,88 @@ static float zn_slowtime(const float *p) {
     for (int i = 0; i < g_zn_n; i++)
         if (g_zn[i].kind == ZN_SLOWTIME && !_stricmp(g_zn[i].file, stage) && zn_in(g_zn[i], p)) return (100.0f + g_zn[i].v) / 100.0f;
     return 1.0f;
+}
+
+// v5.230.3 WALK-IN FOG (owner 2026-11-30). The PC renderer never draws the light set's fog (MODLOG 2026-11-29: FUN_140199360's fog states
+// 0x5C-0x60 / 0x8A have no case in FUN_140020660), so the stage shows its fog as clouds (the game's own Freeze Gas / Dense Fog, CwoStageFx)
+// and this veil does the losing-sight part: while player 1 stands in a zone of kind fog, a grey veil covers the view, thicker the deeper
+// they are (full at 8 m from the edge), up to VALUE % - drifting slowly (+-10 %). Display only, offline, not in split screen (one veil
+// would cover both halves).
+static float g_fog_now;
+// v5.230.9 (owner 2026-11-30; game facts 2026-12-01 from the Ghidra
+// full pass: the lift glow pdvkJmpPoint, vtable 0x14048cc70, draws EVERY lift of the stage in one batch - slot 4 FUN_14022d840:
+// its rings from two textures the stage parameter block gives (+0x58 / +0x60 / +0x90 / +0x98, copied in FUN_14022d390 from
+// *0x140533468 + 0x668..), positions per lift at +0xc8 + 12 k, count +0x54 - so one colour for all lifts of a stage). A stage
+// with a "liftglow 0" zone line has that draw skipped; its lifts get their own coloured glows as stage effects (CwoStageFx.txt,
+// orbit= for the turning). Offline only; the lifts' launch is not touched (pdStageObjJump, its trigger collision).
+static const ULONG_PTR LGW_VT = 0x48cc70, LGW_DRAW = 0x22d840;
+typedef void(__fastcall *PFN_LGW_DRAW)(void *);
+static PFN_LGW_DRAW g_lgw_orig;
+static bool zn_liftglow_off() {
+    if (g_zn_n <= 0 || !g_in_match || ed_online()) return false;
+    char buf[16];
+    const char *stage = zn_stage_name(buf, sizeof(buf));
+    if (!stage) return false;
+    for (int i = 0; i < g_zn_n; i++) if (g_zn[i].kind == ZN_LIFTGLOW && g_zn[i].v == 0 && !_stricmp(g_zn[i].file, stage)) return true;
+    return false;
+}
+static void __fastcall lgw_draw_w(void *p) { if (zn_liftglow_off()) return; g_lgw_orig(p); }
+static void lgw_install() {
+    ULONG_PTR *vt = (ULONG_PTR *)(g_base + LGW_VT);
+    if (vt[4] != g_base + LGW_DRAW) { logf("lift glow: slot 4 of pdvkJmpPoint is not the stock draw - left alone"); return; }
+    DWORD old;
+    if (!VirtualProtect(vt + 4, 8, PAGE_READWRITE, &old)) return;
+    g_lgw_orig = (PFN_LGW_DRAW)vt[4];
+    vt[4] = (ULONG_PTR)lgw_draw_w;
+    VirtualProtect(vt + 4, 8, old, &old);
+    logf("lift glow: the stock lift glow's draw goes through the loader (liftglow 0 = off per stage)");
+}
+
+static void zn_fog_draw() {
+    if (g_zn_n <= 0 || !g_in_match || ed_online() || ah_split()) { g_fog_now = 0; return; }
+    char buf[16];
+    const char *stage = zn_stage_name(buf, sizeof(buf));
+    if (!stage) return;
+    float want = 0;
+    const ZnZone *zf = NULL;
+    __try {
+        ULONG_PTR a = cwo_actors()[0];
+        if (!a || !*(int *)(a + 0x20)) return;
+        const float *p = (const float *)(a + 0x12E40);
+        for (int i = 0; i < g_zn_n; i++) {
+            const ZnZone &z = g_zn[i];
+            if (z.kind != ZN_FOG || _stricmp(z.file, stage) || !zn_in(z, p)) continue;
+            float d = 80.0f;
+            if (z.box) {
+                float x0 = z.a[0] < z.a[2] ? z.a[0] : z.a[2], x1 = z.a[0] < z.a[2] ? z.a[2] : z.a[0];
+                float z0 = z.a[1] < z.a[3] ? z.a[1] : z.a[3], z1 = z.a[1] < z.a[3] ? z.a[3] : z.a[1];
+                d = min(min(p[0] - x0, x1 - p[0]), min(p[2] - z0, z1 - p[2]));
+            }
+            float k = d / z.fog_depth; if (k > 1) k = 1; if (k < 0) k = 0;
+            float v = z.v / 100.0f * (0.35f + 0.65f * k);
+            if (v > want) { want = v; zf = &z; }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return; }
+    static ZnZone s_last;                                              // the look of the zone last walked in (kept while it eases out)
+    if (zf) s_last = *zf;
+    else if (!s_last.kind) { s_last.fog_col = 0xB8BCC0; s_last.fog_depth = 80.0f; s_last.fog_drift = 0.10f; s_last.kind = ZN_FOG; }
+    g_fog_now += (want - g_fog_now) * 0.08f;                         // eases in and out as you walk
+    if (g_fog_now < 0.01f) return;
+    float t = (float)(GetTickCount64() % 70000) / 1000.0f;
+    float drift = 1.0f + s_last.fog_drift * sinf(t / 7.0f * 6.2832f);
+    if (s_last.fog_bands <= 0 && s_last.fog_grad <= 0) {
+        float al = g_fog_now * drift; if (al > 0.97f) al = 0.97f;
+        game_box(0, 0, 640, 480, ((DWORD)(al * 255.0f) << 24) | s_last.fog_col);
+        return;
+    }
+    // v5.230.7: horizontal layers - heavier toward the ground (grad), each layer drifting on its own (bands) = patchy, rolling fog
+    int n = s_last.fog_bands > 0 ? s_last.fog_bands : 12;
+    for (int i = 0; i < n; i++) {
+        int y0 = 480 * i / n, y1 = 480 * (i + 1) / n;
+        float pos = (i + 0.5f) / n;                                     // 0 top .. 1 bottom
+        float g = 1.0f - s_last.fog_grad + s_last.fog_grad * pos * 1.15f;
+        float roll = 1.0f + s_last.fog_drift * 1.8f * sinf(t * 0.9f + i * 1.7f) * (s_last.fog_bands > 0 ? 1.0f : 0.0f);
+        float al = g_fog_now * drift * g * roll; if (al > 0.97f) al = 0.97f; if (al < 0) al = 0;
+        game_box(0, y0, 640, y1 - y0, ((DWORD)(al * 255.0f) << 24) | s_last.fog_col);
+    }
 }

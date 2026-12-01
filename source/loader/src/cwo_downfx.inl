@@ -132,11 +132,85 @@ static void df_step() {                                           // game thread
 
 // the line, in a speech box by that fighter's HUD panel (HUD preset 7: under its panel; the game's HUD: your side's column on the left,
 // the others' on the right) for 3.5 seconds
+// v5.229.4 (owner 2026-11-30): the line now sits in the campaign's own talk bubble. Game facts (PD Ghidra full pass 065, pd_fn.py,
+// MODLOG 2026-11-30): the battle HUD FUN_140150c30 calls FUN_14016bf60(*0x1404c0140) while *(window object + 0x48) != 0; that draws the
+// window object's 6 bubble slots (0x9c bytes from +0x78: +0x78 open, +0x7c tail shape 0-5 (6 = text box), +0x80 tail place 0-12, +0x84 x,
+// +0x88 y, +0x94 w, +0x98 h, +0x108 tint) from Menu\WusMnEn.alr: bg_box (sprite 100) as the black frame, huki_window (24, a white-to-grey
+// gradient) tinted as the body, window_bgs (25) as the shadow, the zigzag tail huki_arrow_* (tables 0x1402f29c0 / shadow 0x1402f2970: shape
+// 1 place 0-5 under the box, 7-12 above it, 8/10/12 lean left, 7/9/11 right). FUN_14016ba20(_, slot, shape, place, x, y, w, h, text, ..)
+// opens a free slot and sizes it; the campaign's battle message (FUN_14024a410 -> FUN_1401c5a30) opens shape 0 with tint 0xff37877f and
+// sets +0x104 = 0xff001e1a; FUN_1401c5810 closes a slot with +0x78 = 0, +0xac = 0. So: the loader opens a slot with the game's own
+// FUN_14016ba20 (shape 1, its tail up at the fighter's face), tints it like the battle message, and the HUD draws it with the game's own
+// code; our text goes on top. Slots 5 down to 2 only (the quest messages start at 0). If the window object is not drawing in this mode
+// (+0x48 == 0) or its sprites are missing, a look-alike is drawn with boxes (the tinted gradient, black frame, shadow).
+static const ULONG_PTR RVA_WU = 0x4c0140, RVA_WU_OPEN = 0x16ba20;
+static const DWORD DF_TINT = 0xff37877f, DF_TINT2 = 0xff001e1a;
+typedef INT64(__fastcall *PFN_WU_OPEN)(INT64, int, int, int, int, int, int, int, const char *, int, unsigned, unsigned);
+static int g_df_slot[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+static int g_df_path = -1;                                         // 1 = the game's bubble, 0 = look-alike (logged once each)
+
+static ULONG_PTR df_wu() {
+    __try {
+        ULONG_PTR wu = *(ULONG_PTR *)(g_base + RVA_WU);
+        if (!wu || *(int *)(wu + 0x48) == 0) return 0;
+        ULONG_PTR hp = *(ULONG_PTR *)(wu + 0x470);
+        if (!hp) return 0;
+        const int offs[3] = {0x60, 100, 400};                        // huki_window, window_bgs, bg_box handles: loaded?
+        for (int i = 0; i < 3; i++) if ((*(unsigned *)(hp + offs[i]) & 0xff00) >= 0xff00) return 0;
+        return wu;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+}
+
+static void df_close(int s) {
+    if (g_df_slot[s] < 0) return;
+    __try {
+        ULONG_PTR wu = *(ULONG_PTR *)(g_base + RVA_WU);
+        if (wu) { ULONG_PTR e = wu + (ULONG_PTR)g_df_slot[s] * 0x9c; *(int *)(e + 0x78) = 0; *(int *)(e + 0xac) = 0; }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    g_df_slot[s] = -1;
+}
+
+static bool df_open(int s, int x, int y, int w, int h, int place) {
+    ULONG_PTR wu = df_wu();
+    if (!wu) return false;
+    __try {
+        for (int slot = 5; slot >= 2; slot--) {
+            bool ours = false;
+            for (int k = 0; k < 8; k++) if (g_df_slot[k] == slot) ours = true;
+            if (ours || *(int *)(wu + (ULONG_PTR)slot * 0x9c + 0x78) != 0) continue;
+            if (((PFN_WU_OPEN)(g_base + RVA_WU_OPEN))(0, slot, 1, place, x, y, w, h, NULL, 0, 0, 0) == 0) continue;
+            ULONG_PTR e = wu + (ULONG_PTR)slot * 0x9c;
+            *(DWORD *)(e + 0x108) = DF_TINT; *(DWORD *)(e + 0x104) = DF_TINT2;
+            g_df_slot[s] = slot;
+            return true;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return false;
+}
+
+static void df_lookalike(int x, int y, int w, int h, bool right) {
+    // the bubble as the game draws it, in boxes: shadow +4, black frame, the tint over huki_window's white-to-grey gradient
+    game_box(x + 4, y + 4, w + 2, h + 2, 0x80000000);
+    game_box(x - 1, y - 1, w + 4, h + 3, 0xFF000000);
+    const int bands = 6;
+    for (int b = 0; b < bands; b++) {
+        int y0 = y + (h + 1) * b / bands, y1 = y + (h + 1) * (b + 1) / bands;
+        float k = 1.0f - 0.42f * (float)b / (float)(bands - 1);
+        DWORD c = 0xF0000000 | ((DWORD)(0x37 * k) << 16) | ((DWORD)(0x87 * k) << 8) | (DWORD)(0x7f * k);
+        game_box(x, y0, w + 2, y1 - y0, c);
+    }
+    int tx = right ? x + w - 18 : x + 6;                            // a stepped tail up toward the face
+    for (int k = 0; k < 4; k++) game_box(tx + (right ? k * 2 : -k * 2), y - 3 - k * 3, 6 - k, 3, 0xFF000000);
+}
+
 static void df_draw() {
-    if (!g_in_match || ed_online() || !g_df_lines) return;
+    if (!g_in_match || ed_online() || !g_df_lines) { for (int s = 0; s < 8; s++) df_close(s); return; }
     ULONGLONG now = GetTickCount64();
     bool any = false;
-    for (int s = 0; s < 8; s++) if (g_df_say[s].t0 && now - g_df_say[s].t0 < 3500) any = true;
+    for (int s = 0; s < 8; s++) {
+        if (g_df_say[s].t0 && now - g_df_say[s].t0 < 3500) any = true;
+        else df_close(s);
+    }
     if (!any) return;
     int glyphs = *(int *)(g_base + RVA_GLYPHS), cap = *(int *)(g_base + RVA_GLYPH_CAP);
     if (glyphs > cap - 300 || *(int *)(g_base + RVA_OFS_X) != 0 || *(int *)(g_base + RVA_OFS_Y) != 0) return;
@@ -154,16 +228,23 @@ static void df_draw() {
             if (!d.t0 || now - d.t0 >= 3500) continue;
             ULONG_PTR a = d.f >= 0 && d.f < 8 ? acts[d.f] : 0;
             bool right = a && *(int *)(a + 0x1C) != my_team;
-            int fx, fy, w = (int)strlen(d.text) * 7 + 12, x, y;
-            if (ah_face_pos((unsigned)d.f, &fx, &fy)) { y = fy + 31; x = right ? fx + 28 - w : fx; }
-            else { y = 150 + 18 * (right ? nr++ : nl++); x = right ? 640 - 12 - w : 12; }
-            if (x < 2) x = 2;
-            game_box(x, y, w, 15, 0xE0101010);
-            game_box(x, y, w, 1, 0xFFF57E27); game_box(x, y + 14, w, 1, 0xFFF57E27);
-            game_box(x, y, 1, 15, 0xFFF57E27); game_box(x + w - 1, y, 1, 15, 0xFFF57E27);
+            int fx, fy, w = (int)strlen(d.text) * 7 + 16, h = 18, x, y;
+            if (ah_face_pos((unsigned)d.f, &fx, &fy)) { y = fy + ah_face_size() + 30; x = right ? fx + ah_face_size() - w : fx + 4; }
+            else { y = 120 + 54 * (right ? nr++ : nl++); x = right ? 640 - 16 - w : 14; }
+            if (x < 10) x = 10;
+            if (x + w > 628) x = 628 - w;
+            if (g_df_slot[s] < 0) df_open(s, x, y, w, h, right ? 11 : 8);
+            if (g_df_slot[s] >= 0) {
+                ULONG_PTR e = *(ULONG_PTR *)(g_base + RVA_WU) + (ULONG_PTR)g_df_slot[s] * 0x9c;
+                *(int *)(e + 0x84) = x; *(int *)(e + 0x88) = y;     // keep it where its fighter's panel is
+                if (g_df_path != 1) { g_df_path = 1; logf("downed: line in the game's talk bubble (window slot %d)", g_df_slot[s]); }
+            } else {
+                df_lookalike(x, y, w, h, right);
+                if (g_df_path != 0) { g_df_path = 0; logf("downed: talk bubble not available here (window object idle) - look-alike drawn"); }
+            }
             *space = 0; *gap = 1; *fh = 10; *fw = 6;
-            set_rgba(rgba, 0xFF000000); text(x + 7, y + 3, d.text);
-            set_rgba(rgba, 0xFFFFFFFF); text(x + 6, y + 2, d.text);
+            set_rgba(rgba, 0xFF000000); text(x + 10, y + 5, d.text);
+            set_rgba(rgba, 0xFFFFFFFF); text(x + 9, y + 4, d.text);
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     memcpy(rgba, s_rgba, sizeof(s_rgba));

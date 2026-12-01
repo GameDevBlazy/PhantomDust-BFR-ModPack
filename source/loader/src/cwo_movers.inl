@@ -22,19 +22,21 @@
 //   tbox=x0,z0,x1,z1,y0,y1      the trigger box in PD world units
 //   hold=S            (door) seconds it stays at its last point before going back (0 = stays)
 //   push=1            (default for doors) a fighter in its way is pushed clear without damage
+//   knock=1           (v5.229.2) a fighter it hits is also knocked down - Rail Gun's reaction 46 (v5.229.3; knock=N = profile N)
 // The old fault the owner saw (a fighter on a car's roof "continuously moves pretty fast"): the hit test counted a fighter on
 // top as hit and pushed him off every 1.5 s. A fighter at the top's height is never hit now; with carry=1 he rides.
 // Before v5.213 only the first line for a stage moved; now every line for the stage moves (up to 16).
-struct MvLine { char file[16]; char prefix[16]; float speed, damage, spacing, radius; int mode, np; float p[16][3];
-                int carry, has_yaw, push, trig, has_box, count; float top, yaw, box[4], tbox[6], hold; char tname[16]; };
+struct MvLine { char file[16]; char prefix[16]; float speed, damage, spacing, radius; int mode, np; float p[64][3];
+                int carry, has_yaw, push, trig, has_box, count; float top, yaw, box[4], tbox[6], hold; char tname[16]; int knock; float chord;
+                float offset, floor_y, inbox[4]; int has_inbox, fidx; char follow[16]; int solid; };
 enum { MV_LOOP = 0, MV_PINGPONG = 1, MV_DOOR = 2, MV_MIMIC = 3 };
 enum { MV_T_NONE = 0, MV_T_ZONE, MV_T_TARGET, MV_T_MOVER };
-struct MvRun { int cnt; int inst[32]; float len, seg[16]; ULONGLONG t0; ULONGLONG hit[8]; float prev[32][4]; bool have_prev;
+struct MvRun { int cnt; int inst[32]; float len, seg[64]; ULONGLONG t0; ULONGLONG hit[8]; float prev[32][4]; bool have_prev;
                int door; float s; ULONGLONG open_until, last_ms; int tcnt; int tinst[8]; float tpos[8][3]; unsigned tstate[8];
                float cars[32][4]; int nc; float mim[32][3]; float fprev[3]; int mim_f; };
 typedef void(__fastcall *PFN_HEALTH)(ULONG_PTR block, int delta);
 static const ULONG_PTR RVA_HEALTH_ADD = 0x24d7a0;
-static const int MV_MAX = 16;
+static const int MV_MAX = 96;                                  // v5.230.2 (was 16: the labs and traffic filled it)
 static MvLine g_mv[MV_MAX];
 static MvRun g_mvr[MV_MAX];
 static int g_mv_n = -1, g_mv_on = 0;
@@ -55,6 +57,14 @@ static void mv_opts(MvLine &m, const char *q) {
         else if (sscanf_s(tok, "count=%f", &a) == 1) m.count = (int)a;   // v5.214.6 only the first N objects of the prefix move
         else if (sscanf_s(tok, "push=%f", &a) == 1) m.push = a != 0;
         else if (sscanf_s(tok, "box=%f,%f,%f,%f", &a, &b, &c, &d) == 4) { m.has_box = 1; m.box[0] = a; m.box[1] = b; m.box[2] = c; m.box[3] = d; }
+        else if (sscanf_s(tok, "knock=%d", &m.knock) == 1) {}
+        else if (sscanf_s(tok, "chord=%f", &m.chord) == 1) {}
+        // v5.230.4 (owner 2026-11-30):
+        else if (sscanf_s(tok, "offset=%f", &m.offset) == 1) {}         // this line sits N units behind on the path
+        else if (sscanf_s(tok, "follow=%15s", m.follow, (unsigned)sizeof(m.follow)) == 1) {}   // run on that line's clock (doors on their coach)
+        else if (sscanf_s(tok, "floor=%f", &m.floor_y) == 1) {}
+        else if (sscanf_s(tok, "solid=%d", &m.solid) == 1) {}           // v5.230.6 its objects never break (the coaches; their doors do)         // the inside floor's height: a fighter on it rides and is never hit
+        else if (sscanf_s(tok, "inbox=%f,%f,%f,%f", &a, &b, &c, &d) == 4) { m.has_inbox = 1; m.inbox[0] = a; m.inbox[1] = b; m.inbox[2] = c; m.inbox[3] = d; }          // v5.230.1 heading from a point chord/2 behind to chord/2 ahead (a car on two bogies)          // v5.229.2 a hit fighter is knocked down too
         else if (sscanf_s(tok, "tbox=%f,%f,%f,%f,%f,%f", &a, &b, &c, &d, &e, &f) == 6) { m.tbox[0] = a; m.tbox[1] = b; m.tbox[2] = c; m.tbox[3] = d; m.tbox[4] = e; m.tbox[5] = f; }
         else if (!strncmp(tok, "tname=", 6)) strncpy_s(m.tname, tok + 6, _TRUNCATE);
         else if (!strcmp(tok, "trigger=zone")) m.trig = MV_T_ZONE;
@@ -70,7 +80,7 @@ static void mv_load() {
     swprintf_s(path, MAX_PATH, L"%sCwoMovers.txt", g_dir);
     FILE *fp = NULL;
     if (_wfopen_s(&fp, path, L"r") == 0 && fp) {
-        char line[1024];
+        char line[4096];                                         // v5.230.1 up to 64 path points
         while (fgets(line, sizeof(line), fp) && g_mv_n < MV_MAX) {
             if (line[0] == '#') continue;
             MvLine m = {};
@@ -81,7 +91,7 @@ static void mv_load() {
             m.mode = !_stricmp(mode, "pingpong") ? MV_PINGPONG : !_stricmp(mode, "door") ? MV_DOOR : !_stricmp(mode, "mimic") ? MV_MIMIC : MV_LOOP;
             const char *q = line + used;
             int adv = 0;
-            while (m.np < 16 && sscanf_s(q, "%f %f %f%n", &m.p[m.np][0], &m.p[m.np][1], &m.p[m.np][2], &adv) == 3) { m.np++; q += adv; }
+            while (m.np < 64 && sscanf_s(q, "%f %f %f%n", &m.p[m.np][0], &m.p[m.np][1], &m.p[m.np][2], &adv) == 3) { m.np++; q += adv; }
             mv_opts(m, q);
             bool ok = m.np >= 2 && m.speed > 0 && m.speed <= 60 && m.damage >= 0 && m.damage <= 20 && m.spacing >= 0 && m.radius >= 0 && m.radius <= 20;
             if (ok && (m.mode == MV_DOOR || m.mode == MV_MIMIC) && m.trig == MV_T_NONE) ok = false;
@@ -345,6 +355,15 @@ static void mv_upd_install() {
     logf("moving objects: the fighter update's motion call (exe+%llx) goes through the loader (riding moving pieces)", (unsigned long long)MV_UPD_SITE);
 }
 
+// v5.230.6 (in game 2026-11-30: Bullet of Fire broke a whole coach - the train's cars are crumble-class objects like their doors):
+// the objects of a line with solid=1 never break - the crumble class's two break steps (cwo_reform.inl, vtable 0x1404830a8 slots
+// 26 / 27, the break itself) are skipped for them. Filled every frame from the lines' own instances.
+static ULONG_PTR g_mv_solid[64];
+static int g_mv_nsolid;
+static bool mv_is_solid(ULONG_PTR obj) {
+    for (int k = 0; k < g_mv_nsolid; k++) if (g_mv_solid[k] == obj) return true;
+    return false;
+}
 static void mv_line_step(int li, void **inst, int n, ULONGLONG now) {
     const MvLine &m = g_mv[li];
     MvRun &r = g_mvr[li];
@@ -412,14 +431,30 @@ static void mv_line_step(int li, void **inst, int n, ULONGLONG now) {
         else if (r.door == 3) { r.s -= v; if (r.s <= 0) { r.s = 0; r.door = 0; } }
         s0 = r.s;
     } else s0 = (float)(now - r.t0) / 1000.0f * m.speed * 10.0f;
+    if (m.follow[0] && m.mode != MV_DOOR) {                      // v5.230.4 another line's clock (found once by its prefix)
+        int k = m.fidx - 1;
+        if (k < 0) { for (int q = 0; q < g_mv_n; q++) if (q != li && !_stricmp(g_mv[q].prefix, m.follow) && !_stricmp(g_mv[q].file, m.file)) { k = q; break; }
+                     const_cast<MvLine &>(m).fidx = k + 1; }
+        if (k >= 0 && g_mvr[k].cnt >= 0) s0 = (float)(now - g_mvr[k].t0) / 1000.0f * g_mv[k].speed * 10.0f;
+    }
+    s0 -= m.offset;
     bool col = m.carry || m.mode == MV_DOOR || (g_mv_frame % 2) == 0;   // collision remade every frame for what you stand on / walk into
     r.nc = 0;
     for (int j = 0; j < r.cnt; j++) {
         int i = r.inst[j];
         if (i >= n || !inst[i]) continue;
         char *o = (char *)inst[i];
+        if (m.solid && g_mv_nsolid < 64 && !mv_is_solid((ULONG_PTR)o)) g_mv_solid[g_mv_nsolid++] = (ULONG_PTR)o;
         float p[3], yaw;
         mv_at(m, r, s0 - j * m.spacing * 10.0f, p, &yaw);
+        if (m.chord > 0 && !m.has_yaw) {                         // v5.230.1 (owner 2026-11-30: "the less pieces we have, the more non-immersive it looks
+            float pa[3], pb[3], ya, yb;                          // when it makes the turn"): the car's line between its two bogies, so it turns smoothly
+            float sj = s0 - j * m.spacing * 10.0f;
+            mv_at(m, r, sj + m.chord * 0.5f, pa, &ya); mv_at(m, r, sj - m.chord * 0.5f, pb, &yb);
+            float dx = pa[0] - pb[0], dz = pa[2] - pb[2];
+            if (dx != 0 || dz != 0) yaw = atan2f(dx, dz);
+            for (int c = 0; c < 3; c++) p[c] = (pa[c] + pb[c]) * 0.5f;   // the car's middle on the chord (inside the curve, as a real car)
+        }
         const int *ri = (const int *)(o + OBJ_ROT);
         float rr[3] = {(float)ri[0] / ANGLE_UNITS, yaw, (float)ri[2] / ANGLE_UNITS};
         PFN_SETPOS sp = *(PFN_SETPOS *)(*(char **)o + VT_SET_POSITION);
@@ -436,6 +471,13 @@ static void mv_line_step(int li, void **inst, int n, ULONGLONG now) {
         float c = cosf(car[3]), s = sinf(car[3]);
         float x = dx * c - dz * s, z = dx * s + dz * c;          // into the object's own frame (its +z = heading)
         *lx = x; *lz = z;
+        if (m.has_inbox) {                                       // v5.230.4 standing on the inside floor
+            float dyf = fp[1] - (car[1] + m.floor_y);
+            // v5.230.5 (in game 2026-11-30: a fighter riding inside was hit by its own coach) - the inside reaches from the floor to
+            // the ceiling (top - floor - 2), so a jump or a knock-up inside the car still counts as inside
+            float ceil_ = m.top > m.floor_y + 4.0f ? m.top - m.floor_y - 2.0f : 8.0f;
+            if (dyf > -6.0f && dyf < ceil_ && x >= m.inbox[0] && x <= m.inbox[2] && z >= m.inbox[1] && z <= m.inbox[3]) return true;
+        }
         float dy = fp[1] - (car[1] + m.top);
         if (dy < -6.0f || dy > 5.0f) return false;
         if (m.has_box) return x >= m.box[0] && x <= m.box[2] && z >= m.box[1] && z <= m.box[3];
@@ -505,6 +547,7 @@ static void mv_line_step(int li, void **inst, int n, ULONGLONG now) {
     for (int f = 0; f < nf; f++) {
         ULONG_PTR a = acts[f];
         if (!a || !*(int *)(a + 0x20) || now < r.hit[f]) continue;
+        if (m.knock && *(int *)(a + 0x24) <= 0) continue;            // v5.229.3 a KO'd fighter (life 0) is never hit again - as the game's hits
         float *fp = (float *)(a + 0x12E40);
         if (!_finite(fp[0]) || !_finite(fp[1]) || !_finite(fp[2])) continue;
         for (int c = 0; c < r.nc; c++) {
@@ -515,12 +558,27 @@ static void mv_line_step(int li, void **inst, int n, ULONGLONG now) {
             float along = dx * fx + dz * fz, across = dx * fz - dz * fx;
             if (fabsf(along) > half || fabsf(across) > R || dy < -10.0f || dy > m.top - 4.0f) continue;
             if (m.damage > 0) ((PFN_HEALTH)(g_base + RVA_HEALTH_ADD))(a + 0x40, -(int)m.damage);
+            // v5.229.2 (owner 2026-11-30): knock=1 - the game's own hit reaction (FUN_140258690, spx_react:
+            // knocked down, as an Ice Storm hit) after the damage; the push below still moves the fighter clear of the lane
+            // v5.229.3 (owner 2026-11-30): the reaction is Rail Gun's own (skill 39 record +0x6E = 46, the straight
+            // knock-down; Flame Sword's 64 spins) - knock=1 = 46, knock=N = profile N; angle = the fighter's own facing. A hit that takes
+            // the last life leaves it at 0: the game's own KO keeps the fighter down after the fall (life 0 = downed, until revived).
+            bool downed = false;
+            if (m.knock) {
+                __try {
+                    ULONG_PTR mo = a + 0x12F00;
+                    if (*(ULONG_PTR *)(mo + 0xBD0) == a) {
+                        ((PFN_HIT_REACT)(g_base + RVA_HIT_REACT))(mo, m.knock > 1 ? m.knock : 46, -1, *(int *)(a + 0x12E68), 0, 0);
+                        downed = true;
+                    }
+                } __except (EXCEPTION_EXECUTE_HANDLER) {}
+            }
             float side = across >= 0 ? 1.0f : -1.0f, push = R + 15.0f - fabsf(across);
             float dpush[3] = {side * fz * push, 0.0f, -side * fx * push};
             mv_shift_fighter(f, dpush);
             r.hit[f] = now + (m.damage > 0 ? 1500 : 200);
-            if (g_mv_logs++ < 200) logf("moving objects: fighter %d %s by '%s*' %d (-%.0f health, pushed %.1f m aside)", f + 1, m.damage > 0 ? "hit" : "pushed",
-                                       m.prefix, c + 1, m.damage, push / 10.0f);
+            if (g_mv_logs++ < 200) logf("moving objects: fighter %d %s by '%s*' %d (-%.0f health, pushed %.1f m aside%s) - at car-local (%.1f, %.1f), %.1f above the car base",
+                                       f + 1, m.damage > 0 ? "hit" : "pushed", m.prefix, c + 1, m.damage, push / 10.0f, downed ? ", knocked down" : "", lx, lz, dy);
             break;
         }
     }
@@ -538,7 +596,7 @@ static void mv_step() {                                          // game thread,
         else if (g_mv_on) logf("moving objects: off");
         g_mv_on = on;
         strncpy_s(g_mv_stage, stage && on ? stage : "", _TRUNCATE);
-        memset(g_mvr, 0, sizeof(g_mvr));
+        memset(g_mvr, 0, sizeof(g_mvr)); g_mv_nsolid = 0;
         for (int i = 0; i < MV_MAX; i++) g_mvr[i].cnt = -1;
     }
     if (!on) return;

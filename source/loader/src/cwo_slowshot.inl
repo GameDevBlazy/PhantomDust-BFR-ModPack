@@ -29,8 +29,47 @@ static float ss_factor(const float *p) {                         // PERCENT / 10
 }
 
 static void hc_seen(char *o);                                    // v5.217 cwo_debrisbody.inl
+// v5.230.2 RICOCHET WALLS (owner 2026-11-30): zone
+// boxes of kind ricochet. Only objects moved by the game's own shot update (FUN_140264710: they fly along their matrix's forward row
+// +0xF0 by their speed) bounce: melee, mines and area skills (other updates) pass through as before. A shot whose place enters the box
+// is put back on its last place, and its forward row is mirrored across the face it came through (VALUE 0) or turned straight back
+// (VALUE 1); the side row turns with it so the matrix stays a rotation; the effect follows at once.
+static const ULONG_PTR RVA_SHOT_UPDATE = 0x264710;
+static unsigned g_rc_logs;
+static bool ss_is_shot(char *o) {
+    ULONG_PTR row = *(ULONG_PTR *)(o + 0x1E0);
+    ULONG_PTR t0 = g_base + SS_ATK_TABLE;
+    if (row < t0 || row >= t0 + 0x18 * SS_NATK || (row - t0) % 0x18) return false;
+    int k = (int)((row - t0) / 0x18);
+    return g_slw_orig[k] == (PFN_SS_UPD)(g_base + RVA_SHOT_UPDATE);
+}
+static bool ss_ricochet(char *o) {
+    if (g_zn_n <= 0 || !g_in_match || ed_online() || !ss_is_shot(o)) return false;
+    char buf[16];
+    const char *stage = zn_stage_name(buf, sizeof(buf));
+    if (!stage) return false;
+    float *pos = (float *)(o + 0x100), *last = (float *)(o + 0x140);
+    for (int i = 0; i < g_zn_n; i++) {
+        const ZnZone &z = g_zn[i];
+        if (z.kind != ZN_RICOCHET || _stricmp(z.file, stage) || !zn_in(z, pos) || zn_in(z, last)) continue;
+        float *f = (float *)(o + 0xF0), *r = (float *)(o + 0xD0);
+        float x0 = z.a[0] < z.a[2] ? z.a[0] : z.a[2], x1 = z.a[0] < z.a[2] ? z.a[2] : z.a[0];
+        float z0 = z.a[1] < z.a[3] ? z.a[1] : z.a[3], z1 = z.a[1] < z.a[3] ? z.a[3] : z.a[1];
+        int ax = (last[0] < x0 || last[0] > x1) ? 0 : (last[2] < z0 || last[2] > z1) ? 2 : 1;   // the face it came through
+        if (z.v >= 1) { for (int c = 0; c < 3; c++) { f[c] = -f[c]; r[c] = -r[c]; } }          // straight back at the shooter
+        else { f[ax] = -f[ax]; r[ax] = -r[ax]; for (int c = 0; c < 3; c++) r[c] = -r[c]; }      // mirrored off the face
+        memcpy(pos, last, 12);
+        unsigned h = *(unsigned *)(o + 0x30);
+        FxGame g;
+        if (h != FX_NONE && fx_game(&g) && fx_alive(g, h)) memcpy((void *)(g.mgr + 0x60 + (ULONG_PTR)(h & 0xFFF) * 0xF0 + 0x50), o + 0xD0, 64);
+        if (g_rc_logs++ < 40) logf("ricochet: skill %d bounced %s at (%.0f, %.0f, %.0f)", *(int *)(o + 0x14), z.v >= 1 ? "back" : "off the wall", pos[0], pos[1], pos[2]);
+        return true;
+    }
+    return false;
+}
 static void ss_after(char *o) {
     hc_seen(o);
+    if (ss_ricochet(o)) return;
     float *pos = (float *)(o + 0x100);
     const float *last = (const float *)(o + 0x140);
     float k = ss_factor(pos);

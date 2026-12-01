@@ -189,10 +189,12 @@ static int spx_owner(FxGame &g) {
     return g_spx_owner;
 }
 static void spx_unfreeze_all() { memset(g_spx_frozen_until, 0, sizeof(g_spx_frozen_until)); }
-static SfxPlace g_spx[64];
+static SfxPlace g_spx[256];                                     // v5.230.8 64 -> 256 (70 lines were in use: the last 6 - the fog room - were dropped)
 static int g_spx_n = -1;
+static bool g_spx_reload_zones;                                  // v5.230.7 test reload: zones too (cwo_zones.inl reads it)
+static bool cwo_test_reload_changed(const wchar_t *name, FILETIME *last);   // cwo_zones.inl
 static LONG g_spx_pack = -2;
-static bool g_spx_loaded[64];
+static bool g_spx_loaded[256];
 
 static void spx_load() {
     g_spx_n = 0;
@@ -200,7 +202,7 @@ static void spx_load() {
     FILE *f = NULL;
     if (cwo_wfopen(&f, p, L"r") != 0 || !f) return;
     char line[200];
-    while (g_spx_n < 64 && fgets(line, sizeof(line), f)) {
+    while (g_spx_n < 256 && fgets(line, sizeof(line), f)) {
         if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
         SfxPlace s;
         memset(&s, 0, sizeof(s));
@@ -379,6 +381,13 @@ static void spx_step() {                                           // game threa
     if (g_spx_n <= 0) return;
     FxGame g;
     if (!fx_game(&g)) return;
+    {                                                                // v5.230.7 test rounds: CwoStageFx.txt saved again mid-match
+        static FILETIME s_ft; static unsigned s_f;
+        if ((++s_f % 30) == 0 && cwo_test_reload_changed(L"CwoStageFx.txt", &s_ft)) {
+            spx_stop_all(g); spx_load(); logf("stage effects: test reload (file saved)");
+            if (g_spx_n <= 0) return;
+        }
+    }
     LONG k = g_mx_cur;
     // v5.148.11 (in game 16:16 / 16:22 / 16:27 / 16:47: access violation at exe+1e4ef in the particle draw, FUN_14001e4b0 <-
     // FUN_14001de70 = a texture entry marked created (-1) whose texture object was freed). Ghidra: the effect load FUN_140189e80
@@ -392,6 +401,18 @@ static void spx_step() {                                           // game threa
         if (ph != lastph) {
             if (ph >= 1 && ph <= 5 && (lastph <= 0 || lastph >= 9)) {
                 memset(g_spx_loaded, 0, sizeof(g_spx_loaded));
+                // v5.230.7 (agent's offline test rounds, owner 2026-12-01 "screenshots of the fog and the lift color checks"): with
+                // CwoTestReload.txt in the loader folder, each new match reads CwoStageFx.txt and CwoStageZones.txt again, so a
+                // round's change is seen at the next match without restarting the game. Never online.
+                {
+                    wchar_t tp[MAX_PATH]; swprintf_s(tp, MAX_PATH, L"%sCwoTestReload.txt", g_dir);
+                    if (!ed_online() && GetFileAttributesW(tp) != INVALID_FILE_ATTRIBUTES) {
+                        spx_stop_all(g);
+                        spx_load();
+                        g_spx_reload_zones = true;
+                        logf("stage effects: test reload at the new match (CwoTestReload.txt)");
+                    }
+                }
                 if (!ed_online() && *(int *)(g_base + RVA_CUR_STAGE) == LIST_STAGE && k >= 0 && k < g_mx_count) {
                     int nl = 0;
                     __try {

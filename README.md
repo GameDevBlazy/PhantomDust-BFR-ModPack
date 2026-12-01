@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.93
+# BFR mod pack 1.50.94
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -259,6 +259,9 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.94**: FIXES - Single Play: the stage you pick in the options is the one that loads (a pack stage could be swapped for
+  another pack stage on the way into the match); stages keep all their placed effects (only the first 64 lines of the effect
+  list were read).
 - **1.50.93**: NEW - COLOR 16 "Demented" for every player and monster: a broken, storm-worn stone statue of the fighter (no head,
   a lost arm or leg, or broken chunks off a monster; mixed per fighter), made from your own game files at the first start.
 - **1.50.92**: FIXES - 3 vs 3: fighters 5 and 6's panels no longer stay up after the match (the result screen) or in later

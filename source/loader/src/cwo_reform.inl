@@ -148,8 +148,20 @@ static void rf_after_break(void *p) {
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
-static void __fastcall rf_brk_hit_w(void *p, void *b, void *c, void *d) { g_rf_brk_orig[0](p, b, c, d); rf_after_break(p); }
-static void __fastcall rf_brk_w(void *p, void *b, void *c, void *d) { g_rf_brk_orig[1](p, b, c, d); rf_after_break(p); }
+static bool rf_solid(void *p) {                                   // v5.230.6 a solid mover's object (cwo_movers.inl): no break
+    if (!p || g_mv_nsolid <= 0) return false;
+    __try {
+        ULONG_PTR comp = (ULONG_PTR)p - *(int *)((char *)p - 4) - 0x10;
+        if (mv_is_solid(rf_obj_of(comp))) {
+            static unsigned s_logs;
+            if (s_logs++ < 20) logf("moving objects: a solid object (%p) was hit - kept whole (no break)", (void *)rf_obj_of(comp));
+            return true;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return false;
+}
+static void __fastcall rf_brk_hit_w(void *p, void *b, void *c, void *d) { if (rf_solid(p)) return; g_rf_brk_orig[0](p, b, c, d); rf_after_break(p); }
+static void __fastcall rf_brk_w(void *p, void *b, void *c, void *d) { if (rf_solid(p)) return; g_rf_brk_orig[1](p, b, c, d); rf_after_break(p); }
 static void rf_brk_install() {
     ULONG_PTR *vt = (ULONG_PTR *)(g_base + RF_VT);
     if (vt[RF_SLOT_HIT] != g_base + RF_THUNK_HIT || vt[RF_SLOT_BREAK] != g_base + RF_THUNK_BREAK) {
