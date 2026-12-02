@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.94
+# BFR mod pack 1.50.95
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -259,6 +259,8 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.95**: FIX - 60 FPS: Nanashi no longer looks laggy or glitchy when he runs. His coat (and every fighter's coat or hair)
+  is now smoothed along with the body, so his whole body moves at 60 again and the coat stays on.
 - **1.50.94**: FIXES - Single Play: the stage you pick in the options is the one that loads (a pack stage could be swapped for
   another pack stage on the way into the match); stages keep all their placed effects (only the first 64 lines of the effect
   list were read).

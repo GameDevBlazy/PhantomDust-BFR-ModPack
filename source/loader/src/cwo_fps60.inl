@@ -31,10 +31,69 @@ static volatile LONG g_fp_on;                                      // CwoFps.txt
 static const int FP_MAXJ = 192;
 struct FpFighter { ULONG_PTR actor; int nj; bool valid; float bones[2][(FP_MAXJ + 1) * 16]; float view[2][16]; float pos[2][3]; };
 static FpFighter g_fp_f[8];
+// v5.230.10 (owner 2026-12-02, Nanashi looked glitchy at 60 FPS): a fighter's cloth pieces (coat, hair) are separate models. Game facts (Ghidra full pass 065, pd_fn):
+// the fighter tick FUN_14024ec80 runs the cloth physics FUN_14025ec30(attachment, actor + 0x13b88) for each of the 32 attachment
+// slots at actor + 0x13c90; the fighter draw FUN_14024f5e0 then draws each one with FUN_14025f8b0, which sets the bone list to the
+// attachment's OWN array *(attachment + 0x140) and walks its model *(attachment + 0x170) (a 0x11 container: group offset at
+// [*(int *)(attachment + 0x178) + 8]). That array was never blended, so the coat stayed on the tick while the body was blended
+// (the 5.188.49 - 5.214.4 jacket reports), and 5.214.4 then froze Nanashi's whole pose at 30 while his place and the camera moved
+// at 60 - the stutter. Now each attachment's bones are kept and blended like the body's, and Nanashi blends again.
+static const int FA_MAX = 6, FA_MAXJ = 128;
+struct FpAtt { ULONG_PTR att; const float *arr; int nj; bool valid; float bones[2][(FA_MAXJ + 1) * 16]; };
+static FpAtt g_fp_a[8][FA_MAX];
+static bool g_fp_a_logged[8];
 static int g_fp_last_tick = -1, g_fp_cur;                          // g_fp_cur = which of the 2 slots holds the newest tick
 static LONGLONG g_fp_tick_qpc, g_fp_qpf;
 static bool g_fp_mid_done, g_fp_in_mid;
 
+static int fp_model_joints(const unsigned *g, int grp) {         // chunk 0x03 count of a model (grp: 0x11 container group)
+    __try {
+        if (!g) return 0;
+        if (g[0] == 0x11) { if (grp < 0 || grp > 0x100 || !g[grp + 8]) return 0; g = (const unsigned *)((const char *)g + g[grp + 8]); }
+        for (int k = 0; k < 64 && g[0]; k++) {
+            if (g[0] == 0x03) { int n = (int)(g[2] & 0xFFFF); return n > 0 && n <= FA_MAXJ ? n : 0; }
+            if (g[1] < 8 || g[1] > 0x400000) return 0;
+            g = (const unsigned *)((const char *)g + g[1]);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return 0;
+}
+static void fp_capture_att(int i, ULONG_PTR a, const float *body) {   // a new tick: the fighter's cloth pieces (attachments)
+    int s = 0;
+    for (int k = 0; k < 32 && s < FA_MAX; k++) {
+        ULONG_PTR att = 0;
+        __try { att = *(ULONG_PTR *)(a + 0x13c90 + 8 * (ULONG_PTR)k); } __except (EXCEPTION_EXECUTE_HANDLER) { att = 0; }
+        if (!att) continue;
+        FpAtt &A = g_fp_a[i][s];
+        __try {
+            const float *arr = *(const float **)(att + 0x140);
+            int nj = fp_model_joints(*(const unsigned **)(att + 0x170), *(int *)(att + 0x178));
+            if (!arr || arr == body || !nj) continue;
+            bool same = A.att == att && A.arr == arr && A.nj == nj;
+            memcpy(A.bones[g_fp_cur], arr, (size_t)(nj + 1) * 64);
+            A.valid = same; A.att = att; A.arr = arr; A.nj = nj;
+            if (!g_fp_a_logged[i]) { g_fp_a_logged[i] = true; logf("60 fps: fighter %d cloth piece (slot %d) %d joints - blended too", i, k, nj); }
+            s++;
+        } __except (EXCEPTION_EXECUTE_HANDLER) { A.valid = false; A.att = 0; }
+    }
+    for (; s < FA_MAX; s++) { g_fp_a[i][s].valid = false; g_fp_a[i][s].att = 0; }
+}
+static void fp_blend_joint(float *m, const float *mp, const float *mc, float t);
+static void fp_apply_att(int i, float t, bool restore) {
+    int c = g_fp_cur, p = c ^ 1;
+    for (int s = 0; s < FA_MAX; s++) {
+        FpAtt &A = g_fp_a[i][s];
+        if (!A.valid || !A.att) continue;
+        __try {
+            float *arr = *(float **)(A.att + 0x140);
+            if (arr != A.arr) { A.valid = false; continue; }
+            int nb = (A.nj + 1) * 16;
+            if (restore) { memcpy(arr, A.bones[c], (size_t)nb * 4); continue; }
+            for (int k = 0; k < nb; k++) arr[k] = A.bones[p][k] + (A.bones[c][k] - A.bones[p][k]) * t;
+            if (t > 0.0f) for (int j = 0; j <= A.nj; j++) fp_blend_joint(arr + j * 16, A.bones[p] + j * 16, A.bones[c] + j * 16, t);
+        } __except (EXCEPTION_EXECUTE_HANDLER) { A.valid = false; }
+    }
+}
 static int fp_joints(ULONG_PTR actor) {                            // the joint count of a fighter's model (0 = unknown)
     __try {
         const unsigned *g = *(const unsigned **)(actor + 0x12c78);
@@ -120,7 +179,7 @@ static void fp_capture() {                                         // a new tick
         FpFighter &F = g_fp_f[i];
         ULONG_PTR a = i < cwo_nfighters() && i < 8 ? cwo_actors()[i] : 0;   // v5.146 the moved table when six fighters is on
         __try {
-            if (!a || !*(int *)(a + 0x20)) { F.valid = false; F.actor = 0; continue; }
+            if (!a || !*(int *)(a + 0x20)) { F.valid = false; F.actor = 0; for (int s = 0; s < FA_MAX; s++) g_fp_a[i][s].valid = false; continue; }
             int nj = fp_joints(a);
             const float *bones = *(const float **)(a + 0x13940);
             if (!nj || !bones) { F.valid = false; F.actor = 0; continue; }
@@ -130,6 +189,7 @@ static void fp_capture() {                                         // a new tick
             memcpy(F.pos[g_fp_cur], (const void *)(a + 0x12E40), 12);
             F.valid = same;                                        // a previous tick of the same fighter is needed to blend
             F.actor = a; F.nj = nj;
+            fp_capture_att(i, a, bones);
         } __except (EXCEPTION_EXECUTE_HANDLER) { F.valid = false; F.actor = 0; }
     }
 }
@@ -188,7 +248,7 @@ static void fp_apply(float t, bool restore) {                      // live <- bl
             // stayed at the tick's copy while the fly wrote it): the editor's fly writes player 1's position on the draw path,
             // between this blend and its restore - while flying, that position is the fly's own (not blended, not put back)
             bool flypos = g_flying && i == 0;
-            if (restore) { memcpy(bones, F.bones[c], (size_t)nb * 4); memcpy(view, F.view[c], 64); if (!flypos) memcpy(pos, F.pos[c], 12); continue; }
+            if (restore) { memcpy(bones, F.bones[c], (size_t)nb * 4); memcpy(view, F.view[c], 64); if (!flypos) memcpy(pos, F.pos[c], 12); fp_apply_att(i, 0, true); continue; }
             for (int k = 0; k < nb; k++) bones[k] = F.bones[p][k] + (F.bones[c][k] - F.bones[p][k]) * t;
             // v5.188.49 (owner 2026-11-20): a straight blend of two rotations shortens each axis (by cos of
             // half the turn), so between two ticks every joint shrank toward its centre and outer layers (the jacket) sank into the
@@ -202,17 +262,12 @@ static void fp_apply(float t, bool restore) {                      // live <- bl
             // after the 5.188.49 and 5.192.4 blend fixes): the jacket follows matrices this blend does not touch, so a blended body
             // and an unblended jacket part on every extra frame. Nanashi's model (pc00a) keeps the game's own pose (his place and
             // the camera are still blended - he moves at 60); every other fighter blends as before.
-            bool noblend = false;
-            if (i < 8) {
-                unsigned w = *(unsigned *)(cwo_gaddr(0x4bc420) + 0x48 * (ULONG_PTR)i + 8);
-                int row = (int)(w & 0xFFFF);
-                noblend = row >= 0 && row < 256 && !_strnicmp(g_hf_row_stem[row], "pc00a", 5);
-            }
-            if (noblend) memcpy(bones, F.bones[c], (size_t)nb * 4);
-            else if (t > 0.0f)
+            // v5.230.10: the pc00a freeze of 5.214.4 is gone - the coat's own bones are blended now (fp_apply_att)
+            if (t > 0.0f)
                 for (int j = 0; j <= F.nj; j++) fp_blend_joint(bones + j * 16, F.bones[p] + j * 16, F.bones[c] + j * 16, t);
             for (int k = 0; k < 16; k++) view[k] = F.view[p][k] + (F.view[c][k] - F.view[p][k]) * t;
             if (!flypos) for (int k = 0; k < 3; k++) pos[k] = F.pos[p][k] + (F.pos[c][k] - F.pos[p][k]) * t;
+            fp_apply_att(i, t, false);
         } __except (EXCEPTION_EXECUTE_HANDLER) { F.valid = false; }
     }
 }
