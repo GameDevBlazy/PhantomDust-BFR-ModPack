@@ -31,7 +31,7 @@ static volatile LONG g_fp_on;                                      // CwoFps.txt
 static const int FP_MAXJ = 192;
 struct FpFighter { ULONG_PTR actor; int nj; bool valid; float bones[2][(FP_MAXJ + 1) * 16]; float view[2][16]; float pos[2][3]; };
 static FpFighter g_fp_f[8];
-// v5.230.10 (owner 2026-12-02, Nanashi looked glitchy at 60 FPS): a fighter's cloth pieces (coat, hair) are separate models. Game facts (Ghidra full pass 065, pd_fn):
+// v5.233.11 (owner 2026-12-02): a fighter's cloth pieces (coat, hair) are separate models. Game facts (Ghidra full pass 065, pd_fn):
 // the fighter tick FUN_14024ec80 runs the cloth physics FUN_14025ec30(attachment, actor + 0x13b88) for each of the 32 attachment
 // slots at actor + 0x13c90; the fighter draw FUN_14024f5e0 then draws each one with FUN_14025f8b0, which sets the bone list to the
 // attachment's OWN array *(attachment + 0x140) and walks its model *(attachment + 0x170) (a 0x11 container: group offset at
@@ -262,7 +262,7 @@ static void fp_apply(float t, bool restore) {                      // live <- bl
             // after the 5.188.49 and 5.192.4 blend fixes): the jacket follows matrices this blend does not touch, so a blended body
             // and an unblended jacket part on every extra frame. Nanashi's model (pc00a) keeps the game's own pose (his place and
             // the camera are still blended - he moves at 60); every other fighter blends as before.
-            // v5.230.10: the pc00a freeze of 5.214.4 is gone - the coat's own bones are blended now (fp_apply_att)
+            // v5.233.11: the pc00a freeze of 5.214.4 is gone - the coat's own bones are blended now (fp_apply_att)
             if (t > 0.0f)
                 for (int j = 0; j <= F.nj; j++) fp_blend_joint(bones + j * 16, F.bones[p] + j * 16, F.bones[c] + j * 16, t);
             for (int k = 0; k < 16; k++) view[k] = F.view[p][k] + (F.view[c][k] - F.view[p][k]) * t;

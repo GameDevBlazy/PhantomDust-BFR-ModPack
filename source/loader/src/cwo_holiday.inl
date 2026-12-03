@@ -160,7 +160,10 @@ static void th_step() {                                          // CwoOverlayFr
     if (g_th_popup == 4) g_th_popup = 3;
     if (g_in_match && g_th_popup != 3) g_th_popup = 3;
 }
-static const char *TH_NEWS[] = {"WHAT'S NEW (BFR, 29 Nov)",          // v5.224.5 BFR 1.50.88
+static const char *TH_NEWS[] = {"WHAT'S NEW (BFR, 3 Dec)",           // v5.233.13 BFR 1.50.96 (was 29 Nov, 1.50.88)
+                                "- New maps: Ring Line Station, Downtown,",
+                                "  Crash Site and Another World",
+                                "- Antarctic Outpost: its latest version",
                                 "- Single Play: Feature Lab and Skill Lab",
                                 "- HUD preset 7: Arena Top",
                                 "- Map Test: a Guard to practise on",

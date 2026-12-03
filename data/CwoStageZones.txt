@@ -75,3 +75,5 @@ mx322 teleport 10 b 70 -360 110 -320 25 60 to=-510,800   # GO 10 -> chars
 mx322 teleport 0 b -496 689 -464 721 25 60 to=spawn   # room 10 -> your start point
 mx322 teleport 11 b -110 -360 -70 -320 25 60 to=-510,-985   # GO 11 -> visions
 mx322 teleport 0 b -496 -1096 -464 -1064 25 60 to=spawn   # room 11 -> your start point
+mx370 ladder 1.5 b -409 300 -391 310 99 187
+mx372 ladder 1.5 b -124 470 -110 490 100 253.5

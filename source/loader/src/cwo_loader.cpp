@@ -26,6 +26,7 @@
 #include <tlhelp32.h>
 #include <stdio.h>
 #include <math.h>
+#include <intrin.h>
 #include <map>
 #include <string>
 #include <roapi.h>
@@ -36,7 +37,7 @@ using ABI::Windows::Gaming::Input::IGamepad;
 using ABI::Windows::Gaming::Input::IGamepadStatics;
 using ABI::Windows::Gaming::Input::GamepadVibration;
 
-#define CWO_VERSION "5.230.10"
+#define CWO_VERSION "5.233.13"
 
 static const ULONG_PTR RVA_ACTORS = 0x4bc9d8;
 static const ULONG_PTR RVA_STAGE = 0x3e0304;
@@ -1451,6 +1452,7 @@ static int cpu_level_pick();
 #include "cwo_zones.inl"                                 // v5.208 stage zones (shallow water, coloured emitters)
 #include "cwo_floatobj.inl"                              // v5.206 floating / bobbing stage objects (underwater stage)
 #include "cwo_movers.inl"                                // v5.209 moving stage objects (box on a path, the train)
+#include "cwo_footprint.inl"                             // v5.232.0 footprints in the sand (CwoFootprints.txt)
 #include "cwo_mapswitch.inl"                             // v5.211 change map now (pause menu, Map Test)
 #include "cwo_p2hud.inl"                                 // v5.212 PLAYER 2 OFF: skip split screen pass 1 of the HUD panels
 #include "cwo_reform.inl"                                // v5.213 reforming breakables (CwoReform.txt)
@@ -1476,6 +1478,7 @@ static int cpu_level_pick();
 #include "cwo_rating.inl"                                // v5.148.9 map rating (CwoMapRatings.txt)
 #include "cwo_fusion.inl"                               // v5.17 the Skill Fuser
 #include "cwo_effectlab.inl"                            // v5.193.0 the Lab's Effect Lab (the game's Character viewer, skill page)
+#include "cwo_fxgallery.inl"                            // v5.231.0 the Effect Gallery stage (CwoFxGallery.txt)
 #include "cwo_records.inl"                              // v5.21 Records
 #include "cwo_feedback.inl"                             // v5.154 FEEDBACK, YOUR FEEDBACK, TO-DO LIST, INBOX
 #include "cwo_music.inl"                                // v5.23 Stage Music
@@ -1571,12 +1574,15 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         ph_hud_frame();                                          // v5.210 pause menu HUD row
         fl_step();                                               // v5.206 floating stage objects
         mv_step();                                               // v5.209 moving stage objects
+        fpr_step();                                              // v5.232.0 footprints in the sand
+        tw_step();                                               // v5.232.0 test walk (CwoTestWalk.txt, agent test shots)
         rf_step();                                               // v5.213 reforming breakables
         stc_step();                                              // v5.213 stage capsules
         tb_step();                                               // v5.214 thrown bodies
         mv_dummy_place();                                        // v5.215 a dummy Guard goes to its room (CwoDummy.txt X Z)
         mv_teleport_step();                                      // v5.216 teleport pads (CwoStageZones.txt kind teleport)
         sl_step();                                               // v5.219 the Skill Lab tiles
+        fg_step();                                               // v5.231.0 the Effect Gallery rooms
         cm_step();                                               // v5.230.0 the Campaign Lab
         sky_step();                                              // v5.214 sky squares
         ms_step();                                               // v5.211 change map now
@@ -1595,6 +1601,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         dg_step();                                               // v5.103 a glow on downed fighters
         df_step();                                               // v5.228.0 downed effects + lines
         sv_step();                                               // v5.187.0 spawn view (CwoSpawnView.txt)
+        tcam_step();                                             // v5.232.6 test camera: where the spawn view rebuilds the view (seen working 11-15)
         spx_step();                                              // v5.139 stage effects
         ol_step();                                               // v5.213 outlines
         fz_step();                                               // v5.148.1 effect size per skill
@@ -1604,7 +1611,7 @@ extern "C" __declspec(dllexport) void CwoOverlayFrame() {
         dp_draw();                                               // v5.123.3 the Dream probe draws in every session (CREATE is its own full-screen session)
         if (g_forge_session && (!(g_dp_on && g_ui_state == 1) || g_fmenu)) forge_draw();   // v5.127 an open pad menu shows in the viewport   // v5.124.1 the CREATE screen replaces the old creator panel
         else if (g_cc_prev == 2 || g_co_prev == 2) cc_prev_draw();
-        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); mm_draw(); ah_draw(); df_draw(); zn_fog_draw(); sl_draw(); cm_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
+        else { draw_panel(); ed_match_draw(); sn_draw(); spx_pop_draw(); ed_six_banner(); slot_draw(); dbtl_draw(); if (!ti_active()) { th_banner(); th_draw(); } sel_draw(); ml_draw(); fb_draw(); tb_draw(); mm_draw(); ah_draw(); df_draw(); zn_fog_draw(); sl_draw(); fg_draw(); cm_draw(); hp_draw(); ti_draw(); el_draw(); }   // v5.188.25 title intro on top
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         InterlockedExchange(&g_ready, 0);                      // never touch the game's text again this session
     }

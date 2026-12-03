@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.95
+# BFR mod pack 1.50.96
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -33,7 +33,7 @@ sessions (every player in the match needs this same pack); "offline" = split scr
 - **The stage lists** *(added 2026-11-02, BFR 1.42.9)* (Xbox Live LEVEL LIST and split-screen STAGE LIST, online and offline): the game's 17 stages - Lost
   Palace, Light Palace, Noble Palace, Spiral Highway, Lightning Highway, Sunlight Highway, Panorama Earthquake, Panorama
   Building, Dawn City, Dusk City, Midnight City, Storm Refinery, Sunset Refinery, Acid Refinery, Twilight Lane, Silent Lane,
-  Sein - and after them 11 added maps (built on your PC from your own game files at the first start):
+  Sein - and after them the added maps (built on your PC from your own game files at the first start):
   - **RoofTop (Day)** *(added 2026-11-14, BFR 1.50.20)* (6 levels of rooftops), **RoofTop (Dawn)** *(added 2026-11-11, BFR 1.49.1)* and **RoofTop (Evening)** *(added 2026-11-11, BFR 1.49.1)* (office-roof plaza, refinery roof,
     broken highway, 4 lifts, 8 spawns; Evening under Sunset Refinery's sky) - one family row, Left / Right picks the time of
     day (Dawn and Evening were called Grand Panorama and Grand Panorama (Sunset)); an invisible barrier round the play area
@@ -42,6 +42,12 @@ sessions (every player in the match needs this same pack); "offline" = split scr
   - **Jungle Cave** *(added 2026-11-11, BFR 1.48.0)*: tree house, bush border, solid tree limbs;
   - **Ruins** *(added 2026-11-11, BFR 1.48.0)*: ruined buildings at the edge and the desert beyond, no fog;
   - **Antarctic Outpost** *(added 2026-11-11, BFR 1.48.0)*: ice floor, frost mines, Ice Storm drops from the sky, breaking ice and bridges;
+  - **Ring Line Station** *(added 2026-12-03, BFR 1.50.96)*: a station with a five-coach train looping the map; it stops about every minute, has roof
+    hatches and doors you can break, and knocks down anyone in front of it while it moves;
+  - **Downtown** *(added 2026-12-03, BFR 1.50.96)*: a city park with a fountain, cars and a semi driving the ring road, a metro train on a viaduct loop and
+    30 buildings; vehicles knock you down and you can ride on their roofs;
+  - **Crash Site** *(added 2026-12-03, BFR 1.50.96)*: a crashed escape pod half-buried in a red desert - climb its back or step inside; footprints in the sand;
+  - **Another World** *(added 2026-12-03, BFR 1.50.96)*: an otherworldly arena, the newest map;
   - **Edgar's Dream: Summit** *(added 2026-11-02, BFR 1.42.9)*: the top of Edgar's Dream's stairs (the Demented Freia arena), 4 players;
   - **Preview Stage** *(added 2026-11-02, BFR 1.44.0)*: a plain grid room to show characters.
 - Split-screen STAGE LIST: one row per stage family - D-pad Left / Right picks the version (Palace: Lost / Light / Noble,
@@ -259,6 +265,8 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.96**: NEW MAPS - Ring Line Station, Downtown, Crash Site and Another World; Antarctic Outpost updated to its latest
+  version. Loader 5.233.13 (the trains, traffic, footprints and moving parts these maps use).
 - **1.50.95**: FIX - 60 FPS: Nanashi no longer looks laggy or glitchy when he runs. His coat (and every fighter's coat or hair)
   is now smoothed along with the body, so his whole body moves at 60 again and the coat stays on.
 - **1.50.94**: FIXES - Single Play: the stage you pick in the options is the one that loads (a pack stage could be swapped for

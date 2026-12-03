@@ -70,7 +70,12 @@ static void ofx_spare_fill(const FxGame &g, int sp, float *m) {   // fighter own
     ULONG_PTR src = g.mgr + 0xF070 + 0x800 * (ULONG_PTR)from, st = g.mgr + 0xF070 + 0x800 * (ULONG_PTR)sp;
     int n = *(int *)(g.mgr + 0x11070 + 4 * (ULONG_PTR)from);
     if (n <= 1) return;
-    if (n > 0x7F) n = 0x7F;
+    // v5.231.1: a table holds 0x800 / 0x10 = 128 entries (FUN_14018aa50 binary-searches entries 1..n-1); the old cap of 127
+    // dropped the highest hash - a joint-pair node (FUN_14018aaf0: LHAND / RHAND / LFOOT / RFOOT / BODY1 / KATA ...) then got no
+    // matrix and the game read [0 + 0x34] at exe+1132e5 (Effect Gallery object room 2026-12-02 10:04:58)
+    static int s_logged_n = -1;
+    if (n != s_logged_n) { s_logged_n = n; logf("free effect owner %d: fighter %d's joint table has %d entries (copied %d)", sp, from, n, n > 0x80 ? 0x80 : n); }
+    if (n > 0x80) n = 0x80;
     memcpy((void *)st, (const void *)src, 0x10 * (size_t)n);
     for (int k = 1; k < n; k++) *(ULONG_PTR *)(st + 0x10 * (ULONG_PTR)k + 8) = (ULONG_PTR)m;
     *(int *)(g.mgr + 0x11070 + 4 * (ULONG_PTR)sp) = n;

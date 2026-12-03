@@ -364,7 +364,7 @@ static void sfx_step(const SfxSpec &s) {                        // game thread
             if (spare >= 0) {                                   // every joint of the spare owner = the school's matrix
                 ULONG_PTR st = g.mgr + 0xF070 + 0x800 * (ULONG_PTR)spare;
                 int n = *(int *)(g.mgr + 0x11070 + 4 * (ULONG_PTR)pidx);
-                if (n > 0x7F) n = 0x7F;
+                if (n > 0x80) n = 0x80;                     // v5.231.1: 128 entries fit (0x7F dropped the highest hash)
                 memcpy((void *)st, (const void *)ptab, 0x10 * (size_t)n);
                 for (int k = 1; k < n; k++) *(ULONG_PTR *)(st + 0x10 * (ULONG_PTR)k + 8) = (ULONG_PTR)g_sfx_mat;
                 *(int *)(g.mgr + 0x11070 + 4 * (ULONG_PTR)spare) = n;

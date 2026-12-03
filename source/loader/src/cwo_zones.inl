@@ -19,11 +19,40 @@
 // takes FUN_14024d4d0(block, 2) + 100 as the shot's homing %; cap 0x1402dcf30[2] = 90).
 struct ZnZone { char file[16]; int kind; float v; int box; float a[6]; float to[3]; bool to_y, to_spawn;
                 DWORD fog_col; float fog_grad, fog_depth, fog_drift; int fog_bands; };   // v5.230.7 fog look (col= grad= depth= bands= drift=)
-enum { ZN_SPEED = 1, ZN_RECOVER, ZN_INVERT, ZN_REFILL, ZN_HOMING, ZN_GRAVITY, ZN_SLOWSHOT, ZN_TIME, ZN_TOSS, ZN_SLOWTIME, ZN_TELEPORT, ZN_MUTE, ZN_LADDER, ZN_RICOCHET, ZN_FOG, ZN_LIFTGLOW };
+enum { ZN_SPEED = 1, ZN_RECOVER, ZN_INVERT, ZN_REFILL, ZN_HOMING, ZN_GRAVITY, ZN_SLOWSHOT, ZN_TIME, ZN_TOSS, ZN_SLOWTIME, ZN_TELEPORT, ZN_MUTE, ZN_LADDER, ZN_RICOCHET, ZN_FOG, ZN_LIFTGLOW, ZN_CLEAR };
 static ZnZone g_zn[256];                                   // v5.219.1 64 -> 256 (two test labs: 75 lines)
 static int g_zn_n = -1;
 static unsigned g_zn_frame, g_zn_logs;
 static bool g_zn_inside[256][8];
+// v5.233.3 CLEAR BUTTON (owner 2026-12-02). Facts (recorded with the Skill Lab, cwo_skilllab.inl / cwo_stagecap.inl, Ghidra pass 065): hand slot k = fighter +
+// 0x388 + 0x50 k, idle while +0x3c and +0x40 are -1; FUN_140262670(slot, -1) puts the game's own empty card in it; capsule spots
+// cwo_caps +0xD10 + (p * 3 + k) * 0x48 (+0xC state, 2 = lying on the field; +0x18 its skill); FUN_14014fd10(table, p, k, 0) is the
+// game's own take-back of a lying capsule. Stepping onto a clear zone (once per step, offline): that fighter's hand is emptied and
+// every capsule lying on the field (fighters 1-4, 3 spots each) is taken back; each spot keeps its skill, so the game deals the same
+// card there again on its own timer.
+static bool zn_clear_done[256][8];
+static void zn_clear(int f, ULONG_PTR a) {
+    typedef void(__fastcall *PFN_ZN_SETCARD)(void *, int);
+    typedef void(__fastcall *PFN_ZN_TAKE)(void *, int, int, int);
+    int cards = 0, caps = 0;
+    __try {
+        for (int k = 0; k < 4; k++) {
+            char *sl = (char *)(a + 0x388 + 0x50 * (ULONG_PTR)k);
+            if (*(int *)(sl + 0x3c) == -1 && *(int *)(sl + 0x40) == -1 && *(int *)(sl + 0x30) != 0) { ((PFN_ZN_SETCARD)(g_base + 0x262670))(sl, -1); cards++; }
+        }
+        for (int p = 0; p < 4; p++)
+            for (int i = 0; i < 3; i++) {
+                char *sp = cwo_caps(0xD10 + (ULONG_PTR)(p * 3 + i) * 0x48);
+                if (*(int *)(sp + 0xC) != 2) continue;
+                int card = *(int *)(sp + 0x18);
+                ((PFN_ZN_TAKE)(g_base + 0x14fd10))(cwo_caps(0), p, i, 0);
+                *(int *)(sp + 0x18) = card;                       // the same card comes back on the spot's own timer
+                caps++;
+            }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { logf("stage zones: clear - fault, stopped"); return; }
+    logf("stage zones: fighter %d stepped on CLEAR - %d card(s) emptied, %d capsule(s) taken off the field", f + 1, cards, caps);
+    if (f == 0) set_status("CLEAR: hand emptied, field capsules cleared");
+}
 
 static void zn_load() {
     g_zn_n = 0;
@@ -55,6 +84,7 @@ static void zn_load() {
         else if (!_stricmp(kind, "ricochet")) z.kind = ZN_RICOCHET;
         else if (!_stricmp(kind, "liftglow")) z.kind = ZN_LIFTGLOW;     // v5.230.9 VALUE 0 = the stage's stock lift glow off (coloured ones are stage effects)
         else if (!_stricmp(kind, "fog")) z.kind = ZN_FOG;               // v5.230.3 walk-in fog: VALUE = its thickest opacity % (zn_fog_draw)     // v5.230.2 a wall box shots bounce off: VALUE 0 mirror, 1 straight back (cwo_slowshot.inl)
+        else if (!_stricmp(kind, "clear")) z.kind = ZN_CLEAR;           // v5.233.3 a button: stepping on it empties your hand + clears the field's capsules
         else if (!_stricmp(kind, "sound")) z.kind = ZN_MUTE;            // v5.217.2 VALUE 0 = sound effects off, 1 = back on     // v5.216 to=X,Z or to=X,Y,Z: stepping in sends the fighter there
         z.box = shape[0] == 'b' || shape[0] == 'B';
         bool ok = z.kind != 0 && (shape[0] == 'c' || shape[0] == 'C' || z.box);
@@ -269,10 +299,12 @@ static void zn_step() {                                          // game thread,
                     g_zn_inside[i][f] = in;
                     if (g_zn_logs++ < 200) logf("stage zones: fighter %d %s zone %d (%s %.0f) on %s", f + 1, in ? "entered" : "left", i + 1,
                                                 z.kind == ZN_SPEED ? "speed" : z.kind == ZN_RECOVER ? "recover" : z.kind == ZN_INVERT ? "invert" : z.kind == ZN_HOMING ? "homing" :
-                                                z.kind == ZN_SLOWTIME ? "slow motion" : z.kind == ZN_TELEPORT ? "teleport" : z.kind == ZN_MUTE ? "sound" : "refill",
+                                                z.kind == ZN_SLOWTIME ? "slow motion" : z.kind == ZN_TELEPORT ? "teleport" : z.kind == ZN_MUTE ? "sound" : z.kind == ZN_CLEAR ? "clear" : "refill",
                                                 z.v, stage);
                 }
-                if (!in) continue;
+                if (in && z.kind == ZN_CLEAR && !zn_clear_done[i][f]) { zn_clear_done[i][f] = true; zn_clear(f, a); }
+                if (!in) { if (z.kind == ZN_CLEAR) zn_clear_done[i][f] = false; continue; }
+                if (z.kind == ZN_CLEAR) continue;
                 ULONG_PTR block = a + 0x40;
                 if (z.kind == ZN_REFILL) {                       // aura up by v per second (about 60 drawn frames)
                     float *au = (float *)(block + 0x1C); int mx = *(int *)(block + 0x18);

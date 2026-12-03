@@ -5,12 +5,16 @@ mx332	Highway to the Alley	3	6	100.0
 mx333	Jungle Cave	2	6	20.0
 mx334	Five-Story Building	5	6
 mx335	Ruins	3	6
-mx336	Antarctic Outpost	2	6	-50.0
+mx336	Antarctic Outpost	3	8	-10.0
 mx337	RoofTop (Day)	6	8	140.0
 mx403	The Summit	3	8	60.0
 mx329	Driftstone Sanctum	3	4	30.0
 mx321	Feature Lab (test)	1	4
 mx322	Skill Lab (test)	1	4
+mx370	Ring Line Station	3	8	40.0
+mx372	Downtown	2	6	40.0
+mx374	Crash Site	2	8	-50.0
+mx376	Another World	2	8	-260.0
 mx301	RoofTop (Dawn)	3	8	90.0
 mx302	RoofTop (Evening)	3	8	90.0
 pcblank	Skill Test Stage	1	4

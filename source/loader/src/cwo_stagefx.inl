@@ -25,8 +25,11 @@
 // 1402531d0, 140253880, 140256e80). CPUs press skills through the same test (their brain sets the pad's pressed bits,
 // FUN_14020deb0), so they freeze too. Only fighter numbers 0-3 have rows. The lock is put back to 0 when it ends, when the
 // match / stage ends (spx_stop_all) and the world hold (photo pause) holds the timer too.
+static bool mv_car_pose(const char *file, const char *prefix, int car, float *pose);   // cwo_movers.inl (v5.230.14)
 struct SfxPlace { char pack[16]; int skill, part; float x, y, z, yaw, sx, sy, sz; unsigned h; int fail; float hr, every; int floor; ULONGLONG next; float freeze;
                   float orb_r, orb_t;      // v5.148.3 orbit=R:T: the effect circles its place (radius R, T seconds a turn)
+                  char ride[16]; int ride_car; float rl[3];   // v5.230.14 ride=PREFIX:CAR:LX:LY:LZ - rides a mover's car
+                  float bl_first, bl_every, bl_dmg; ULONGLONG bl_t0, bl_next, bl_stop;   // v5.233.7 blast=FIRST:EVERY:DMG
                   __declspec(align(16)) float m[16]; };   // v5.179.4: the matrix the game keeps a pointer to (spx_keep)
 // v5.142 (owner 10:3x: "there was no indication ... It has to be a visual cue ... just like the skill Ice Sword or Frostbite"):
 // the freeze is now the game's own: Ice Storm 104 / Ice Sword 9 carry on-hit effect 7 at skill record +0x62 with +0x64 = 300
@@ -212,8 +215,27 @@ static void spx_load() {
                            &s.yaw, &s.sx, &s.sy, &s.sz, &s.hr, &s.every, &s.floor, &s.freeze);
         if (s.freeze < 0 || s.freeze > 30) s.freeze = 5.0f;
         if (const char *o = strstr(line, "orbit=")) { if (sscanf_s(o, "orbit=%f:%f", &s.orb_r, &s.orb_t) != 2 || s.orb_r <= 0 || s.orb_t < 5) s.orb_r = s.orb_t = 0; }
+        // v5.230.14 (owner 2026-12-01; and a Reddit idea he took up - "a
+        // slight glow just in front and behind it"): ride=PREFIX:CAR:LX:LY:LZ - the effect sits at a point of car CAR (0 = the front
+        // car) of the CwoMovers line PREFIX on this stage, in that car's own frame (x across, y up, z the way it runs, PD units) and
+        // turns with it; X Y Z of the line are where it waits before the train first moves
+        if (const char *o = strstr(line, "ride=")) {
+            char pf[16] = ""; int car = 0; float lx = 0, ly = 0, lz = 0;
+            if (sscanf_s(o, "ride=%15[^:]:%d:%f:%f:%f", pf, (unsigned)sizeof(pf), &car, &lx, &ly, &lz) == 5 && car >= 0 && car < 32) {
+                strncpy_s(s.ride, pf, _TRUNCATE); s.ride_car = car; s.rl[0] = lx; s.rl[1] = ly; s.rl[2] = lz;
+            }
+        }
+        // v5.233.7 (owner 2026-12-02): blast=FIRST:EVERY:DMG - the part
+        // plays ONCE (not looped) FIRST seconds after the stage starts, then every EVERY seconds; each standing fighter within the
+        // line's radius (its 12th field, units) and 6 m of its height loses DMG health and is knocked down (the game's own hit
+        // reaction FUN_140258690, profile 3 - the knock-away of a thrown object, the train's v5.230.11 facts), thrown away from it
+        if (const char *o = strstr(line, "blast=")) {
+            if (sscanf_s(o, "blast=%f:%f:%f", &s.bl_first, &s.bl_every, &s.bl_dmg) < 2 || s.bl_every < 5) s.bl_every = 0;
+            if (s.bl_dmg < 0 || s.bl_dmg > 20) s.bl_dmg = 2;
+        }
         if (got >= 10 && s.skill > 0 && s.part >= 0 && s.part <= 5) {
-            if (got < 12 || s.hr <= 0 || (s.every < 0.25f && s.every > -0.25f)) { s.hr = 0; s.every = 0; }   // v5.147 < 0 = a frost mine
+            if (s.bl_every > 0) { s.every = 0; }                   // v5.233.7 a blast line keeps its radius (hr) for its own hits
+            else if (got < 12 || s.hr <= 0 || (s.every < 0.25f && s.every > -0.25f)) { s.hr = 0; s.every = 0; }   // v5.147 < 0 = a frost mine
             if (s.floor < 0) s.floor = 0;
             s.h = FX_NONE;
             g_spx[g_spx_n++] = s;
@@ -226,7 +248,7 @@ static void spx_load() {
 static void spx_stop_all(FxGame &g) {
     for (int i = 0; i < (g_spx_n > 0 ? g_spx_n : 0); i++) {
         if (g_spx[i].h != FX_NONE && fx_alive(g, g_spx[i].h)) g.stop(g_spx[i].h);
-        g_spx[i].h = FX_NONE; g_spx[i].fail = 0; g_spx[i].next = 0;
+        g_spx[i].h = FX_NONE; g_spx[i].fail = 0; g_spx[i].next = 0; g_spx[i].bl_t0 = 0;
     }
     memset(g_spx_loaded, 0, sizeof(g_spx_loaded));
     for (int q = 0; q < SPX_MAXDROPS; q++) { if (g_spx_drop[q].on && g_spx_drop[q].h != FX_NONE && fx_alive(g, g_spx_drop[q].h)) g.stop(g_spx_drop[q].h); g_spx_drop[q].on = false; }
@@ -448,7 +470,62 @@ static void spx_step() {                                           // game threa
                 float an = (float)fmod(GetTickCount64() / 1000.0, (double)s.orb_t) / s.orb_t * 6.2831853f + i;
                 m[12] += s.orb_r * cosf(an); m[14] += s.orb_r * sinf(an);
             }
+            if (s.ride[0]) {                                         // v5.230.14 riding a mover's car
+                float pose[4];
+                if (mv_car_pose(g_mx[k].file, s.ride, s.ride_car, pose)) {
+                    float cy = cosf(pose[3]), sy = sinf(pose[3]), yw = s.yaw * 0.0174533f - pose[3];   // v5.230.15 the effect's own z along the car (was mirrored)
+                    float cc = cosf(yw), ss = sinf(yw);
+                    m[0] = cc * s.sx; m[2] = ss * s.sx; m[8] = -ss * s.sz; m[10] = cc * s.sz;
+                    m[12] = pose[0] + s.rl[0] * cy + s.rl[2] * sy;
+                    m[13] = pose[1] + s.rl[1];
+                    m[14] = pose[2] - s.rl[0] * sy + s.rl[2] * cy;
+                }
+            }
             memcpy(s.m, m, 64);                                      // v5.179.4 the place's own matrix (the game keeps the pointer)
+            if (s.bl_every > 0) {                                    // v5.233.7 a timed blast (not looped)
+                ULONGLONG now = GetTickCount64();
+                if (!s.bl_t0) { s.bl_t0 = now; s.bl_next = now + (ULONGLONG)(s.bl_first * 1000.0f); s.h = FX_NONE; }
+                if (s.h != FX_NONE) {
+                    if (fx_alive(g, s.h) && now < s.bl_stop) { g.move(s.h, s.m); sfx_pin(g, s.h, s.m); continue; }
+                    if (fx_alive(g, s.h)) g.stop(s.h);
+                    s.h = FX_NONE;
+                }
+                if (now < s.bl_next) continue;
+                s.bl_next = now + (ULONGLONG)(s.bl_every * 1000.0f);
+                short prof = *(short *)(g.skills + 0x14 + (ULONG_PTR)s.skill * 0x90);
+                int req = prof > 0 ? g.effect_of(prof, s.skill) : 0;
+                if (req <= 0) continue;
+                unsigned h = g.start(g.mgr, spx_owner(g), req, s.part, s.m, 0);
+                if (h == FX_NONE) {                                    // not loaded yet: load it, try again in a moment
+                    typedef INT64 (__fastcall *PFN_FX_LOAD)(ULONG_PTR, int, int);
+                    if (!g_spx_loaded[i]) { ((PFN_FX_LOAD)(g_base + 0x189e80))(g.mgr, req, 0); g_spx_loaded[i] = true; }
+                    s.bl_next = now + 500;
+                    continue;
+                }
+                g.loop(h);                                              // v5.233.9 (test round 45: a single play showed one frame) - looped 3 s
+                sfx_pin(g, h, s.m);
+                s.h = h; s.bl_stop = now + 3000;
+                int hit = 0;
+                ULONG_PTR *acts = cwo_actors();
+                int nf = cwo_nfighters(); if (nf > 8) nf = 8;
+                for (int f = 0; f < nf && s.bl_dmg > 0; f++) {          // a layer with DMG 0 only draws
+                    ULONG_PTR a = acts[f];
+                    if (!a || !*(int *)(a + 0x20) || *(int *)(a + 0x24) <= 0) continue;
+                    const float *fp = (const float *)(a + 0x12E40);
+                    float dx = fp[0] - s.x, dz = fp[2] - s.z;
+                    if (dx * dx + dz * dz > s.hr * s.hr || fabsf(fp[1] - s.y) > 60.0f) continue;
+                    if (s.bl_dmg > 0) {
+                        typedef void(__fastcall *PFN_SPX_HEALTH)(ULONG_PTR, int);
+                        ((PFN_SPX_HEALTH)(g_base + 0x24d7a0))(a + 0x40, -(int)s.bl_dmg);
+                    }
+                    int ang = (int)(atan2f(-dx, -dz) * 5215.18896f);    // the hit's angle = toward the blast (thrown away from it)
+                    ULONG_PTR mo = a + 0x12F00;
+                    if (*(ULONG_PTR *)(mo + 0xBD0) == a) ((PFN_HIT_REACT)(g_base + RVA_HIT_REACT))(mo, 3, -1, ang, 0, 0);
+                    hit++;
+                }
+                logf("stage effects: BLAST skill %d part %d at (%.0f, %.0f, %.0f) - %d fighter(s) hit", s.skill, s.part, s.x, s.y, s.z, hit);
+                continue;
+            }
             if (s.h != FX_NONE && fx_alive(g, s.h)) { g.move(s.h, s.m); sfx_pin(g, s.h, s.m); continue; }
             if (s.fail > 400) continue;
             if (s.every < 0 && s.next && GetTickCount64() < s.next) continue;   // v5.147 a frost mine re-arming
