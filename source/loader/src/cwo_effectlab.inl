@@ -133,6 +133,17 @@ static int g_el_brain;                                           // the target's
 static ULONG_PTR g_el_target;
 static bool g_el_was_in;
 static ULONGLONG g_el_last_fire;
+static bool g_el_queued;                                        // v5.242.2 our queued use is in the fighter's +0x61f4
+static int g_el_retry;                                          // v5.242.2 casts sent again after the game did not take one
+static ULONGLONG g_el_want_t;                                   // v5.242.3 when the cast now waiting was asked for
+static bool g_el_wait_logged;
+// v5.242.2 (100-pass check 2026-12-05: about 1 cast in 4 was not taken when casts came quickly, and an untaken one was sent
+// again for ever). Game facts (Ghidra FUN_1402517c0, the use step, and FUN_140261e90): a queued use (+0x61f4 = slot) is taken
+// only when that hand card (actor + 0x388 + slot * 0x50) holds a skill (+0x08 != 0), its state is 0 (+0x24) and it is not in
+// use (+0x3C and +0x40 both -1); otherwise the request simply waits. So the lab sends it only when the card is ready.
+static bool el_card_ready(const char *sl) {
+    return *(const int *)(sl + 0x08) != 0 && *(const int *)(sl + 0x24) == 0 && *(const int *)(sl + 0x3c) == -1 && *(const int *)(sl + 0x40) == -1;
+}
 static char g_el_note[96];
 struct ElPart { unsigned h; int req; ULONGLONG t0; };
 static ElPart g_el_parts[24];
@@ -430,22 +441,44 @@ static void el_step() {                                         // game thread (
         }
         // fire: the highlighted skill into the chosen slot (its effect loaded first), then the game's own queued use
         bool want = g_el_part < 0 && g_el_page != 3 && (g_el_fire || (g_el_loop && now - g_el_last_fire > 3500));
+        if (!g_el_fire) { g_el_want_t = 0; g_el_wait_logged = false; }
         if (want) {
             int s = g_el_slot & 3, skill = g_el_skill, req = el_effect(skill);
             char *sl = sc_hand_slot(me, s);
+            if (g_el_fire && !g_el_want_t) g_el_want_t = now;
+            if (g_el_fire && g_el_want_t && now - g_el_want_t > 2500 && !g_el_wait_logged) {
+                // a cast held back this long: say why once (the fighter's state and use request, the card's fields)
+                g_el_wait_logged = true;
+                logf("Effect Lab: cast waiting %.1f s - fighter state %x, use %d; slot %d card skill %d, holds %d, state %d, +34 %d, +3c %d, +40 %d",
+                     (now - g_el_want_t) / 1000.0, *(unsigned *)(me + SCP_STATE), *(int *)(me + SCP_USE_REQ), s + 1,
+                     *(int *)(sl + 0x30), *(int *)(sl + 0x08), *(int *)(sl + 0x24), *(int *)(sl + 0x34), *(int *)(sl + 0x3c), *(int *)(sl + 0x40));
+            }
+            if (g_el_queued && *(int *)(me + SCP_USE_REQ) == -1) { g_el_queued = false; g_el_retry = 0; }   // the game took it
             if (req <= 0) { InterlockedExchange(&g_el_fire, 0); sprintf_s(g_el_note, "That skill has no effect to show"); }
             else if (*(int *)(me + SCP_USE_REQ) != -1 && g_el_last_fire && now - g_el_last_fire > 1500) {
-                // the game did not take the queued use (a skill that works by itself: an auto shield, a counter): taken back
+                // the game did not take the queued use in 1.5 s: taken back, sent once more; a second miss is a skill that works
+                // by itself (an auto shield, a counter) - then the lab stops asking
                 *(int *)(me + SCP_USE_REQ) = -1;
-                sprintf_s(g_el_note, "That one works by itself (not fired)");
-                logf("Effect Lab: the queued use of slot was not taken by the game in 1.5 s - cleared");
+                g_el_queued = false;
+                if (g_el_retry < 1) {
+                    g_el_retry++;
+                    sprintf_s(g_el_note, "Casting again");
+                    logf("Effect Lab: the game did not take the cast in 1.5 s (card %d / %d / %d) - sent once more",
+                         *(int *)(sl + 0x24), *(int *)(sl + 0x3c), *(int *)(sl + 0x40));
+                } else {
+                    g_el_retry = 0;
+                    InterlockedExchange(&g_el_fire, 0);
+                    sprintf_s(g_el_note, "Not cast: that one works by itself");
+                    logf("Effect Lab: the game did not take the cast twice - it works by itself (auto shield, counter); not sent again");
+                }
             }
             else if (!sc_fighter_free(me)) { /* still in a move: next frame */ }
             // v5.242.1 (100-pass check 2026-12-05: a skill given a new effect copy, 8002 -> 8003, kept the same skill number, so
             // the new effect was never asked for and Cast waited for ever without a word): a new effect for the same skill
             // counts as a new skill for the slot
             else if (g_el_slot_skill[s] != skill || g_el_slot_req[s] != req || !sc_slot_has(sl, skill)) {
-                if (*(int *)(sl + 0x3c) != -1 || *(int *)(sl + 0x40) != -1) { /* that card is in use: wait */ }
+                if (*(int *)(sl + 0x3c) != -1 || *(int *)(sl + 0x40) != -1)    // that card is in use: wait
+                    sprintf_s(g_el_note, "Waiting for slot %d's last cast to finish", s + 1);
                 else {
                     if (g_el_slot_skill[s] != skill || g_el_slot_req[s] != req) {   // the old holder back, the new effect asked for
                         el_release_slot(s);
@@ -459,8 +492,11 @@ static void el_step() {                                         // game thread (
                         if (!sc_capture(sl, skill)) sprintf_s(g_el_note, "Slot %d is busy - try again", s + 1);
                     }
                 }
+            } else if (el_fx_kind(req) == 3 && !el_card_ready(sl)) {
+                sprintf_s(g_el_note, "Waiting for slot %d's last cast to finish", s + 1);   // the game would not take it yet
             } else if (el_fx_kind(req) == 3) {
                 *(int *)(me + SCP_USE_REQ) = s;
+                g_el_queued = true;
                 g_el_last_fire = now; g_el_note[0] = 0;
                 InterlockedExchange(&g_el_fire, 0);
                 logf("Effect Lab: fired %d '%s' from slot %d (effect %d)", skill, sc_skill_name(skill), s + 1, req);

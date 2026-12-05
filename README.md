@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.98
+# BFR mod pack 1.50.99
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -265,6 +265,8 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.99**: FIX - Effect Lab: Cast waits until the hand card is ready, the way the game itself checks it, and says
+  "Waiting for slot N's last cast to finish" while it waits; a cast the game did not take is sent once more. Loader 5.233.15.
 - **1.50.98**: FIX - skills: when the game loaded its skill data a second time at start-up, it read past the end of the
   skill list and changed one value in about every skill's motion data (a sound one number off, a vibration step, an effect
   frame), and some made skills could be left out. The skill data now loads with its own size. Effect Lab: a skill whose
