@@ -441,10 +441,13 @@ static void el_step() {                                         // game thread (
                 logf("Effect Lab: the queued use of slot was not taken by the game in 1.5 s - cleared");
             }
             else if (!sc_fighter_free(me)) { /* still in a move: next frame */ }
-            else if (g_el_slot_skill[s] != skill || !sc_slot_has(sl, skill)) {
+            // v5.242.1 (100-pass check 2026-12-05: a skill given a new effect copy, 8002 -> 8003, kept the same skill number, so
+            // the new effect was never asked for and Cast waited for ever without a word): a new effect for the same skill
+            // counts as a new skill for the slot
+            else if (g_el_slot_skill[s] != skill || g_el_slot_req[s] != req || !sc_slot_has(sl, skill)) {
                 if (*(int *)(sl + 0x3c) != -1 || *(int *)(sl + 0x40) != -1) { /* that card is in use: wait */ }
                 else {
-                    if (g_el_slot_skill[s] != skill) {            // a new skill for the slot: the old holder back, the new effect asked for
+                    if (g_el_slot_skill[s] != skill || g_el_slot_req[s] != req) {   // the old holder back, the new effect asked for
                         el_release_slot(s);
                         typedef INT64(__fastcall *PFN_FX_LOAD)(ULONG_PTR, int, int);
                         FxGame g;

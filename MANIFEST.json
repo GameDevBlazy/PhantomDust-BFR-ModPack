@@ -1,10 +1,10 @@
 {
  "name": "BFR mod pack",
- "version": "1.50.97",
+ "version": "1.50.98",
  "game": "Phantom Dust (Microsoft Store) 1.40",
  "files": {
-  "launcher/CwoLaunch.exe": "a9926e523718ea3bbf5631b82ae3e96ace1cc6d25abca5c82a5b25d400ed5aa7",
-  "launcher/CwoLoader.dll": "1696751f9451cf248e98e050f0380155d45eb58917d97d9fae163a93a0de709c",
+  "launcher/CwoLaunch.exe": "bc173c3487c74994d8311700960d6d7ee879600619991592ec84ec563b137607",
+  "launcher/CwoLoader.dll": "ea54cd6c9745a22c6065c4dc5f2044a621fa8458bc9aa0de92da3682cfbf0cbd",
   "data/CwoBFR.txt": "234510c13cb2e6ba0028caab1acf8376c7b37e3f9580156aa241e157db4ee3b0",
   "data/CwoNewSkills.txt": "38ac15b7bd5ba3ecacbe5a92896e524822facf8ca65bc2412686f1091ccc51be",
   "data/CwoStageFx.txt": "49d91eaecfc9e0ea512896b1f8b63d14007228e4383b9b459e73d3ab04f22564",
@@ -21,7 +21,7 @@
   "data/patches/Assets/Data/Menu/arsenaledit_en.ssb.cwopatch": "5613fda70a10b2ff6ceda7e1e8bc46e593d500e45c6b2ef023a7c4ce53424e28",
   "data/patches/Assets/Data/Menu/livearsel_en.ssb.cwopatch": "a40cc11860f9683cc340327fa046d29afb6eb637874065248283027ab3e4e5a8",
   "data/patches/Assets/Data/Menu/option_en.ssb.cwopatch": "9a5040833cbac6c2ec8094cf122d2215681ae3df3f43f60a064962fd223df64b",
-  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "cef8eedbe6d6cebe011ebce7800ce2596e9340d7e847034f736e65056bd8a0fe",
+  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "97777c82a3b85d05188b68b2853939cf2d3ef9f37d8955de06158f2c9d6b9d04",
   "data/patches/Assets/Data/Menu/pausemenu_en.ssb.cwopatch": "88bb8364cf4ead2916a9a7ad59fc4b2c7572ec4b579487a31613000f69289bf5",
   "data/patches/Assets/Data/Menu/vsmenu_en.ssb.cwopatch": "3508c6f1188263dcae47869439d3473d53414b96a19149bad8bf349af94f9c37",
   "data/patches/Assets/Data/com/single2.csv.cwopatch": "c0f96437ac2bd304651184211670ed9b631a06fb3848d02aa21eb4b2f97720e3",
@@ -1456,7 +1456,7 @@
   "uninstall_bfr.ps1": "fcfea6d1fb477435651b81046354341a33d08ce5e5817ec39fbcabeb6f06e094",
   "INSTALL BFR.bat": "0f85160b0393ab4e30b4f94c4fe67491c3e5cbda4654772a75dc48f4832981ab",
   "UNINSTALL BFR.bat": "b1846c559aafe8fda0c961354cec7dbf21e16d7698ed407c156d22cac3b1c45d",
-  "README.md": "d022ccbb7d8f49e04af7ccdde28b5237ca1dd5a484f74d13dd20acbe2800848b"
+  "README.md": "0528186c40bf211404f97093b14af4a7c725774513522055912cde386acc3550"
  },
  "patches": [
   {
@@ -1510,7 +1510,7 @@
   {
    "file": "Assets/Data/Menu/mainmenu_en.ssb",
    "clean_sha256": "b9509b5d80a8a7205146c14d08d7532de005c25dbd2b13f3993d7438e660c297",
-   "result_sha256": "16a8615686146758edf469f494cfe4de545ff14202bc5b93de56316a6671d295",
+   "result_sha256": "ed5ec5ff18c82f32e4776574882614d1765401fd08c72162615b568b17aabfc8",
    "our_bytes": 6120,
    "copied_from_your_file": 3346,
    "carries": "main menu: EDGAR'S DREAM, MOD LIST (1.43, build_modlist_menu.py) and the BFR MOD PACK line; 1.50.13 EDGAR'S DREAM is CREATE, MULTIPLAYER > Single Play, FEEDBACK and TO-DO LIST"

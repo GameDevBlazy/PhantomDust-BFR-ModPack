@@ -64,9 +64,12 @@ static bool bs_alloc() {                                        // near the exe:
 
 // copy the game's tables into ours (records 0-752, profiles 0-895, rows 0..count-1 with the offsets re-aimed at the
 // same strings) and point the game at ours
+static int g_bs_raw_recs, g_bs_raw_rows;                       // v5.242.1 the data's own counts, before ours are put in
+
 static void bs_refresh_and_point() {
     char *img = bs_image();
     int recs = *(int *)(img + 8), rows = *(int *)(img + 0x34008);
+    if (recs > 0 && recs <= 753 && rows > 0 && rows < BS_ROWS) { g_bs_raw_recs = recs; g_bs_raw_rows = rows; }
     if (recs < 1 || recs > 753) recs = 753;
     memcpy(g_bs_rec, img + 0x18, (size_t)recs * NS_REC);
     memcpy(g_bs_prof, img + NS_PROF_BASE, (size_t)896 * NS_PROF);
@@ -107,6 +110,62 @@ static void bs_refresh_and_point() {
 }
 
 static bool bs_pointed() { return *(ULONG_PTR *)bs_cell(RVA_P_REC) == (ULONG_PTR)g_bs_rec; }
+
+// v5.242.1 (100-pass check, 2026-12-05: Skill Creator skills refused with "profile ... is not empty" on rows nothing had
+// written). Game facts (Ghidra FUN_14017dcb0, capstone on the clean exe): the install of the skill data walks the record
+// count at image + 8 (records +0x00 -> text index, and the displayed-id maps indexed by record +0x02) and the text-row
+// count at image + 0x34008 (both offsets of each row moved by image[0x3400C] - 0x14 - 12 * row). bs_refresh_and_point
+// raises those counts to 1200 / 5000 for our tables; when the game installs its data again with them in place, it walks
+// 447 "records" past the table - one word every 0x90 bytes through the profiles (stock rows too: sound 219 -> 218,
+// empty words -> 1842) - and moves "offsets" over the text strings. Read live in my own offline session: 765 stock
+// profile words changed. The install now runs with the data's own counts; ours go back in on the next frame, as before.
+typedef void(__fastcall *PFN_BS_INSTALL)();
+static PFN_BS_INSTALL g_bs_orig_install;
+static const ULONG_PTR RVA_GS_INSTALL = 0x17dcb0, RVA_GS_IMAGE_PTR = 0x4c5228;
+static const unsigned char BS_INSTALL_PROLOGUE[20] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10,
+                                                     0x48, 0x89, 0x74, 0x24, 0x18, 0x48, 0x89, 0x7c, 0x24, 0x20};
+static volatile LONG g_bs_guarded;
+
+static void bs_install_counts(char *img) {                      // the data's own counts back while the game installs it
+    if (!img || g_bs_raw_recs <= 0) return;
+    if (*(int *)(img + 8) > g_bs_raw_recs) *(int *)(img + 8) = g_bs_raw_recs;
+    if (*(int *)(img + 0x34008) > g_bs_raw_rows) *(int *)(img + 0x34008) = g_bs_raw_rows;
+}
+
+static void __fastcall bs_install_guard() {
+    bool fixed = false;
+    __try {
+        char *img = *(char **)(g_base + RVA_GS_IMAGE_PTR);
+        if (img == bs_image() && g_bs_raw_recs > 0 && (*(int *)(img + 8) > g_bs_raw_recs || *(int *)(img + 0x34008) > g_bs_raw_rows)) {
+            bs_install_counts(img);
+            fixed = true;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    g_bs_orig_install();
+    if (fixed && InterlockedIncrement(&g_bs_guarded) <= 5)
+        logf("big skills: the game installed its skill data with its own counts (%d records, %d text rows) - profiles and strings left alone", g_bs_raw_recs, g_bs_raw_rows);
+}
+
+static void bs_guard_install() {                                // DllMain: before any game code runs (all or nothing)
+    unsigned char *site = (unsigned char *)(g_base + RVA_GS_INSTALL);
+    if (memcmp(site, BS_INSTALL_PROLOGUE, sizeof(BS_INSTALL_PROLOGUE))) { logf("big skills: the skill-data install is not the expected code - guard not placed"); return; }
+    unsigned char *tr = (unsigned char *)VirtualAlloc(NULL, 0x100, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!tr) return;
+    memcpy(tr, BS_INSTALL_PROLOGUE, sizeof(BS_INSTALL_PROLOGUE));   // the 4 moves, then jmp [rip] -> the 5th instruction
+    unsigned char jb[14] = {0xFF, 0x25, 0, 0, 0, 0};
+    ULONG_PTR back = (ULONG_PTR)site + sizeof(BS_INSTALL_PROLOGUE), fn = (ULONG_PTR)&bs_install_guard;
+    memcpy(jb + 6, &back, 8);
+    memcpy(tr + sizeof(BS_INSTALL_PROLOGUE), jb, 14);
+    g_bs_orig_install = (PFN_BS_INSTALL)tr;
+    unsigned char j[14] = {0xFF, 0x25, 0, 0, 0, 0};
+    memcpy(j + 6, &fn, 8);
+    DWORD old;
+    if (!VirtualProtect(site, sizeof(j), PAGE_EXECUTE_READWRITE, &old)) return;
+    memcpy(site, j, sizeof(j));
+    VirtualProtect(site, sizeof(j), old, &old);
+    FlushInstructionCache(GetCurrentProcess(), NULL, 0);
+    logf("big skills: the skill-data install runs with the data's own counts (guard placed)");
+}
 
 // v5.111 (owner 2026-11-07: Create a Skill "creates it as cycle wave, as an aura particle, no matter what"): while the
 // loader's bigger tables are pointed (the BFR pack or list skills on), the game reads records / profiles / text rows

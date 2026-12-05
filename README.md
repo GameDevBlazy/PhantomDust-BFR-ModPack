@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.97
+# BFR mod pack 1.50.98
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -265,6 +265,10 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.98**: FIX - skills: when the game loaded its skill data a second time at start-up, it read past the end of the
+  skill list and changed one value in about every skill's motion data (a sound one number off, a vibration step, an effect
+  frame), and some made skills could be left out. The skill data now loads with its own size. Effect Lab: a skill whose
+  effect changed is loaded again before Cast. Loader 5.233.14.
 - **1.50.97**: FIX - Another World: the burnt figures in the crater are Anthro, as in the opening movie (they were built
   from the player's model).
 - **1.50.96**: NEW MAPS - Ring Line Station, Downtown, Crash Site and Another World; Antarctic Outpost updated to its latest

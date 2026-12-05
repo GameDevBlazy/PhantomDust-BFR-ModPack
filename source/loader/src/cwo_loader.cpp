@@ -37,7 +37,7 @@ using ABI::Windows::Gaming::Input::IGamepad;
 using ABI::Windows::Gaming::Input::IGamepadStatics;
 using ABI::Windows::Gaming::Input::GamepadVibration;
 
-#define CWO_VERSION "5.233.13"
+#define CWO_VERSION "5.233.14"
 
 static const ULONG_PTR RVA_ACTORS = 0x4bc9d8;
 static const ULONG_PTR RVA_STAGE = 0x3e0304;
@@ -2864,6 +2864,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID) {
             mu_install();                                      // v5.23 Stage Music: natives 1.16 / 1.18
             arg_install();                                     // v5.28 arsenal guard: the arsenal check calls the loader first
             as_install();                                      // v5.226 the Lab's skill sort: types after the game's keys
+            bs_guard_install();                                // v5.242.1 the skill-data install keeps to the data's own counts
             nsg_install();                                     // v5.227 No Safe Ground: the hit conditions through the loader
             dk_install();                                      // v5.112 downed fighters keep their own aura
             sixf_install();                                    // v5.0 six fighters step 1: the tables move (when turned on)
