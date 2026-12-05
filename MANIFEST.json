@@ -1,6 +1,6 @@
 {
  "name": "BFR mod pack",
- "version": "1.50.96",
+ "version": "1.50.97",
  "game": "Phantom Dust (Microsoft Store) 1.40",
  "files": {
   "launcher/CwoLaunch.exe": "a9926e523718ea3bbf5631b82ae3e96ace1cc6d25abca5c82a5b25d400ed5aa7",
@@ -21,7 +21,7 @@
   "data/patches/Assets/Data/Menu/arsenaledit_en.ssb.cwopatch": "5613fda70a10b2ff6ceda7e1e8bc46e593d500e45c6b2ef023a7c4ce53424e28",
   "data/patches/Assets/Data/Menu/livearsel_en.ssb.cwopatch": "a40cc11860f9683cc340327fa046d29afb6eb637874065248283027ab3e4e5a8",
   "data/patches/Assets/Data/Menu/option_en.ssb.cwopatch": "9a5040833cbac6c2ec8094cf122d2215681ae3df3f43f60a064962fd223df64b",
-  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "ec32db1266b77e7565004d3e6f992b4ed6d37a36b261c6ba181461ece76eba76",
+  "data/patches/Assets/Data/Menu/mainmenu_en.ssb.cwopatch": "cef8eedbe6d6cebe011ebce7800ce2596e9340d7e847034f736e65056bd8a0fe",
   "data/patches/Assets/Data/Menu/pausemenu_en.ssb.cwopatch": "88bb8364cf4ead2916a9a7ad59fc4b2c7572ec4b579487a31613000f69289bf5",
   "data/patches/Assets/Data/Menu/vsmenu_en.ssb.cwopatch": "3508c6f1188263dcae47869439d3473d53414b96a19149bad8bf349af94f9c37",
   "data/patches/Assets/Data/com/single2.csv.cwopatch": "c0f96437ac2bd304651184211670ed9b631a06fb3848d02aa21eb4b2f97720e3",
@@ -712,10 +712,6 @@
   "data/patches/Assets/Data/Map/mx374.alr.cwofrom": "eb59b54b6a4e58926435eddeb62f48ac90fc9b352e0aa716cf909f2b3b87173d",
   "data/patches/Assets/Data/Map/mx374.dat.cwopatch": "0d5665976f42274ef8bc9fcb88ea070533073193f273206c6e4aedb4ba6c5dff",
   "data/patches/Assets/Data/Map/mx374.dat.cwofrom": "ea66beee09e9aa3c27734abc857ac63fcdf057f99c39677ec3829e53acb7be20",
-  "data/patches/Assets/Data/Map/mx376.alr.cwopatch": "012db3adb6216d91451e5750371c491f3ecf6f233f67639c9db5afa4152970ac",
-  "data/patches/Assets/Data/Map/mx376.alr.cwofrom": "a1deccc1e32c1ab051ff1af0849db113875d306ea0ef368fd1fb1e07f653d0b3",
-  "data/patches/Assets/Data/Map/mx376.dat.cwopatch": "bee69d3b95975300913e0fba5810fdfbe16e8c026bfdcc2f3bd1aaa72f0cf4d1",
-  "data/patches/Assets/Data/Map/mx376.dat.cwofrom": "5f71539300c11eb1b08d6f59a41acc606e000a5feb406d5d472a2c595405c062",
   "data/patches/Assets/Data/com/mx336/comdata0.cad.cwopatch": "c7db7cd3880f8ce090b199e3a6871b263c3ff9a086882d6cea791e90c2b419bb",
   "data/patches/Assets/Data/com/mx336/comdata0.cad.cwofrom": "03c69eda83d514b4130351b20054775529b327d5403b644546c067a23340e871",
   "data/patches/Assets/Data/com/mx336/comdata1.cad.cwopatch": "c7db7cd3880f8ce090b199e3a6871b263c3ff9a086882d6cea791e90c2b419bb",
@@ -732,6 +728,10 @@
   "data/patches/Assets/Data/com/mx374/comdata0.cad.cwofrom": "d29b90f88ec7210d5f1203b7f816328a4505ddafd9c4d29bd1479a336349e8f0",
   "data/patches/Assets/Data/com/mx374/comdata1.cad.cwopatch": "c072eef13158921ae6abf8d4010b9a909d05622452aa94d3fdf5d3acb05ce425",
   "data/patches/Assets/Data/com/mx374/comdata1.cad.cwofrom": "c11c064fb48806fbfb3771bd12b9ff1bd79b46def56d5741221dbfb8ec2b7b78",
+  "data/patches/Assets/Data/Map/mx376.alr.cwopatch": "89274ff2dfb4a5d187a4c3f4e8e0312c8fe8a62bd32210e9a397c68e48fed177",
+  "data/patches/Assets/Data/Map/mx376.alr.cwofrom": "a1deccc1e32c1ab051ff1af0849db113875d306ea0ef368fd1fb1e07f653d0b3",
+  "data/patches/Assets/Data/Map/mx376.dat.cwopatch": "bee69d3b95975300913e0fba5810fdfbe16e8c026bfdcc2f3bd1aaa72f0cf4d1",
+  "data/patches/Assets/Data/Map/mx376.dat.cwofrom": "5f71539300c11eb1b08d6f59a41acc606e000a5feb406d5d472a2c595405c062",
   "data/patches/Assets/Data/com/mx376/comdata0.cad.cwopatch": "a56280e6992e1dcb02295be15787264ad266aec9cdfecf15519df6b5ada67426",
   "data/patches/Assets/Data/com/mx376/comdata0.cad.cwofrom": "87f13849d67e3c6e9852be5f04040c63092548768391bd2d840781e64e1802b2",
   "data/patches/Assets/Data/com/mx376/comdata1.cad.cwopatch": "a56280e6992e1dcb02295be15787264ad266aec9cdfecf15519df6b5ada67426",
@@ -1456,7 +1456,7 @@
   "uninstall_bfr.ps1": "fcfea6d1fb477435651b81046354341a33d08ce5e5817ec39fbcabeb6f06e094",
   "INSTALL BFR.bat": "0f85160b0393ab4e30b4f94c4fe67491c3e5cbda4654772a75dc48f4832981ab",
   "UNINSTALL BFR.bat": "b1846c559aafe8fda0c961354cec7dbf21e16d7698ed407c156d22cac3b1c45d",
-  "README.md": "c813760dbe6f21fe29940cab7605a3aaded2e81bad599472e01eface1efc12bd"
+  "README.md": "d022ccbb7d8f49e04af7ccdde28b5237ca1dd5a484f74d13dd20acbe2800848b"
  },
  "patches": [
   {
@@ -1510,7 +1510,7 @@
   {
    "file": "Assets/Data/Menu/mainmenu_en.ssb",
    "clean_sha256": "b9509b5d80a8a7205146c14d08d7532de005c25dbd2b13f3993d7438e660c297",
-   "result_sha256": "42588ac39958ff5aa54d182558f092042e17d8782f844580704618f13ba6cd11",
+   "result_sha256": "16a8615686146758edf469f494cfe4de545ff14202bc5b93de56316a6671d295",
    "our_bytes": 6120,
    "copied_from_your_file": 3346,
    "carries": "main menu: EDGAR'S DREAM, MOD LIST (1.43, build_modlist_menu.py) and the BFR MOD PACK line; 1.50.13 EDGAR'S DREAM is CREATE, MULTIPLAYER > Single Play, FEEDBACK and TO-DO LIST"
@@ -5037,40 +5037,6 @@
    "carries": "new stage (1.48, patch format 2)"
   },
   {
-   "file": "Assets/Data/Map/mx376.alr",
-   "made_from": [
-    "Assets/Data/Map/st06.alr",
-    "Assets/Data/Map/st04.alr",
-    "Assets/Data/Map/st02.alr",
-    "Assets/Data/Map/st05.alr",
-    "Assets/Data/Map/st13.alr",
-    "Assets/Data/Map/st12.alr",
-    "Assets/Data/Map/st14.alr",
-    "Assets/Data/Map/st09_07.alr"
-   ],
-   "result_sha256": "c4c95a221f24c2b9681e5d563c5343f6e6843a30235d60cf41dfe719203f2203",
-   "our_bytes": 54504967,
-   "copied_from_your_file": 14341968,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
-   "file": "Assets/Data/Map/mx376.dat",
-   "made_from": [
-    "Assets/Data/Map/st32.dat",
-    "Assets/Data/Map/st02.dat",
-    "Assets/Data/Map/st06.dat",
-    "Assets/Data/Map/st04.dat",
-    "Assets/Data/Map/st03.dat",
-    "Assets/Data/Map/st23.dat",
-    "Assets/Data/Map/st05.dat",
-    "Assets/Data/Map/st16.dat"
-   ],
-   "result_sha256": "2724ed3340c8d1d17aa3b96edff14815743f24414c8714a9ad56b7f30217f5d9",
-   "our_bytes": 2546712,
-   "copied_from_your_file": 71583,
-   "carries": "new stage (1.48, patch format 2)"
-  },
-  {
    "file": "Assets/Data/com/mx336/comdata0.cad",
    "made_from": [
     "Assets/Data/com/st02/comdata0.cad",
@@ -5176,6 +5142,40 @@
    "result_sha256": "a8421f13e78d97dbb8f284c868f42fe5ad40d3ee91403ede288699ce91e032c4",
    "our_bytes": 401878,
    "copied_from_your_file": 272434,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx376.alr",
+   "made_from": [
+    "Assets/Data/Map/st06.alr",
+    "Assets/Data/Map/st04.alr",
+    "Assets/Data/Map/st02.alr",
+    "Assets/Data/Map/st05.alr",
+    "Assets/Data/Map/st13.alr",
+    "Assets/Data/Map/st12.alr",
+    "Assets/Data/Map/st14.alr",
+    "Assets/Data/Map/st09_07.alr"
+   ],
+   "result_sha256": "52fb72388a7c6ac0b5a2dab54726ea783d6c72b1b8b860d276b25c7a4864da28",
+   "our_bytes": 54659709,
+   "copied_from_your_file": 14342106,
+   "carries": "new stage (1.48, patch format 2)"
+  },
+  {
+   "file": "Assets/Data/Map/mx376.dat",
+   "made_from": [
+    "Assets/Data/Map/st32.dat",
+    "Assets/Data/Map/st02.dat",
+    "Assets/Data/Map/st06.dat",
+    "Assets/Data/Map/st04.dat",
+    "Assets/Data/Map/st03.dat",
+    "Assets/Data/Map/st23.dat",
+    "Assets/Data/Map/st05.dat",
+    "Assets/Data/Map/st16.dat"
+   ],
+   "result_sha256": "2724ed3340c8d1d17aa3b96edff14815743f24414c8714a9ad56b7f30217f5d9",
+   "our_bytes": 2546712,
+   "copied_from_your_file": 71583,
    "carries": "new stage (1.48, patch format 2)"
   },
   {
