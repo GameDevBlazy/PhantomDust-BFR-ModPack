@@ -280,6 +280,62 @@ static const FxMapEnt *fx_map_of(int req) {
 
 // ---- the hook: FUN_1402934e0(data, 1) at exe 14018c6ce ----
 typedef void(__fastcall *PFN_FX_BUILD)(void *, int);
+
+// v5.243.0 (100-pass check 2026-12-05, pass 12: every Effect Lab copy of Psycho Burst drew "freed" textures from its first frame;
+// in game memory both copies 8002 and 8003 held the SAME 11 texture objects, all at addresses that were no longer memory, while
+// every stock effect's objects were live). Game facts (Ghidra): FUN_14018c360 does not read an effect from disk when its pack
+// (a<n>.e) is one of the files the game keeps in memory (table 0x1403e85f0, 8 rows of name / base): it copies the span from that
+// image. FUN_140293a60 (texture table, chunk 0x15) builds only entries whose kind (+0x0C) is not -1: an entry already marked -1
+// keeps the object pointer it carries. A span that comes to the build with entries at -1 therefore draws (and later frees) the
+// objects of an earlier build. Our copies share their source's span, so they met this; a stock effect would too.
+// So before the build: an effect whose texture table has an entry at -1 gets the span's bytes from its file on disk again.
+struct FxClean { int pack; unsigned off, span; unsigned char *b; };
+static FxClean g_fxclean[8];
+static int g_fxclean_next;
+static volatile LONG g_fxclean_n;
+static const unsigned char *fx_clean_bytes(int pack, unsigned off, unsigned span) {
+    for (FxClean &c : g_fxclean) if (c.b && c.pack == pack && c.off == off && c.span == span) return c.b;
+    wchar_t path[MAX_PATH];
+    GetModuleFileNameW(NULL, path, MAX_PATH);
+    wchar_t *sl = wcsrchr(path, L'\\');
+    if (!sl) return NULL;
+    swprintf_s(sl + 1, MAX_PATH - (sl + 1 - path), L"Assets\\Data\\Effect\\a%d.e", pack);
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return NULL;
+    unsigned char *b = (unsigned char *)malloc(span);
+    LARGE_INTEGER at; at.QuadPart = off;
+    DWORD got = 0;
+    bool ok = b && SetFilePointerEx(f, at, NULL, FILE_BEGIN) && ReadFile(f, b, span, &got, NULL) && got == span;
+    CloseHandle(f);
+    if (!ok) { free(b); return NULL; }
+    FxClean &c = g_fxclean[g_fxclean_next++ & 7];
+    free(c.b);
+    c = {pack, off, span, b};
+    return b;
+}
+// true when the span was put back; data = the effect's bytes as the game read them, req its number
+static bool fx_clean_span(unsigned char *data, int req) {
+    if (*(unsigned *)data != 0x11) return false;
+    unsigned hs = *(unsigned *)(data + 4);
+    unsigned char *ee = fx_ei_find(req);
+    if (!ee || hs < 0x20 || hs > 0x10000) return false;
+    unsigned off = *(unsigned *)(ee + 4), span = *(unsigned *)(ee + 8);
+    if (hs + 12 > span || data[hs] != 0x15) return false;
+    int n = *(short *)(data + hs + 8), built = 0;
+    for (int k = 0; k < n && k < 512 && hs + 12 + 28u * (k + 1) <= span; k++)
+        if (*(int *)(data + hs + 12 + 28 * k) == -1) built++;
+    if (!built) return false;
+    const unsigned char *clean = fx_clean_bytes(*(unsigned short *)(ee + 2), off, span);
+    if (!clean || *(unsigned *)clean != 0x11) {
+        logf("effect %d came to its build with %d texture(s) of an earlier build - its file could not be read again", req, built);
+        return false;
+    }
+    memcpy(data, clean, span);
+    if (InterlockedIncrement(&g_fxclean_n) <= 100)
+        logf("effect %d came to its build with %d texture(s) of an earlier build - its file's own bytes put back", req, built);
+    return true;
+}
+
 static void __fastcall fx_build_hook(void *data, int flag) {
     // v5.179.5 (owner 2026-11-13, match-end crash after freed-texture faults): an effect loaded while the fight is on can push
     // out a resident one whose particles still fly (FUN_14018cf80) - log which request it was, so it can be loaded before the
@@ -299,6 +355,15 @@ static void __fastcall fx_build_hook(void *data, int flag) {
                     }
             }
         } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+    if (flag == 1 && data) {                                    // v5.243.0 a span that arrives already built: its own bytes first
+        __try {
+            ULONG_PTR ld = *(ULONG_PTR *)(g_base + RVA_FX_LOADER);
+            char *ent = ld ? *(char **)(ld + 0xC0) : NULL;
+            unsigned cnt = ld ? *(unsigned *)(ld + 0xC8) : 0;
+            for (unsigned e = 0; ent && e < cnt && e < 2048; e++)
+                if (*(void **)(ent + 0x88 * e + 0x18) == data) { fx_clean_span((unsigned char *)data, *(int *)(ent + 0x88 * e + 8)); break; }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { InterlockedIncrement(&g_fx_faults); }
     }
     if (flag == 1 && data && g_fxm_n > 0) {
         __try {
