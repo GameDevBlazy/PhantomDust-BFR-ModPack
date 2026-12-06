@@ -144,6 +144,35 @@ static bool g_el_wait_logged;
 static bool el_card_ready(const char *sl) {
     return *(const int *)(sl + 0x08) != 0 && *(const int *)(sl + 0x24) == 0 && *(const int *)(sl + 0x3c) == -1 && *(const int *)(sl + 0x40) == -1;
 }
+// v5.233.17 (= MODS 5.245.1) lock-on in the lab (Rock Shot app-vs-game check 2026-12-06: every aimed skill flew straight ahead in the lab).
+// Game facts (Ghidra batch_065 + capstone on the clean exe + memory reads in the lab):
+//  - a player's lock is the struct at fighter +0x13F10 (FUN_140252a20 each frame, FUN_1402531d0): +0x04 the lock flag, set by
+//    the lock button (input +0x14264 bit 0x800) and kept; +0x0C the lock state (0 none, 1 / 2 / 3 by distance), +0x10 the
+//    index into the actor table 0x1404bcb50. While the flag is 0 the state is cleared every frame. Only these two functions
+//    and the CPU program step FUN_14017b220 write +0x13F1C / +0x13F20 (capstone, every instruction with those displacements).
+//  - the use step FUN_140258180 takes the target only when that state is set (fighter +0x70 = the table entry), and the flying
+//    record carries it (+0x48), so the throw homes in (FUN_140265080).
+//  - in the lab the lab panel has the pad, so the lock button never reaches the game: flag 0, no target. Seen 15:34: flag 0 ->
+//    1, state 1 / 2 by distance, index 1 = the target; Rock Shot then flew onto the target ("4 damage").
+//  - the game's own range still applies (FUN_140273d40): a lob such as Rock Shot (+0x52 0, +0x54 0) keeps its target only
+//    between 80 and 300 units; nearer, it lands 80 ahead (the lab's target stands 40 away - step back to see a hit).
+// So the lab sets that flag while the target is shown, as one press of the lock button would, and clears it again when the
+// target is hidden or the lab ends with the flag still ours.
+static ULONG_PTR g_el_lock_by_us;                                // the fighter whose lock flag the lab set
+static void el_lock_step(ULONG_PTR me, bool want) {
+    __try {
+        int *flag = (int *)(me + 0x13F14);
+        if (want && *(int *)(me + 0x30) != 0 && *flag == 0) {    // a player's fighter (+0x30 set), lock not on yet
+            *flag = 1;
+            if (g_el_lock_by_us != me) { g_el_lock_by_us = me; logf("Effect Lab: lock-on set (fighter +0x13F14 = 1)"); }
+        } else if (!want && g_el_lock_by_us == me && *flag == 1) {
+            *flag = 0;
+            g_el_lock_by_us = 0;
+            logf("Effect Lab: lock-on off (the target is hidden)");
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 static char g_el_note[96];
 struct ElPart { unsigned h; int req; ULONGLONG t0; };
 static ElPart g_el_parts[24];
@@ -255,6 +284,7 @@ static void el_step() {                                         // game thread (
                 logf("Effect Lab: the match ended");
             }
             g_el_was_in = false;
+            g_el_lock_by_us = 0;                                 // the match's fighters are gone with it
             return;
         }
         ULONG_PTR *acts = cwo_actors();
@@ -285,6 +315,7 @@ static void el_step() {                                         // game thread (
             ULONG_PTR hide = g_el_dummy == 2 ? tg : 0;
             if (g_el_hide_actor != hide) { g_el_hide_actor = hide; logf("Effect Lab: the target is %s", hide ? "hidden (no CPU)" : "shown"); }
         }
+        el_lock_step(me, tg != 0 && g_el_dummy != 2);
         if (g_el_refill) {                                      // nobody runs out: life back to full, your aura full
             for (int i = 0; i < 2; i++) {
                 ULONG_PTR a = acts[i];

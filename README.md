@@ -1,4 +1,4 @@
-# BFR mod pack 1.50.100
+# BFR mod pack 1.50.101
 
 A Phantom Dust (Microsoft Store, PC) mod pack for online play with friends. Every player in a match needs this same pack
 and the same skill choice; the pack gives the game its own skill update version (1.42 with the Battle for Reality skills,
@@ -265,6 +265,10 @@ Automatic updates, what the pack sends and what stays offline: see the sections 
   fighters is off (real life bars are a work in progress, as Battle Royale and the CPUs in split screen); What's New updated.
 - **1.47.8**: loader 5.106.0: JD's colour 4 select portrait shows JD (it still showed the old Mac face); no Edgar's Dream quick
   panel on View / Back in this edition.
+- **1.50.101**: FIX - Effect Lab: aimed skills lock on to the target. The lab's panel holds the pad, so the game never
+  saw the lock button and every aimed skill flew straight ahead; the lab now switches the game's own lock-on on while the
+  target is shown. The game's range still applies: a lobbed shot such as Rock Shot only homes in between 8 m and 30 m, so
+  step back from the target to see it hit. Loader 5.233.17.
 - **1.50.100**: FIX - effects: the game copies an effect from a pack it keeps in memory, and those bytes could still
   point at textures an earlier match had already freed (drawn blank, and a crash risk at the end of a match). Every effect
   now gets its own file bytes before it is built. Loader 5.233.16.
